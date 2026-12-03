@@ -8,15 +8,15 @@ import random
 import re
 
 HOMOPHONES = {
-    "payment": ["pement", "paymen"], "kal": ["call", "kaal"], "nahi": ["nahin", "nahi"],
+    "payment": ["pement", "paymen"], "kal": ["call", "kaal"], "nahi": ["nahin", "nai"],
     "paise": ["pase", "pais"], "tomorrow": ["tomorow"], "call": ["kol"],
     "loan": ["lon"], "galat": ["galt"], "haan": ["han", "haa"],
 }
 FILLERS = ["uh", "matlab", "you know", "acha", "um"]
 
 CODE_SWITCH = {  # English -> Hinglish swaps used by the code-switch injector
-    "tomorrow": "kal", "payment": "payment", "not": "nahi", "yes": "haan",
-    "wrong": "galat", "money": "paise", "call": "call", "next week": "agle hafte",
+    "tomorrow": "kal", "not": "nahi", "yes": "haan",
+    "wrong": "galat", "money": "paise", "next week": "agle hafte",
 }
 
 
@@ -37,9 +37,17 @@ def asr_noise(text: str, rng: random.Random, level: float = 0.15) -> str:
     return " ".join(out)
 
 
+def _match_case(src: str, repl: str) -> str:
+    if src.isupper() and len(src) > 1:
+        return repl.upper()
+    return repl.capitalize() if src[:1].isupper() else repl
+
+
 def code_switch(text: str, rng: random.Random, p: float = 0.7) -> str:
+    """Whole-word English -> Hinglish swaps (so "not" inside "nothing" is untouched); keeps capitalisation."""
     out = text
     for en, hi in CODE_SWITCH.items():
-        if en in out.lower() and rng.random() < p:
-            out = re.sub(en, hi, out, flags=re.IGNORECASE)
+        pat = re.compile(r"\b" + re.escape(en) + r"\b", re.IGNORECASE)
+        if pat.search(out) and rng.random() < p:
+            out = pat.sub(lambda m: _match_case(m.group(0), hi), out)
     return out

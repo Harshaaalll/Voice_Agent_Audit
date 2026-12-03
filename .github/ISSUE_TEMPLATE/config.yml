@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/Harshaaalll/Voice_Agent_Audit/discussions
+    about: Ask usage questions in Discussions, not Issues.

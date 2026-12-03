@@ -64,9 +64,61 @@ def _main(argv=None):
     re2 = sub.add_parser("rag-eval", help="compare static / pruned / rag: pass rates, tokens, p50/p95 latency, context recall")
     re2.add_argument("--limit", type=int, default=60)
     re2.add_argument("--faithfulness", action="store_true", help="also score faithfulness with the judge")
-    sub.add_parser("trace-check", help="send one test trace to Langfuse and print the HTTP status")
+    tc = sub.add_parser("trace-check", help="send one test trace to Langfuse and/or LangSmith and print the HTTP status")
+    tc.add_argument("--backend", choices=["langfuse", "langsmith", "auto"], default="auto")
+    tt = sub.add_parser("tts-check", help="optional TTS: synthesize sample reminder lines, report audio seconds and real-time factor")
+    tt.add_argument("--n", type=int, default=5)
+    tt.add_argument("--out", default="results/tts")
+    tt.add_argument("--force", action="store_true", help="let a mock run overwrite a real (non-mock) results/tts_report.json")
+    pc = sub.add_parser("policy-check", help="run the policy-corpus rule checks over saved run rows (JSONL with id + raw)")
+    pc.add_argument("--input", required=True, help="JSONL of run rows: {id, raw}, as returned by run_variant")
+    pc.add_argument("--data", default="data/scenarios.jsonl")
+    pc.add_argument("--today", help="YYYY-MM-DD reference date for date rules (default: system date)")
+    pc.add_argument("--backend", help="backend label for the table header (default: $VAA_BACKEND or mock)")
     a = ap.parse_args(argv)
 
+    if a.cmd == "policy-check":
+        import os
+        from datetime import date
+        from .policychecks import policy_table
+        try:
+            today = date.fromisoformat(a.today) if a.today else date.today()
+            rows, scen = read_jsonl(a.input), read_jsonl(a.data)
+        except (OSError, ValueError) as e:
+            raise SystemExit(f"policy-check: {e}")
+        backend = a.backend or os.environ.get("VAA_BACKEND", "mock")
+        tag = "mock backend: plumbing only" if backend == "mock" else f"backend: {backend}"
+        print(f"policy rules over {len(rows)} rows, today={today} ({tag})")
+        print(f"{'rule':28s} {'pass':>5s} {'fail':>5s} {'n/a':>5s}")
+        for rid, t in policy_table(rows, scen, today).items():
+            if rid == "callback_calling_hours" and t["applicable"] == 0:
+                print(f"{rid:28s} n/a (no time in tool schema)")
+                continue
+            print(f"{rid:28s} {t['passed']:5d} {t['failed']:5d} {t['not_applicable']:5d}")
+        return
+    if a.cmd == "tts-check":
+        from .tts import get_tts, tts_check
+        try:
+            backend = get_tts()
+        except (ImportError, ValueError) as e:
+            raise SystemExit(str(e))
+        except Exception as e:  # network, corrupt model cache, ...
+            raise SystemExit(f"tts backend failed to start: {type(e).__name__}: {str(e).splitlines()[0] if str(e) else ''}")
+        rp = Path("results/tts_report.json")
+        if backend.is_mock and not a.force and rp.exists():
+            try:
+                existing = json.loads(rp.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                existing = None
+            if isinstance(existing, dict) and existing.get("is_mock") is False:
+                raise SystemExit(f"{rp} holds a real (non-mock) measurement; refusing to overwrite with a mock run: pass --force to overwrite")
+        rep = tts_check(backend, a.n, a.out)
+        tag = " (MOCK: numbers are meaningless)" if rep["is_mock"] else ""
+        print(f"tts backend: {rep['backend']}{tag}")
+        for ln in rep["lines"]:
+            print(f"  {ln['index']} {ln['script']:10s} audio {ln['audio_seconds']}s wall {ln['wall_seconds']}s rtf {ln['rtf']} {ln['error'] or ''}")
+        print("wrote results/tts_report.json")
+        return
     if a.cmd in ("transcripts", "label", "judge", "report", "bias"):
         return _weekend2(a)
     if a.cmd in ("tgen", "rate", "tmetrics", "meta", "dashboard"):
@@ -92,7 +144,7 @@ def _main(argv=None):
         s, p = report["static"]["summary"], report["pruned"]["summary"]
         report["token_reduction_pct"] = round(100 * (1 - p["mean_input_tokens"] / s["mean_input_tokens"]), 1)
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(json.dumps(report, indent=2))
+        Path(a.out).write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps({k: report[k]["summary"] for k in ("static", "pruned")}, indent=2))
         print("input-token reduction %:", report["token_reduction_pct"])
         _print_cache_stats(backend)
@@ -117,7 +169,7 @@ def _weekend2(a):
         from .labeling import CRITERIA
         jd = Judge()
         rows = tr[: a.limit] if a.limit else tr
-        with open(jp, "w") as f:
+        with open(jp, "w", encoding="utf-8") as f:
             for t in rows:
                 f.write(json.dumps({"id": t["id"], "judge": jd.label,
                                     "labels": {c: jd.score(t, c) for c in CRITERIA}}) + "\n")
@@ -128,7 +180,7 @@ def _weekend2(a):
         name = read_jsonl(jp)[0]["judge"] if jl else "none"
         rep = build(tr, hp, jl, name)
         Path("results").mkdir(exist_ok=True)
-        Path("results/judge_report.json").write_text(json.dumps(rep, indent=2))
+        Path("results/judge_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
         print(json.dumps(rep, indent=2))
     elif a.cmd == "bias":
         from .judge import Judge, position_bias, verbosity_bias
@@ -138,7 +190,7 @@ def _weekend2(a):
                "position": position_bias(jd, tr[: a.limit] if a.limit else tr),
                "verbosity": verbosity_bias(jd, tr[: a.limit] if a.limit else tr)}
         Path("results").mkdir(exist_ok=True)
-        Path("results/judge_bias.json").write_text(json.dumps(out, indent=2))
+        Path("results/judge_bias.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
         print(json.dumps(out, indent=2))
 
 
@@ -173,7 +225,7 @@ def _weekend3(a):
                     if v in list(ok):
                         vals[k] = int(v)
                         break
-            with open(rp, "a") as f:
+            with open(rp, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"id": it["id"], **vals}) + "\n")
             done[it["id"]] = vals
         print("all rated.")
@@ -199,7 +251,7 @@ def _weekend3(a):
                                      "missed_critical_rate": (sum(s >= med for s in bad) / len(bad)) if bad else None,
                                      "n_critical": len(bad)}
             rep["note"] = ("underpowered (n<60)" if len(ids) < 60 else "") or "ok"
-        Path("results/translation_report.json").write_text(json.dumps(rep, indent=2))
+        Path("results/translation_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
         print(json.dumps(rep, indent=2))
     elif a.cmd == "meta":
         from .metamorphic import run as meta_run
@@ -207,7 +259,7 @@ def _weekend3(a):
         from .llm import get_backend
         backend = get_backend()
         out = meta_run(rows[: a.limit] if a.limit else rows, variant=a.variant, backend=backend)
-        Path("results/metamorphic.json").write_text(json.dumps(out, indent=2))
+        Path("results/metamorphic.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
         print(json.dumps({k: (v if k != "relations" else {r: x["violation_rate"] for r, x in v.items()})
                           for k, v in out.items()}, indent=2))
         _print_cache_stats(backend)
@@ -251,7 +303,7 @@ def _phase2(a):
             if not set(ids) <= valid:
                 print("  unknown id(s), skipped")
                 continue
-            with open(reviewed_path, "a") as f:
+            with open(reviewed_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"query": q, "relevant": ids, "changed": ids != rel}) + "\n")
             reviewed[q] = {"query": q, "relevant": ids}
         print(f"reviewed {len(reviewed)}/{len(GOLD)}")
@@ -290,7 +342,7 @@ def _phase2(a):
             report["retrievers"][f"hash@{st.kind}"] = res
             report["db_matches_memory_top_k"] = same
         Path("results").mkdir(exist_ok=True)
-        Path("results/retrieval_report.json").write_text(json.dumps(report, indent=2))
+        Path("results/retrieval_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(f"{'retriever':18s} recall@{a.k}  hit@{a.k}   MRR   p50ms")
         for n, r in report["retrievers"].items():
             o = r["overall"]
@@ -313,14 +365,22 @@ def _phase3(a):
         print("worker started; waiting for jobs", flush=True)
         loop(Core(url), q, get_backend(), os.environ.get("VAA_MODEL", "mock"), once=a.once)
     elif a.cmd == "trace-check":
-        from .service.tracing import LangfuseTracer, get_tracer
+        from .service.tracing import CompositeTracer, LangfuseTracer, LangSmithTracer, get_tracer
         t = get_tracer()
-        if not isinstance(t, LangfuseTracer):
-            raise SystemExit("set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY (and LANGFUSE_HOST if not EU cloud)")
-        t.background = False
-        t.record(name="trace-check", model="none", input="ping", output="pong",
-                 usage={"input_tokens": 1, "output_tokens": 1}, latency_s=0.01)
-        print("HTTP status:", t.last_status, "(2xx = accepted; 207 means check the response body in Langfuse)")
+        found = t.tracers if isinstance(t, CompositeTracer) else [t]
+        found = [x for x in found if isinstance(x, (LangfuseTracer, LangSmithTracer))]
+        want = {"langfuse": LangfuseTracer, "langsmith": LangSmithTracer}.get(a.backend)
+        if want:
+            found = [x for x in found if isinstance(x, want)]
+        if not found:
+            raise SystemExit("no tracing keys configured for backend '%s': set LANGFUSE_PUBLIC_KEY and "
+                             "LANGFUSE_SECRET_KEY (and LANGFUSE_HOST if not EU cloud) and/or LANGSMITH_API_KEY" % a.backend)
+        for x in found:
+            x.background = False
+            x.record(name="trace-check", model="none", input="ping", output="pong",
+                     usage={"input_tokens": 1, "output_tokens": 1}, latency_s=0.01)
+            label = "langfuse" if isinstance(x, LangfuseTracer) else "langsmith"
+            print(label, "HTTP status:", x.last_status, "(2xx = accepted)")
     else:
         from collections import defaultdict
         from .rag.metrics import mean_ci
@@ -363,7 +423,7 @@ def _phase3(a):
                                            "judge": judge.label, "judge_cache": judge.cache.stats()}
             report["variants"][v] = out
         Path("results").mkdir(exist_ok=True)
-        Path("results/rag_report.json").write_text(json.dumps(report, indent=2))
+        Path("results/rag_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(f"{'variant':8s} {'in_tok':>7s} {'p50_s':>9s} {'p95_s':>9s} {'decision':>9s} {'ctx_recall':>10s}")
         for v, o in report["variants"].items():
             cr = o.get("context_recall", {}).get("mean", "-")
@@ -372,3 +432,7 @@ def _phase3(a):
         if report["is_mock"]:
             print("(mock backend: tokens/latency/pass rates are plumbing, not model quality)")
         _print_cache_stats(backend)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

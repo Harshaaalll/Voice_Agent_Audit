@@ -10,7 +10,7 @@ def _load(p):
     if not p.exists():
         return None
     try:
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(encoding="utf-8"))
     except (ValueError, OSError):
         return None
     return d if isinstance(d, dict) else None
@@ -134,5 +134,5 @@ def build(results_dir="results", out="results/dashboard.html") -> str:
            "td,th{border-color:#444}.note{color:#aaa}}")
     page = f"<!doctype html><meta charset=utf-8><title>Voice Agent Audit</title><style>{css}</style><h1>Voice Agent Audit</h1><p class=note>Evaluation kit for Hinglish payment-reminder voice agents</p>{''.join(sec)}"
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text(page)
+    Path(out).write_text(page, encoding="utf-8")
     return out

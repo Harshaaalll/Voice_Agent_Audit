@@ -12,13 +12,13 @@ RG = {"is_mock": True, "retrieval": {"embedder": "fastembed", "mode": "hybrid"},
 
 
 def run(tmp_path, rt=None, rg=None, raw_rt=None, raw_rg=None):
-    if rt is not None: (tmp_path / "retrieval_report.json").write_text(json.dumps(rt))
-    if raw_rt is not None: (tmp_path / "retrieval_report.json").write_text(raw_rt)
-    if rg is not None: (tmp_path / "rag_report.json").write_text(json.dumps(rg))
-    if raw_rg is not None: (tmp_path / "rag_report.json").write_text(raw_rg)
+    if rt is not None: (tmp_path / "retrieval_report.json").write_text(json.dumps(rt), encoding="utf-8")
+    if raw_rt is not None: (tmp_path / "retrieval_report.json").write_text(raw_rt, encoding="utf-8")
+    if rg is not None: (tmp_path / "rag_report.json").write_text(json.dumps(rg), encoding="utf-8")
+    if raw_rg is not None: (tmp_path / "rag_report.json").write_text(raw_rg, encoding="utf-8")
     out = tmp_path / "o" / "d.html"
     out.parent.mkdir()
-    return Path(build(str(tmp_path), str(out))).read_text()
+    return Path(build(str(tmp_path), str(out))).read_text(encoding="utf-8")
 
 
 def mut(base, f):
@@ -133,9 +133,9 @@ def test_real_numbers(tmp_path):
     for f in REAL.glob("*.json"): shutil.copy(f, tmp_path / f.name)
     out = tmp_path / "d.html"
     build(str(tmp_path), str(out))
-    h = out.read_text()
-    rt = json.loads((REAL / "retrieval_report.json").read_text())
-    rg = json.loads((REAL / "rag_report.json").read_text())
+    h = out.read_text(encoding="utf-8")
+    rt = json.loads((REAL / "retrieval_report.json").read_text(encoding="utf-8"))
+    rg = json.loads((REAL / "rag_report.json").read_text(encoding="utf-8"))
     for n, v in rt["retrievers"].items():
         assert n in h and f"{v['overall']['recall']:.3f}" in h and f"{v['overall']['rr']:.3f}" in h
     for n, v in rg["variants"].items():

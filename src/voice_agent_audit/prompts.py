@@ -26,7 +26,7 @@ KEYWORDS = {
 
 
 def _read(name: str) -> str:
-    return (ROOT / name).read_text().strip()
+    return (ROOT / name).read_text(encoding="utf-8").strip()
 
 
 def _snippet(name: str) -> str:

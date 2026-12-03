@@ -28,11 +28,11 @@ def generate(n: int, seed: int = 7, noise_level: float = 0.15) -> list[dict]:
 
 
 def write_jsonl(rows: list[dict], path: str | Path) -> None:
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
 def read_jsonl(path: str | Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
