@@ -5,7 +5,7 @@ import os
 import time
 from collections import defaultdict
 
-from .checks import run_all
+from .checks import parse_output, run_all, tool_of
 from .llm import get_backend
 from .prompts import build_prompt
 
@@ -68,10 +68,8 @@ def decision_confusion(results: list[dict], rows_by_id: dict) -> dict:
     labels = sorted({rows_by_id[r["id"]]["expected_decision"] for r in results})
     pred = {}
     for r in results:
-        try:
-            tool = (json.loads(r["raw"]).get("tool") or {}).get("name")
-        except Exception:  # noqa: BLE001
-            tool = None
+        obj, _ = parse_output(r["raw"])
+        tool = tool_of(obj)[0] if obj is not None else None
         pred[r["id"]] = tool
     out = {}
     for lab in labels:

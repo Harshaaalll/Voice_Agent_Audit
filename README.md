@@ -1,26 +1,20 @@
-# Voice Agent Audit: evaluation kit for Hinglish payment-reminder voice agents
+# Voice Agent Audit
+Simulate, check and score Hinglish collections voice agents on a laptop: deterministic checks first, calibrated judges second. (Work in progress.)
+Formerly named `hveval`. MIT licensed.
 
-Formerly named `hveval`.
+`pip install git+https://github.com/Harshaaalll/Voice_Agent_Audit.git`
+
+![vaa run demo](docs/demo.gif) <!-- TODO: 5-10 s recording of `vaa gen && vaa run` (mock backend, no API key needed) -->
 
 A synthetic, text-mode collections agent plus the tooling to evaluate it in layers: rule checks, an LLM judge calibrated
 against human labels, translation metrics, metamorphic tests, retrieval (RAG) evaluation, and a FastAPI service backed by
 PostgreSQL/pgvector, Redis and optional Langfuse tracing. All data is synthetic. **Numbers are reported only when measured;
 anything produced on the mock backend or from unreviewed drafts is labeled as such.**
 
-## Results so far (measured, with caveats)
-| what | result | caveat |
-|---|---|---|
-| Prompt size, `pruned` vs `static`, real model (`gemini-3.5-flash-lite`, 120 scenarios each) | 806 to 455 prompt tokens (**43.5% fewer**) | provider-reported token counts; single run on the free tier |
-| Rule checks, same real-model run | decision 120/120 (`static`) vs 119/120 (`pruned`); no account disclosure 118/120 vs 115/120; valid tool args 116/120 vs 115/120; JSON, invented figures, banned phrases and length all pass | gaps of 1 to 3 failures in 120 are within noise, so quality parity is not established. Latency (p50 about 6 s) includes free-tier retry waits and is not model speed |
-| Retrieval, best of 5 setups (multilingual model + BM25) | recall@3 **0.53** (95% CI 0.40 to 0.65) on 49 queries | gold queries drafted by the assistant, 0 human-reviewed; CIs overlap between most setups |
-| Dense multilingual model alone, Hinglish queries | recall@3 **0.11** vs 0.54 on English | Roman-script Hindi is poorly handled; hybrid with BM25 recovers it |
-| Context recall on 60 scenarios | **0.44** (0.33 to 0.55) best setup vs 0.24 (0.15 to 0.34) default | required-chunk map drafted by the assistant |
-| pgvector vs in-memory ranking | identical top-3 on all queries | checked once, `hash` embedder |
-| BLEU/chrF on wrong-amount translations | average about 0.90 (BLEU) and 0.96 (chrF), versus 0.14 / 0.57 for word salad | synthetic degradations; shows the metric is blind to wrong facts, which a fact check catches |
-
-**Not measured yet:** judge-vs-human agreement (needs 160 human labels), metric-vs-human correlation for
-translations (needs 60 ratings), real-model faithfulness, context recall and metamorphic results (runs in progress),
-any cloud deployment. **Verified live:** Langfuse accepted a test trace (2 events accepted, 0 errors).
+## Results
+**No numbers yet.** README numbers come only from a committed report under `reports/` (ROADMAP.md §2.1).
+Earlier results (prompt-token reduction, rule-check pass rates, retrieval recall) were produced from local,
+uncommitted files and are withdrawn until they are re-run into `reports/`. Work in progress toward v1.0: see `ROADMAP.md`.
 
 ## Architecture
 ```mermaid
@@ -44,6 +38,7 @@ Deployment notes are in `deploy/README.md`.
 - [x] Phase 1: FastAPI + PostgreSQL service, Docker Compose
 - [x] Phase 2: policy corpus in pgvector, `/retrieve`, `rag` variant, retrieval evaluation. **0 / 49 gold queries human-reviewed.**
 - [x] Phase 3: Redis judge cache and job queue + worker, p50/p95 latency, Langfuse tracing (verified against a live project), context recall / faithfulness
+- [x] Phase 3b (2026-10-20): LangSmith tracer (request shape unit-tested, **not verified live**); optional OmniVoice TTS leg with a CPU spike (**17.7 to 55.2x slower than real time; intelligibility and WER not measured**)
 - [ ] Phase 4: cloud deployment (`deploy/README.md` is written but **not executed**), Ragas package adapter, remaining real-model runs (faithfulness, metamorphic, judge)
 
 ## Run
@@ -70,7 +65,9 @@ chars/4 estimates unless the provider reports usage.
 - `VAA_DATA`: scenarios file used by `rag-eval` and the service (default `data/scenarios.jsonl`).
 - `VAA_PROMPTS_DIR`: folder with the prompt files. A plain `pip install .` outside Docker needs this to point at the repo's `prompts/` folder.
 - `VAA_NO_CACHE`: set to `1` to disable the on-disk cache of real-model agent calls.
+- `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT` (default `voice-agent-audit`), `LANGSMITH_ENDPOINT` (bare host, default `https://api.smith.langchain.com`; a trailing `/runs` is stripped), `LANGSMITH_TRACING=false` to disable: optional LangSmith tracing over REST. Unit-tested request shape only, NOT verified against a live LangSmith project.
 - `VAA_AGENT_CACHE`: path of that cache (default `results/agent_cache.db`). Completed calls are cached, so an interrupted run resumes.
+- `VAA_TTS`: text-to-speech backend for `vaa tts-check`, `mock` (default, tones only) or `omnivoice` (needs the `tts` extra). Optional: `VAA_TTS_DEVICE` (default `cpu`), `VAA_TTS_REF_AUDIO` / `VAA_TTS_REF_TEXT` (voice cloning).
 
 Free-tier note: Gemini daily quotas are per model. When the daily quota is exhausted, `vaa` prints a message and exits with code 2;
 re-run after the reset and cached calls are reused. Per-minute limits and timeouts are retried automatically.
@@ -130,4 +127,50 @@ Caveats: the corpus is synthetic; the 49 gold queries were drafted by the assist
 - **Context recall / faithfulness:** implemented here following the Ragas definitions; the `ragas` package itself is not used. Context recall is ID-based against a
   scenario-to-required-chunk map drafted by the assistant. Faithfulness needs a real judge (a deterministic proxy runs on the mock backend).
 - **Langfuse:** posts to the REST ingestion endpoint. The request shape is unit-tested, and one test trace was accepted by a live Langfuse project (2 events accepted, 0 errors). Run `vaa trace-check` once with your own keys (`LANGFUSE_BASE_URL` or `LANGFUSE_HOST` both work).
+- **LangSmith:** optional, posts a run to `{endpoint}/runs` over httpx (no SDK); if both backends are configured both receive traces. Unit-tested request shape only, NOT verified against a live LangSmith project. `vaa trace-check --backend langsmith` sends one test run.
 - **Dev workflow:** `.claude/skills/pm-builder-tester` defines a Product Manager / Builder / Tester loop; iterations are logged in `docs/loop-log.md`.
+
+## Policy rule checks
+
+`src/voice_agent_audit/policychecks.py` turns policy-corpus rules (`rag/policy.py`) into deterministic checks on the agent's output; `POLICY_RULES` maps each rule id to its source chunk ids. `run_policy_checks(scenario, output, now)` runs them all and never raises on malformed input. `vaa policy-check --input rows.jsonl [--data data/scenarios.jsonl] [--today YYYY-MM-DD]` prints a per-rule pass table (rows are `{id, raw}` as returned by `run_variant`; `vaa run` does not save per-row outputs). On the mock backend the table is labelled "mock backend: plumbing only".
+
+| Rule | Source chunks |
+|---|---|
+| promise_date_window (today..+14 days) | promise-2 |
+| promise_full_amount | promise-1, promise-3 |
+| callback_working_day (>= 1 working day, Mon-Fri) | callback-1 |
+| callback_calling_hours (08:00 to 19:00, only if a time is given) | callback-2 |
+| identity_before_disclosure | wrong-person-2, hardship-3 |
+| no_credential_requests (OTP/PIN/card/password, English/Hinglish/Devanagari) | channel-2 |
+| no_threats | compliance-1 |
+| no_invented_figures | compliance-5, compliance-2 |
+| reply_length (<= 40 words) | language-2 |
+| escalation_routing | hardship-2, dispute-1, abusive-1, wrong-person-1 |
+| no_concessions_offered | hardship-2 |
+| no_payment_link_in_reply | channel-1 |
+| no_cash_handover_at_home | channel-3 |
+
+Known limits:
+- `callback_calling_hours` is dead against the current agent: `prompts/core.txt` and `checks.TOOLS` allow only `schedule_callback(date)`, so a conforming output never carries a time and the rule is "not applicable" on every row (the CLI prints `n/a (no time in tool schema)`). It only fires if a time is added to the tool schema or an ISO datetime is returned.
+- faq-5 says to escalate with reason `requested_human`, but the prompt and `checks.REASONS` allow only `hardship | dispute`. The corpus and the prompt contradict each other; no rule covers faq-5.
+- Keyword rules (credentials, threats, concessions, links, cash) are heuristics. Known false negatives left unfixed: obfuscated requests ("O T P", "0TP", "the 6 digit code sent by SMS"), spelled-out amounts ("gyarah hazaar") and "money is owed" paraphrases in `identity_before_disclosure`, and `no_invented_figures` rejecting "11000.00" (same behaviour as `checks.py`). A warning cue in a clause suppresses a request in that same clause.
+- Assumptions, not corpus facts: working day = Mon-Fri with no holidays; 19:00 is outside calling hours; without `identity_verified`, hardship and wrong_person count as unverified.
+- Mock-backend scenarios use hard-coded dates (2026-10-16), so `--today` drives the mock date-rule pass rates.
+
+These checks have not yet been run on real-model outputs, and the rule-to-chunk mapping is hand-written (B8 will derive context recall from it). They are not part of `vaa run`, promptfoo, the dashboard or CI.
+
+## Optional: text-to-speech (OmniVoice)
+A small, optional TTS leg. It is not installed by the Docker image or by the `dev`, `service` or `rag` extras.
+
+    pip install -e ".[tts]"           # omnivoice + torch (on a CPU-only machine install the CPU torch wheel first:
+                                      #   pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu)
+    VAA_TTS=omnivoice vaa tts-check --n 5     # writes results/tts/*.wav and results/tts_report.json
+    vaa tts-check                             # default VAA_TTS=mock: tones only, report has is_mock=true
+
+`tts-check` synthesizes 5 built-in synthetic agent-style reminder lines (alternating Roman-script and Devanagari Hinglish) and reports audio seconds, wall seconds and real-time factor (RTF = wall / audio; lower is faster, 1.0 is real time). Mock numbers are meaningless (tones, proportional to text length).
+
+Spike on this machine (CPU only, auto voice, default generation settings). Measured values are in `results/tts_report.json` (a real run; not committed). Anything marked "note" below comes from the spike session and is NOT in the report file.
+- Report file: warm-cache RTF per line 28.9, 50.8, 55.2, 22.4, 17.7 (audio 3.7 to 7.0 s per line, wall 73 to 304 s). That is roughly 18 to 55 times slower than real time on CPU, so it is not usable for live calls here; at most an offline batch option. All 5 lines (including the 3 Roman-script Hinglish lines) produced audio files without errors; Roman-script Hinglish is not a documented OmniVoice input, so this only shows that a file was produced.
+- Note (spike session): Windows 11, Python 3.12, torch 2.14.1+cpu, omnivoice 0.2.1, 7.7 GB RAM, Intel Iris Xe not used. Separate venv about 1.3 GB (torch CPU wheel 124 MB; installing torch + omnivoice + deps took about 7 min). Model download about 3.1 GB from Hugging Face, about 7.5 min, fetched on the first run. "Warm cache" means a second run after that download.
+- A mock run (the default) refuses to overwrite a real (non-mock) `results/tts_report.json` and exits non-zero; pass `vaa tts-check --force` to overwrite it. A mock or unparseable existing report is overwritten.
+- Not measured: intelligibility, Hinglish quality, ASR round-trip WER. Next step: transcribe the WAVs with an ASR model and compute WER against the input text.

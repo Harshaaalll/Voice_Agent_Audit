@@ -35,8 +35,12 @@ def evaluate(retriever, gold: list[tuple], k: int = 3, depth: int = 10) -> dict:
             out[m + "_ci95"] = [round(lo, 3), round(hi, 3)]
         return out
     lat.sort()
+    groups = {"roman_hindi": ("hinglish", "hindi_roman"), "english": ("english",)}
+    by_group = {g: agg([r for r in rows if r[0] in st]) for g, st in groups.items()
+                if any(r[0] in st for r in rows)}
     res = {"k": k, "overall": agg(rows),
            "by_style": {s: agg([r for r in rows if r[0] == s]) for s in sorted({r[0] for r in rows})},
+           "by_script_group": by_group,
            "latency_ms": {"p50": round(lat[len(lat) // 2], 3), "p95": round(lat[int(0.95 * len(lat)) - 1], 3)}}
     res["_rankings"] = [r[2] for r in rows]
     return res

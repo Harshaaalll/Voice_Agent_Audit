@@ -13,3 +13,5 @@ results/dashboard.html
 data/translation_hidden.jsonl
 results/*.db
 *.mp3
+results/tts/
+

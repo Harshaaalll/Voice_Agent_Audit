@@ -14,7 +14,7 @@ def load_labels(path) -> dict[str, dict]:
     p = Path(path)
     out = {}
     if p.exists():
-        for line in p.read_text().splitlines():
+        for line in p.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
                 out[r["id"]] = r  # last write wins (allows relabel)
@@ -59,7 +59,7 @@ def run(transcripts: list[dict], out_path, seed: int = 5, input_fn=input, print_
                 i += 1
         if labels is None:
             continue
-        with open(out_path, "a") as f:
+        with open(out_path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"id": t["id"], "labels": labels, "ts": time.time()}) + "\n")
         count += 1
     print_fn(f"all done. {len(load_labels(out_path))}/{len(transcripts)} labeled.")

@@ -111,7 +111,7 @@ def test_report_unmeasured_and_underpowered(tmp_path):
     rep = build(TR, tmp_path / "none.jsonl", {}, "none")
     assert all("unmeasured" in v["status"] for v in rep["criteria"].values())
     h = tmp_path / "h.jsonl"
-    with open(h, "w") as f:
+    with open(h, "w", encoding="utf-8") as f:
         for t in TR[:10]:
             f.write(json.dumps({"id": t["id"], "labels": run_deterministic(t), "ts": 0}) + "\n")
     rep = build(TR, h, {t["id"]: run_deterministic(t) for t in TR}, "proxy")

@@ -32,6 +32,9 @@ services:
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       # Defaults need no download. Best measured setup: VAA_EMBEDDER=fastembed VAA_RETRIEVAL=hybrid
       VAA_EMBEDDER: ${VAA_EMBEDDER:-hash}

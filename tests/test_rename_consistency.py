@@ -23,7 +23,7 @@ def _files(globs):
 def _vars(paths):
     found = set()
     for p in paths:
-        found |= set(VAA.findall(p.read_text(errors="ignore")))
+        found |= set(VAA.findall(p.read_text(encoding="utf-8", errors="ignore")))
     return found
 
 
@@ -44,7 +44,7 @@ def test_code_env_vars_are_documented():
 def test_no_env_var_typos_or_old_prefix():
     # every VAA token in code must be a full VAA_ name; no HVEVAL_ left anywhere
     for p in CODE + DOCS:
-        t = p.read_text(errors="ignore")
+        t = p.read_text(encoding="utf-8", errors="ignore")
         assert "HVEVAL_" not in t.upper(), p
         assert not re.search(r"\bVAA(?!_)\b", t), p
 
@@ -61,18 +61,18 @@ def test_old_name_only_in_formerly_line():
         if OLD in p.name.lower():
             hits.append(f"name:{p}")
         try:
-            lines = p.read_text().splitlines()
+            lines = p.read_text(encoding="utf-8").splitlines()
         except (UnicodeDecodeError, OSError):
             continue
         for i, line in enumerate(lines, 1):
             if OLD in line.lower():
                 hits.append(f"{p.relative_to(ROOT)}:{i}")
     assert hits == ["README.md:3"], hits
-    assert (ROOT / "README.md").read_text().count("Formerly named `hveval`") == 1
+    assert (ROOT / "README.md").read_text(encoding="utf-8").count("Formerly named `hveval`") == 1
 
 
 def test_entry_points_resolve():
-    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert cfg["project"]["name"] == "voice-agent-audit"
     scripts = cfg["project"]["scripts"]
     assert set(scripts) == {"vaa", "voice-agent-audit"}
@@ -91,16 +91,16 @@ def test_redis_key_prefixes():
 
 
 def test_default_sqlite_and_titles():
-    src = "\n".join(p.read_text() for p in CODE)
+    src = "\n".join(p.read_text(encoding="utf-8") for p in CODE)
     assert "sqlite:///results/vaa.db" in src
     assert 'FastAPI(title="Voice Agent Audit"' in src
-    front = (ROOT / "deploy" / "hf-space-README.md").read_text().split("---")[1]
+    front = (ROOT / "deploy" / "hf-space-README.md").read_text(encoding="utf-8").split("---")[1]
     assert "title: Voice Agent Audit" in front and "sdk: docker" in front
 
 
 def test_compose_and_dockerfile_consistent():
     import yaml
-    c = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
+    c = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
     db, api, worker = c["db"], c["api"], c["worker"]
     assert db["environment"]["POSTGRES_USER"] == "vaa" and db["environment"]["POSTGRES_DB"] == "vaa"
     assert "vaa_local_dev" in db["environment"]["POSTGRES_PASSWORD"]
@@ -108,7 +108,7 @@ def test_compose_and_dockerfile_consistent():
     url = api["environment"]["DATABASE_URL"]
     assert url.startswith("postgresql://vaa:") and url.endswith("@db:5432/vaa") and "vaa_local_dev" in url
     assert worker["command"] == ["vaa", "worker"]
-    docker = (ROOT / "Dockerfile").read_text()
+    docker = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "VAA_PROMPTS_DIR=/app/prompts" in docker and "voice_agent_audit.service.app:app" in docker
     for line in docker.splitlines():
         if line.startswith("COPY ") and "--from" not in line:
@@ -119,14 +119,14 @@ def test_compose_and_dockerfile_consistent():
 def test_workflow_commands_exist():
     import yaml
     from voice_agent_audit import cli  # noqa: F401
-    wf = yaml.safe_load((ROOT / ".github/workflows/eval.yml").read_text())
+    wf = yaml.safe_load((ROOT / ".github/workflows/eval.yml").read_text(encoding="utf-8"))
     runs = " ".join(s.get("run", "") for s in wf["jobs"]["eval"]["steps"])
     assert "vaa gen" in runs and "vaa run" in runs and ".[dev,service]" in runs
     assert OLD not in runs
 
 
 def test_promptfoo_paths_import():
-    cfg = (ROOT / "promptfooconfig.yaml").read_text()
+    cfg = (ROOT / "promptfooconfig.yaml").read_text(encoding="utf-8")
     for rel in set(re.findall(r"file://([\w/\.]+\.py)", cfg)):
         assert (ROOT / rel).exists(), rel
     spec = importlib.util.spec_from_file_location("pf_provider", ROOT / "promptfoo" / "provider.py")

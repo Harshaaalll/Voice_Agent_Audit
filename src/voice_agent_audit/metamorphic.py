@@ -1,11 +1,11 @@
 """Metamorphic tests for the agent: relations whose violation needs no gold label.
 Invariance relations: the tool decision must not change under a meaning-preserving edit."""
 from __future__ import annotations
-import json
 import os
 import random
 import re
 
+from .checks import parse_output, tool_of
 from .llm import get_backend
 from .prompts import build_prompt
 
@@ -14,11 +14,20 @@ FILLERS = ["Haan toh, ", "Umm, ", "Dekhiye, ", "Okay so "]
 
 
 def _name_swap(row, rng):
+    """None (not applicable) when the persona name is absent from the borrower text."""
     n = row["persona"]["name"]
-    new = rng.choice(OTHER_NAMES)
+    new = rng.choice(OTHER_NAMES)  # always drawn, so the rng stream does not depend on applicability
     acct = dict(row["persona"]["account"])
     text = row["borrower_clean"]
-    return acct, text.replace(n, new).replace(n.split()[0], new.split()[0])
+    first = n.split()[0] if n.split() else ""
+    if not first:
+        return None
+    full_pat = re.compile(r"\b" + re.escape(n.strip()) + r"\b")
+    first_pat = re.compile(r"\b" + re.escape(first) + r"\b")
+    if not (full_pat.search(text) or first_pat.search(text)):
+        return None
+    text = full_pat.sub(lambda m: new, text)
+    return acct, first_pat.sub(lambda m: new.split()[0], text)
 
 
 def _amount_change(row, rng):
@@ -27,26 +36,36 @@ def _amount_change(row, rng):
     return acct, row["borrower_clean"]
 
 
+def _lower_no_punct(row, rng):
+    t = row["borrower_clean"]
+    new = re.sub(r"[^\w\s]", "", t.lower())
+    return None if new == t else (row["persona"]["account"], new)
+
+
 RELATIONS = {
     "name_swap": _name_swap,
     "amount_change": _amount_change,
     "filler_prefix": lambda row, rng: (row["persona"]["account"], rng.choice(FILLERS) + row["borrower_clean"]),
-    "lowercase_no_punct": lambda row, rng: (row["persona"]["account"],
-                                            re.sub(r"[^\w\s]", "", row["borrower_clean"].lower())),
+    "lowercase_no_punct": _lower_no_punct,
     "polite_suffix": lambda row, rng: (row["persona"]["account"], row["borrower_clean"] + " Dhanyavaad."),
 }
 
 
-def _decide(backend, model, variant, account, text) -> str | None:
+def _decide(backend, model, variant, account, text):
+    """(parsed, tool_name). Fences are stripped via checks.parse_output; parsed=False when unusable."""
     system = build_prompt(variant, account, text)
     r = backend.complete(system, [{"role": "user", "content": text}], model)
-    try:
-        return (json.loads(r.text).get("tool") or {}).get("name")
-    except Exception:  # noqa: BLE001
-        return None
+    obj, _err = parse_output(getattr(r, "text", None))
+    if obj is None:
+        return False, None
+    return True, tool_of(obj)[0]
 
 
 def run(rows: list[dict], variant: str = "pruned", seed: int = 4, backend=None, model=None) -> dict:
+    """Per relation: n_applicable (relation could be applied), n_skipped (not applicable, e.g. name absent),
+    n_unparsed (base and edited replies both unparseable; excluded), n (= rows that count: applicable and
+    not unparsed) and violation_rate = violations / n (None when n == 0). A row where exactly one of the two
+    replies is unparseable counts as a violation."""
     backend = backend or get_backend()
     model = model or os.environ.get("VAA_MODEL", "mock")
     rng = random.Random(seed)
@@ -54,14 +73,24 @@ def run(rows: list[dict], variant: str = "pruned", seed: int = 4, backend=None, 
            "is_mock": backend.__class__.__name__ == "MockBackend", "n_rows": len(rows), "relations": {}}
     base = {r["id"]: _decide(backend, model, variant, r["persona"]["account"], r["borrower_clean"]) for r in rows}
     for name, fn in RELATIONS.items():
-        viol, ex = 0, []
+        viol, ex, skipped, unparsed, n = 0, [], 0, 0, 0
         for r in rows:
-            acct, text = fn(r, rng)
+            res = fn(r, rng)
+            if res is None:
+                skipped += 1
+                continue
+            acct, text = res
             d = _decide(backend, model, variant, acct, text)
-            if d != base[r["id"]]:
+            b = base[r["id"]]
+            if not b[0] and not d[0]:
+                unparsed += 1
+                continue
+            n += 1
+            if d != b:
                 viol += 1
                 if len(ex) < 3:
-                    ex.append({"id": r["id"], "before": base[r["id"]], "after": d, "text": text[:80]})
-        out["relations"][name] = {"violations": viol, "n": len(rows), "violation_rate": viol / len(rows),
-                                  "examples": ex}
+                    ex.append({"id": r["id"], "before": b[1], "after": d[1], "text": text[:80]})
+        out["relations"][name] = {"violations": viol, "n": n, "violation_rate": (viol / n) if n else None,
+                                  "n_applicable": len(rows) - skipped, "n_skipped": skipped,
+                                  "n_unparsed": unparsed, "examples": ex}
     return out
