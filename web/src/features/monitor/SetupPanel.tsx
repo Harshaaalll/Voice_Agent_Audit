@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { SEED_SCENARIOS } from '../../engine'
 import { MAX_GEMINI_CALLS } from './audit'
-import { MAX_CALLS_PER_RUN } from './select'
+import { MAX_CALLS_PER_RUN, filterError } from './select'
 import type { AuditFilters, AuditSetup } from './types'
 
 export interface SetupPanelProps {
@@ -38,6 +38,7 @@ export function SetupPanel(p: SetupPanelProps) {
   const id = useId()
   const f = p.setup.filters
   const setF = (patch: Partial<AuditFilters>) => p.onChange({ ...p.setup, filters: { ...f, ...patch } })
+  const fErr = filterError(f)
   const set = (patch: Partial<AuditSetup>) => p.onChange({ ...p.setup, ...patch })
   const pct = p.progress && p.progress.total ? Math.round((p.progress.done / p.progress.total) * 100) : 0
   return (
@@ -97,9 +98,14 @@ export function SetupPanel(p: SetupPanelProps) {
             </div>
             <div className="mon-field">
               <label htmlFor={`${id}-tmax`}>Max turns</label>
-              <input id={`${id}-tmax`} className="input" type="number" min={0} inputMode="numeric" value={f.maxTurns ?? ''} onChange={(e) => setF({ maxTurns: numOrNull(e.target.value) })} />
+              <input id={`${id}-tmax`} className="input" type="number" min={0} inputMode="numeric" value={f.maxTurns ?? ''} onChange={(e) => setF({ maxTurns: numOrNull(e.target.value) })} aria-invalid={fErr?.key === 'maxTurns' ? true : undefined} aria-describedby={fErr?.key === 'maxTurns' ? `${id}-ferr` : undefined} />
             </div>
           </div>
+          {fErr?.key === 'maxTurns' && (
+            <p id={`${id}-ferr`} className="mon-field-error" role="alert">
+              {fErr.message}
+            </p>
+          )}
           {p.options.dates.length > 0 && (
             <div className="mon-field-pair">
               <div className="mon-field">
@@ -108,9 +114,14 @@ export function SetupPanel(p: SetupPanelProps) {
               </div>
               <div className="mon-field">
                 <label htmlFor={`${id}-dt`}>To date</label>
-                <input id={`${id}-dt`} className="input" type="date" value={f.dateTo ?? ''} min={p.options.dates[0]} max={p.options.dates[p.options.dates.length - 1]} onChange={(e) => setF({ dateTo: e.target.value || null })} />
+                <input id={`${id}-dt`} className="input" type="date" value={f.dateTo ?? ''} min={p.options.dates[0]} max={p.options.dates[p.options.dates.length - 1]} onChange={(e) => setF({ dateTo: e.target.value || null })} aria-invalid={fErr?.key === 'dateTo' ? true : undefined} />
               </div>
             </div>
+          )}
+          {fErr?.key === 'dateTo' && (
+            <p className="mon-field-error" role="alert">
+              {fErr.message}
+            </p>
           )}
         </fieldset>
         <fieldset className="mon-fieldset">
@@ -166,7 +177,7 @@ export function SetupPanel(p: SetupPanelProps) {
             Stop
           </button>
         ) : (
-          <button type="button" className="pill pill-primary" onClick={p.onRun} disabled={p.disabled || p.selected === 0}>
+          <button type="button" className="pill pill-primary" onClick={p.onRun} disabled={p.disabled || p.selected === 0 || fErr !== null} title={fErr?.message}>
             Run audit on {p.selected} call{p.selected === 1 ? '' : 's'}
           </button>
         )}

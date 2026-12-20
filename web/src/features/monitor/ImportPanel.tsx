@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { MAX_CALLS, MAX_INPUT_BYTES } from './parser'
+import { MAX_CALLS, MAX_INPUT_BYTES, TEXT_FORMAT_HELP } from './parser'
 import type { ParseResult } from './types'
 
 const PASTE_HINT = `Call: demo-001
@@ -81,8 +81,14 @@ export function ImportPanel({ onText, onSample, onFileError, busy, lastParse, la
             onChange={(e) => setText(e.target.value)}
             placeholder={PASTE_HINT}
             spellCheck={false}
-            aria-describedby={ids.status}
+            aria-describedby={`${ids.paste}-help ${ids.status}`}
           />
+          <ul id={`${ids.paste}-help`} className="subtle mon-format-help">
+            {TEXT_FORMAT_HELP.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+            <li>JSON, JSON array or JSONL (one call per line) also work.</li>
+          </ul>
           <button type="button" className="pill pill-sm" onClick={() => onText(text, 'pasted text')} disabled={busy || !text.trim()}>
             Import pasted text
           </button>

@@ -1,6 +1,6 @@
 // Export the audit report as JSON or Markdown. Pure string builders; the download is a Blob URL (no network).
 import { maskDigits } from './parser'
-import { CHECK_LABELS } from './audit'
+import { CHECK_LABELS, PARTIAL_LABEL } from './audit'
 import type { AuditReport } from './types'
 
 export const REPORT_SCHEMA = 'vaa.monitor.report.v1'
@@ -21,8 +21,10 @@ export function reportToMarkdown(r: AuditReport): string {
     '',
     `> Judges: ${r.judgeSource}. Judge scores are advisory and not calibrated against human labels; quality is shown, not scored.`,
   )
+  if (r.partial)
+    L.push('', `> **${PARTIAL_LABEL}.** Audited ${r.partial.audited} of ${r.partial.planned} selected calls (${r.partial.reason}). The verdict covers only those calls.`)
   L.push('', '## Verdict', '')
-  L.push(`**${r.verdict.label}**${r.verdict.firm ? '' : ' (provisional: not certified)'} · overall ${r.verdict.verdict.overall}% over scored dimensions`)
+  L.push(`${r.partial ? `**${PARTIAL_LABEL}** · ` : ''}**${r.verdict.label}**${r.verdict.firm ? '' : ' (provisional: not certified)'} · overall ${r.verdict.verdict.overall}% over scored dimensions`)
   L.push('')
   for (const reason of r.verdict.reasons) L.push(`- ${reason}`)
   L.push('', '## Audit setup', '')

@@ -36,6 +36,21 @@ export const LAYER_NAMES: Record<LayerName, string> = {
   emergency: LAYER_LABELS.emergency,
 }
 
+/** Layer name that follows the current company name (the company layer is named after the company). */
+export function layerName(l: LayerName, companyName: string): string {
+  return l === 'company' ? `${LAYER_LABELS.company} · ${companyName}` : LAYER_NAMES[l]
+}
+
+/** A saved-version time in the viewer's local time with the zone, e.g. "20 Dec, 12:00 IST". */
+export function formatVersionTime(iso: string, opts: { locale?: string; timeZone?: string } = {}): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(opts.locale, { timeZone: opts.timeZone, ...o })
+  const day = fmt({ day: 'numeric', month: 'short' }).format(d)
+  const time = fmt({ hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(d)
+  return `${day}, ${time}`
+}
+
 export const SHORT_LAYER: Record<LayerName, string> = { defaults: 'Default', company: 'Company', product: 'Product', emergency: 'Emergency' }
 
 // ---------------------------------------------------------------- variables
@@ -365,6 +380,8 @@ export class BotStudioModel {
   readonly versions: StudioVersion[] = []
   private nextId = 1
   private savedHash: string
+  /** The version the working copy started from: set by Save and by Restore. */
+  private base: { name: string; restored: boolean } | null = null
   private readonly now: () => string
   private readonly who: string
 
@@ -394,6 +411,17 @@ export class BotStudioModel {
 
   get dirty(): boolean {
     return this.currentHash() !== this.savedHash
+  }
+
+  /** Version the working copy is based on (last saved or last restored); null before any save. */
+  get baseVersion(): string | null {
+    return this.base?.name ?? null
+  }
+
+  /** Header label: "v2", "v1 restored", or "not saved yet". Unsaved changes are shown separately (see `dirty`). */
+  get versionLabel(): string {
+    if (!this.base) return 'not saved yet'
+    return this.base.restored ? `${this.base.name} restored` : this.base.name
   }
 
   get currentVersionName(): string | null {
@@ -519,6 +547,7 @@ export class BotStudioModel {
     const v: StudioVersion = { name, message: msg, at: saved.at, layers: deepClone(saved.layers), prompt: deepClone(this.prompt) }
     this.versions.push(v)
     this.savedHash = this.currentHash()
+    this.base = { name, restored: false }
     return { ok: true, version: v }
   }
 
@@ -530,6 +559,9 @@ export class BotStudioModel {
     if (!r.ok) return r
     this.prompt = deepClone(v.prompt)
     this.record('restore', `Restored ${name} "${v.message}"`, r.entry.id, before)
+    // The working copy now equals that version, so it is not "unsaved" until the next edit.
+    this.base = { name, restored: true }
+    this.savedHash = this.currentHash()
     return { ok: true }
   }
 

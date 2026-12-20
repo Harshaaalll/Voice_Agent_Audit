@@ -140,8 +140,17 @@ export interface VerdictView {
   verdict: Verdict
 }
 
+/** Set when the run was stopped before every selected call was audited. */
+export interface PartialRun {
+  audited: number
+  planned: number
+  reason: 'stopped by user'
+}
+
 export interface AuditReport {
   generatedAt: string
+  /** Null for a full audit. A partial report is never a verdict on the whole selection. */
+  partial: PartialRun | null
   guide: string
   setup: Omit<AuditSetup, 'guide'>
   sampleData: boolean
