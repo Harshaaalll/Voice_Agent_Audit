@@ -145,6 +145,13 @@ Evaluation kit for a Hinglish payment-reminder voice agent (FastAPI, pgvector, L
 ### V0 — Kickoff and audit (day 1)
 V0.1 audit incl. the recall@3 0.53 investigation plan · V0.2 laptop tier · V0.3 ARCHITECTURE.md · V0.4 PLAN.md. Acceptance: approval.
 
+### W — Live web app on Vercel (added 2026-12-20, runs before V1; ~30 h)
+A public, animated web app in `web/` (Vite + React + TypeScript + `motion`, same look as Harshal's portfolio), its own Vercel project. Everything runs in the visitor's browser: **no API keys needed**. A visitor may paste their own Gemini key for live AI callers and judges; it stays in their browser.
+Ideas taken from two products (public behaviour only, nothing copied): **TestMu AI** (AI callers test a bot on many personas and edge cases, then a Green / Yellow / Red go-live verdict) and **CallKaro AI** (every bot setting editable from the browser, versions with a save message, quick test chat). Configuration also follows generic patterns: settings in layers (defaults → company → product → emergency overrides), a check that refuses bad values, a change history with undo, and changes that apply from the next call. Fictional companies only; no employer names, prompts or numbers.
+W0 research (TestMu + CallKaro dashboards, signed in by Harshal) · W1 app skeleton + design system · W2 test engine in TypeScript (personas, reference bot with switchable flaws, simulated caller, §7 checks, verdict D-007) · W3 Test Studio (pick personas × scenarios, edge cases from pasted policy text, animated live run, per-turn flags, verdict, compare two versions) · W4 Bot Studio (all settings in panels, layered config, validation, history + undo, versions) · W5 Monitor (paste or upload transcripts, audit, drift) · W6 landing page + guided "try it in 60 seconds" walkthrough · W7 deploy to Vercel (**ask before deploy**) + portfolio link.
+Acceptance: the Vercel URL loads in < 3 s, a first-time visitor completes the guided run with no key, unit tests green, no console errors, mobile layout works.
+Releases: web-0.1 = W1+W2+W3+W6 (first public link) · web-0.2 = W4 · web-0.3 = W5.
+
 ### V1 — Apply the standard (week 7, ~6 h)
 V1.1 layout §2.2, uv, ruff, mypy, pre-commit, Makefile · V1.2 unit tests offline, cassettes · V1.3 two Dockerfiles + compose · V1.4 `ci.yml` green · V1.5 `v0.1.0`, public, WIP README.
 Acceptance: `make test-unit` < 60 s; `docker compose up` serves `/healthz` on harness and agent.
@@ -226,4 +233,5 @@ Acceptance: 50 synthetic "production" transcripts imported, report + verdict pro
 | V0.3 | V0 | done (approved 2026-12-03) | docs/ARCHITECTURE.md | 2026-12-03 |
 | V0.4 | V0 | done (approved 2026-12-03) | docs/PLAN.md | 2026-12-03 |
 | V6 | V6 | skipped | 8 GB tier (decision 2026-11-16) | 2026-12-03 |
+| W | W | in progress | branch phase/w-web-demo | 2026-12-20 |
 | V8 | V8 | skipped | 8 GB tier (decision 2026-11-16) | 2026-12-03 |
