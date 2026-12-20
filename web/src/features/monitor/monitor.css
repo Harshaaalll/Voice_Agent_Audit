@@ -76,3 +76,9 @@
 /* W-int: keep wide tables inside their card at 360px (scroll sideways inside the card, never the page). */
 .mon-results > *, .mon-grid > * { min-width: 0; }
 .mon-details, .mon-table-wrap { max-width: 100%; overflow-x: auto; position: relative; }
+.mon-partial { margin: 0 0 var(--sp-3); }
+.mon-partial-badge { display: inline-block; margin: 0 0 6px; }
+.mon-partial-word { font-size: var(--fs-base); font-weight: 600; color: var(--text-muted); }
+.mon-field-error { color: var(--bad); font-size: var(--fs-sm); margin-top: 4px; }
+.mon-format-help { font-size: var(--fs-sm); }
+.mon-format-help code { font-size: 0.85em; }

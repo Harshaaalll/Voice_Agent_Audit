@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { SEED_SCENARIOS } from '../../engine'
-import { CHECK_LABELS } from './audit'
+import { CHECK_LABELS, PARTIAL_LABEL } from './audit'
 import { maskDigits } from './parser'
 import { Sparkline } from './Sparkline'
 import type { AuditReport } from './types'
@@ -20,8 +20,14 @@ export function VerdictCard({ report }: { report: AuditReport }) {
       <h3 className="card-title" id="mon-verdict-h">
         Verdict
       </h3>
+      {report.partial && (
+        <p className="badge badge-warn mon-partial-badge" data-testid="monitor-partial">
+          {PARTIAL_LABEL}
+        </p>
+      )}
       <p className={`mon-verdict-word tone-${tone}`} data-testid="monitor-verdict">
         {v.label}
+        {report.partial && <span className="mon-partial-word"> (partial)</span>}
       </p>
       <p className="subtle">
         {v.firm

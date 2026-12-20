@@ -3,14 +3,14 @@ import { useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { getKey, useHasKey } from '../../app/keyStore'
 import { fadeUp, useReduce } from '../../ui/motion'
-import { buildReport, runAudit } from './audit'
+import { PARTIAL_LABEL, buildReport, runAudit } from './audit'
 import { CallDetail } from './CallDetail'
 import { ImportPanel } from './ImportPanel'
 import { parseTranscripts } from './parser'
 import { reportFileName, reportToJson, reportToMarkdown, downloadText } from './report'
 import { CallsTable, IssuesCard, TopChecksCard, TrendCard, VerdictCard, WhyCard } from './Results'
 import { generateSampleCalls } from './sampleCalls'
-import { defaultSetup, filterOptions, selectForAudit } from './select'
+import { defaultSetup, filterError, filterOptions, selectForAudit } from './select'
 import { SetupPanel } from './SetupPanel'
 import type { AuditReport, AuditSetup, MonitorCall, ParseResult } from './types'
 import './monitor.css'
@@ -36,6 +36,19 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
   const [reportCalls, setReportCalls] = useState<MonitorCall[]>(initialCalls)
   const [openId, setOpenId] = useState<string | null>(null)
   const stopRef = useRef(false)
+  /** The button that opened the drill-down, so focus can go back to it on close. */
+  const openerRef = useRef<HTMLElement | null>(null)
+  const openCallId = (id: string) => {
+    const el = document.activeElement
+    openerRef.current = el instanceof HTMLElement && el !== document.body ? el : null
+    setOpenId(id)
+  }
+  const closeCall = () => {
+    setOpenId(null)
+    const el = openerRef.current
+    openerRef.current = null
+    if (el) requestAnimationFrame(() => (el.isConnected ? el.focus() : undefined))
+  }
 
   const options = useMemo(() => filterOptions(calls), [calls])
   const { eligible, selected } = useMemo(() => selectForAudit(calls, setup), [calls, setup])
@@ -72,7 +85,7 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
   }
 
   const onRun = async () => {
-    if (running || selected.length === 0) return
+    if (running || selected.length === 0 || filterError(setup.filters)) return
     stopRef.current = false
     setRunning(true)
     setOpenId(null)
@@ -86,7 +99,17 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
         onProgress: (done, total) => setProgress({ done, total }),
       })
       if (audits.length > 0) {
-        setReport(buildReport({ audits, calls: runCalls, setup: runSetup, eligibleCalls: eligible.length, generatedAt: new Date().toISOString() }))
+        setReport(
+          buildReport({
+            audits,
+            calls: runCalls,
+            setup: runSetup,
+            eligibleCalls: eligible.length,
+            generatedAt: new Date().toISOString(),
+            plannedCalls: runCalls.length,
+            stopped: stopRef.current,
+          }),
+        )
         setReportCalls(runCalls)
       }
     } finally {
@@ -137,6 +160,12 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
               </button>
             </div>
           </div>
+          {report.partial && (
+            <div className="banner banner-warn mon-partial" role="status">
+              <strong>{PARTIAL_LABEL}.</strong> Audited {report.partial.audited} of {report.partial.planned} selected calls ({report.partial.reason}). The verdict, trends and
+              exports cover only these calls. Run again to audit all of them.
+            </div>
+          )}
           {report.guide.trim() && (
             <section className="card mon-guide" aria-label="Audit guide used for this run">
               <h3 className="card-title">Audit guide</h3>
@@ -149,14 +178,14 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
             <TopChecksCard report={report} />
             <WhyCard report={report} />
             <div className="mon-wide">
-              <IssuesCard report={report} onOpen={setOpenId} />
+              <IssuesCard report={report} onOpen={openCallId} />
             </div>
             <div className="mon-wide">
-              <CallsTable report={report} selected={openId} onOpen={setOpenId} />
+              <CallsTable report={report} selected={openId} onOpen={openCallId} />
             </div>
             {open && openCall && (
               <div className="mon-wide">
-                <CallDetail call={openCall} audit={open} onClose={() => setOpenId(null)} />
+                <CallDetail call={openCall} audit={open} onClose={closeCall} />
               </div>
             )}
           </div>

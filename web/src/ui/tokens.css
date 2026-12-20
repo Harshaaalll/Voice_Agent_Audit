@@ -240,7 +240,9 @@ tr.selected { background: var(--accent-soft); }
 .cell-untested { background: transparent; color: var(--text-subtle); cursor: default; border: 1px dashed var(--border); }
 .issue { border: 1px solid var(--border); border-left: 3px solid var(--bad); border-radius: var(--r-md); padding: var(--sp-4); background: var(--surface-2); }
 .issue + .issue { margin-top: var(--sp-3); }
-.issue dl { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--sp-3); margin: var(--sp-3) 0; font-size: var(--fs-sm); }
+.issue dl { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px var(--sp-3); margin: var(--sp-3) 0; font-size: var(--fs-sm); }
+.issue .issue-summary dl { margin-bottom: 4px; }
+.issue dl.issue-more { margin-top: 0; }
 .issue dt { color: var(--text-muted); }
 .issue dd { margin: 0; }
 

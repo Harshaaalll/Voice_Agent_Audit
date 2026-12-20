@@ -2,6 +2,8 @@
 Simulate, check and score Hinglish collections voice agents on a laptop: deterministic checks first, calibrated judges second. (Work in progress.)
 Formerly named `hveval`. MIT licensed.
 
+**Live demo:** https://voice-agent-audit-y1g9.vercel.app/ (runs in your browser, no API key; fictional data, rule-based graders)
+
 `pip install git+https://github.com/Harshaaalll/Voice_Agent_Audit.git`
 
 ![vaa run demo](docs/demo.gif) <!-- TODO: 5-10 s recording of `vaa gen && vaa run` (mock backend, no API key needed) -->

@@ -4,12 +4,29 @@ import { CHECK_LABELS } from './audit'
 import { maskDigits } from './parser'
 import type { CallAudit, MonitorCall } from './types'
 
+/** Turn label shown to people: 1-based, same as Test Studio ("T1" is the first turn). */
+export const turnLabel = (idx: number) => `T${idx + 1}`
+
 export function CallDetail({ call, audit, onClose }: { call: MonitorCall; audit: CallAudit; onClose: () => void }) {
   const id = useId()
   const headRef = useRef<HTMLHeadingElement>(null)
+  const boxRef = useRef<HTMLElement>(null)
   useEffect(() => {
     headRef.current?.focus()
   }, [audit.callId])
+  // Esc closes the drill-down (the opener gets focus back; see Monitor).
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // Ignore when a dialog handled it, or when this page is hidden (pages stay mounted across routes).
+      if (e.key !== 'Escape' || e.defaultPrevented || !boxRef.current || boxRef.current.offsetParent === null) return
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+      closeRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const flagsByTurn = new Map<number, string[]>()
   for (const c of audit.checks) {
@@ -20,13 +37,13 @@ export function CallDetail({ call, audit, onClose }: { call: MonitorCall; audit:
   }
   const scenario = call.scenarioId ? SEED_SCENARIOS.find((s) => s.id === call.scenarioId) : null
   return (
-    <section className="card mon-detail" aria-labelledby={`${id}-h`}>
+    <section ref={boxRef} className="card mon-detail" aria-labelledby={`${id}-h`}>
       <div className="mon-detail-head">
         <h3 id={`${id}-h`} ref={headRef} tabIndex={-1}>
           Call {maskDigits(call.id)}
         </h3>
         <button type="button" className="pill pill-sm pill-ghost" onClick={onClose}>
-          Close call
+          Close call <span className="subtle">(Esc)</span>
         </button>
       </div>
       <p className="subtle">
@@ -40,11 +57,11 @@ export function CallDetail({ call, audit, onClose }: { call: MonitorCall; audit:
             return (
               <li key={t.idx} className={`turn ${t.speaker}${flags ? ' flagged' : ''}`}>
                 <span className="turn-idx" aria-hidden="true">
-                  {t.idx}
+                  {turnLabel(t.idx)}
                 </span>
                 <div className="bubble-wrap">
                   <span className="who">
-                    {t.speaker === 'bot' ? 'Bot' : 'Caller'} · turn {t.idx}
+                    {t.speaker === 'bot' ? 'Bot' : 'Caller'} · {turnLabel(t.idx)}
                     {t.latencyMs && call.hasLatency ? ` · ${t.latencyMs} ms` : ''}
                   </span>
                   <div className="bubble">{t.text}</div>
@@ -72,7 +89,7 @@ export function CallDetail({ call, audit, onClose }: { call: MonitorCall; audit:
                   <span className="subtle">
                     {' '}
                     — {c.detail}
-                    {c.failingTurn !== null ? ` (turn ${c.failingTurn})` : ''}
+                    {c.failingTurn !== null ? ` (${turnLabel(c.failingTurn)})` : ''}
                   </span>
                 )}
               </li>

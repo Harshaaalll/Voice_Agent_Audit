@@ -11,6 +11,7 @@ import {
   saveTheme,
   savedReduceMotion,
   setTourDone,
+  titleFor,
   tourDone,
   type Route,
   type Theme,
@@ -62,6 +63,9 @@ export default function App() {
   const [visited, setVisited] = useState<Route[]>(() => [loc().route])
   useEffect(() => {
     setVisited((v) => (v.includes(route) ? v : [...v, route]))
+  }, [route])
+  useEffect(() => {
+    document.title = titleFor(route)
   }, [route])
 
   const go = useCallback((r: Route) => {

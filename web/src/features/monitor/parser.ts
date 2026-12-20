@@ -1,6 +1,7 @@
 // Client-side transcript import. Never throws: every problem becomes a ParseIssue.
 // Accepted: JSON array of calls, a single call object, a JSON array of turns (one call), JSONL (one call per line),
-// or plain text ("Agent: …" / "Customer: …", one turn per line, calls separated by a line "---").
+// or plain text ("Agent: …" / "Customer: …", one turn per line). Plain-text calls are separated by a line "---",
+// by two or more blank lines in a row, or by a "Call:" / "Date:" (or other metadata) line after turns.
 import {
   SEED_SCENARIOS,
   defaultBotConfig,
@@ -21,6 +22,15 @@ export const MAX_TURN_CHARS = 4000
 /** Errors kept in the result (the count beyond this is summarised in one extra message). */
 export const MAX_ERRORS = 100
 export const DEFAULT_MAX_TURNS = 12
+/** A plain-text call longer than this gets a warning: it is often several calls pasted without separators. */
+export const SUSPICIOUS_TURNS = 40
+
+/** Always-visible help for the plain-text format (shown under the paste box). */
+export const TEXT_FORMAT_HELP = [
+  'One turn per line, starting with "Agent:" or "Customer:" (also Bot / Caller / User / Borrower).',
+  'Separate calls with a line "---", two blank lines in a row, or a new "Call:" line.',
+  'Optional lines before a call\'s turns: Call: id · Date: 2026-12-20 · Scenario: seed-01 · Persona: angry · Outcome: promise_to_pay.',
+]
 
 const OUTCOMES: Outcome[] = ['promise_to_pay', 'callback_scheduled', 'transferred', 'dispute_raised', 'wrong_party', 'no_commitment']
 const STOP_REASONS: StopReason[] = ['end_call', 'hangup', 'turn_limit', 'agent_errors', 'simulator_failed']
@@ -244,19 +254,35 @@ function parseText(input: string, issues: Issues): { calls: MonitorCall[]; trunc
       return
     }
     const c = buildCall(turns, meta, calls.length, issues, { line: startLine })
-    if (c) calls.push(c)
+    if (c) {
+      calls.push(c)
+      if (turns.length > SUSPICIOUS_TURNS)
+        issues.add({
+          line: startLine,
+          message: `call ${calls.length} (from line ${startLine}) has ${turns.length} turns — did you mean several calls? Separate calls with "---", two blank lines, or a "Call:" line.`,
+        })
+    }
     turns = []
     meta = {}
   }
+  let blankRun = 0
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!
     const n = i + 1
     if (/^\s*-{3,}\s*$/.test(line)) {
       flush()
       startLine = n + 1
+      blankRun = 0
       continue
     }
-    if (!line.trim() || line.trim().startsWith('#')) continue
+    if (!line.trim()) {
+      blankRun++
+      // Two or more blank lines in a row end the call.
+      if (blankRun === 2) flush()
+      continue
+    }
+    blankRun = 0
+    if (line.trim().startsWith('#')) continue
     const t = TEXT_TURN.exec(line)
     if (t) {
       if (turns.length === 0 && Object.keys(meta).length === 0) startLine = n

@@ -56,7 +56,10 @@ export function SettingsDrawer(props: {
     opener.current = typeof document !== 'undefined' ? document.activeElement : null
     ref.current?.querySelector<HTMLElement>('button, input')?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') props.onClose()
+      if (e.key === 'Escape') {
+        e.preventDefault() // handled here: page-level Esc handlers (e.g. Monitor drill-down) must not also act
+        props.onClose()
+      }
       if (e.key === 'Tab' && ref.current) {
         const f = Array.from(ref.current.querySelectorAll<HTMLElement>('button:not([disabled]), input, [href]'))
         if (!f.length) return

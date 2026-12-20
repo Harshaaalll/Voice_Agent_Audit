@@ -31,6 +31,6 @@ describe('BotStudio smoke render', () => {
     const html = renderToString(h(ReduceMotionContext.Provider, { value: true }, h(BotStudio, { model: m })))
     expect(html).toContain('bs-reduce')
     expect(text(html)).toContain('Switched off')
-    expect(text(html)).toContain('The bot is switched off.')
+    expect(text(html)).toContain('The bot is switched off (emergency stop). Turn it back on to run.')
   })
 })

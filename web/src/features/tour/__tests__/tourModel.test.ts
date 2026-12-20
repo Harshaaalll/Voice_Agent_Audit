@@ -58,3 +58,14 @@ describe('guided tour', () => {
     expect(tourReducer(at(5), { type: 'next' }).open).toBe(false)
   })
 })
+
+describe('tour step 5 spotlights the whole first issue card', () => {
+  it('the popover goes clear of a tall card (no overlap with its body)', async () => {
+    const { placePopover, overlaps } = await import('../placement')
+    for (const [vw, vh] of [[360, 740], [1300, 760], [800, 1000]] as const) {
+      const card = { top: 80, left: 16, width: vw - 32, height: 360 }
+      const p = placePopover(card, vw, vh, 340, 220)
+      if (p.side !== 'docked') expect(overlaps({ top: p.top, left: p.left, width: Math.min(340, vw - 24), height: 220 }, card)).toBe(false)
+    }
+  })
+})
