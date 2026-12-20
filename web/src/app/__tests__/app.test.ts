@@ -54,3 +54,13 @@ describe('Gemini key', () => {
     expect(keyErrorMessage(new Error('AIzaSECRET'))).not.toMatch(/AIzaSECRET/)
   })
 })
+
+describe('document title per route', () => {
+  it('names the page, then the app', async () => {
+    const { titleFor } = await import('../prefs')
+    expect(titleFor('landing')).toBe('Voice Agent Audit')
+    expect(titleFor('studio')).toBe('Test Studio · Voice Agent Audit')
+    expect(titleFor('bot')).toBe('Bot Studio · Voice Agent Audit')
+    expect(titleFor('monitor')).toBe('Monitor · Voice Agent Audit')
+  })
+})

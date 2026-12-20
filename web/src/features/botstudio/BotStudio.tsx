@@ -8,6 +8,7 @@ import {
   stableHash,
   type BotConfig,
   type CheckName,
+  type LayerName,
   type SettingSpec,
   type ValidationError,
 } from '../../engine'
@@ -17,7 +18,8 @@ import {
   EDITABLE_LAYERS,
   GROUP_ORDER,
   GROUP_TITLES,
-  LAYER_NAMES,
+  formatVersionTime,
+  layerName,
   NOT_USED_BY_RULE_BOT,
   PROMPT_VARIABLES,
   ROLE_MAX,
@@ -36,6 +38,7 @@ import {
   type Segment,
 } from './model'
 import { chatIsStale, sendCustomer, startChat, type ChatSession } from './chat'
+import { blockReason, fieldErrorsReducer, pendingFixes } from './fieldErrors'
 import './botstudio.css'
 
 export interface BotStudioProps {
@@ -65,7 +68,7 @@ const firstError = (errs: ValidationError[]) => errs[0]?.message ?? ''
 export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps) {
   const [model] = useState(() => injected ?? new BotStudioModel())
   const [, bump] = useReducer((x: number) => x + 1, 0)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, dispatchErr] = useReducer(fieldErrorsReducer, {})
   const [notice, setNotice] = useState('')
   const [scenarioId, setScenarioId] = useState(SEED_SCENARIOS[0]!.id)
   const [chat, setChat] = useState<ChatSession | null>(null)
@@ -79,12 +82,9 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
   /** Apply a model change: record per-key error or clear it, re-render, announce. */
   const apply = (key: string, fn: () => Result, okNotice?: string) => {
     const r = fn()
-    setErrors((e) => {
-      const n = { ...e }
-      if (r.ok) delete n[key]
-      else n[key] = firstError(r.errors)
-      return n
-    })
+    // Undo / restore / roll back replace the settings wholesale: every per-field error is out of date.
+    if (r.ok && key === '') dispatchErr({ type: 'reset' })
+    else dispatchErr(r.ok ? { type: 'result', key, ok: true } : { type: 'result', key, ok: false, message: firstError(r.errors) })
     if (r.ok && okNotice) setNotice(okNotice)
     if (!r.ok && key === '') setNotice(firstError(r.errors))
     bump()
@@ -92,7 +92,10 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
   }
 
   const newChat = () => setChat(startChat(model, scenario))
-  const runDisabled = blocking.length > 0 ? `${blocking.length} fix(es) needed first.` : !model.isActive() ? 'The bot is switched off.' : null
+  const fixes = pendingFixes(errors, blocking)
+  const runDisabled = blockReason(fixes, model.isActive(), 'run')
+  const saveDisabled = blockReason(fixes, true, 'save')
+  const nameOf = (l: LayerName) => layerName(l, values.companyName)
 
   return (
     <div className={`botstudio${reduce ? ' bs-reduce' : ''}`}>
@@ -101,9 +104,10 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
       </p>
       <TopBar
         model={model}
-        blockingCount={blocking.length}
+        saveDisabled={saveDisabled}
         runDisabled={runDisabled}
-        onRun={() => onRunInTestStudio?.(model.botConfig(), { version: model.currentVersionName, dirty: model.dirty })}
+        layerName={nameOf}
+        onRun={() => onRunInTestStudio?.(model.botConfig(), { version: model.baseVersion, dirty: model.dirty })}
         onUndo={() => apply('', () => model.undo(), 'Undone. Applies from the next call.')}
         onEditingLayer={(l) => {
           model.editingLayer = l
@@ -139,7 +143,7 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
             Settings
           </h2>
           <p className="subtle">
-            Editing <strong>{LAYER_NAMES[model.editingLayer]}</strong>. Changes apply from the next call.
+            Editing <strong>{nameOf(model.editingLayer)}</strong>. Changes apply from the next call.
           </p>
           {GROUP_ORDER.map((g) => (
             <details key={g} className={`bs-panel${g === 'Testing' ? ' bs-panel-bad' : ''}`} open={g === 'Identity' || g === 'Testing'}>
@@ -156,12 +160,13 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
                   error={errors[spec.key] ?? blocking.find((b) => b.key === spec.key)?.message}
                   warning={warnings.find((w) => w.key === spec.key)?.message}
                   onSet={(v) => apply(spec.key, () => model.setSetting(spec.key, v), `${spec.label} updated. Applies from the next call.`)}
+                  onRevert={() => dispatchErr({ type: 'revert', key: spec.key })}
                   onClear={() => apply(spec.key, () => model.clearSetting(spec.key), `${spec.label} now comes from a lower layer.`)}
                 />
               ))}
             </details>
           ))}
-          <LayersView model={model} onStop={(stop) => apply('active', () => model.setEmergencyStop(stop), stop ? 'Emergency stop on: new calls are refused.' : 'Bot switched back on.')} />
+          <LayersView model={model} layerName={nameOf} onStop={(stop) => apply('active', () => model.setEmergencyStop(stop), stop ? 'Emergency stop on: new calls are refused.' : 'Bot switched back on.')} />
           <VersionsView model={model} onRestore={(n) => apply('', () => model.restoreVersion(n), `Restored ${n}. Applies from the next call.`)} />
           <HistoryView model={model} onRollback={(id) => apply('', () => model.rollbackTo(id), `Rolled back to #${id}. Applies from the next call.`)} />
         </section>
@@ -180,6 +185,7 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
             }}
             onStart={newChat}
             onSend={(t) => chat && setChat(sendCustomer(chat, t))}
+            active={model.isActive()}
           />
         </section>
       </div>
@@ -191,8 +197,9 @@ export function BotStudio({ onRunInTestStudio, model: injected }: BotStudioProps
 
 function TopBar(props: {
   model: BotStudioModel
-  blockingCount: number
+  saveDisabled: string | null
   runDisabled: string | null
+  layerName: (l: EditableLayer) => string
   onRun: () => void
   onUndo: () => void
   onSave: (msg: string) => string | null
@@ -214,7 +221,7 @@ function TopBar(props: {
         <div>
           <h1 className="bs-title">Bot Studio</h1>
           <p className="subtle">
-            Bot: {v.agentName} · {v.companyName} · {model.currentVersionName ?? 'not saved yet'}
+            Bot: {v.agentName} · {v.companyName} · {model.versionLabel}
             {model.dirty && (
               <span className="badge badge-warn bs-dirty">
                 <span className="mode-dot" aria-hidden="true" /> unsaved
@@ -229,7 +236,7 @@ function TopBar(props: {
             <select value={model.editingLayer} onChange={(e) => props.onEditingLayer(e.target.value as EditableLayer)}>
               {EDITABLE_LAYERS.map((l) => (
                 <option key={l} value={l}>
-                  {LAYER_NAMES[l]}
+                  {props.layerName(l)}
                 </option>
               ))}
             </select>
@@ -242,6 +249,7 @@ function TopBar(props: {
             className="pill pill-sm pill-primary"
             onClick={props.onRun}
             disabled={props.runDisabled !== null}
+            title={props.runDisabled ?? undefined}
             aria-describedby={props.runDisabled ? 'bs-run-why' : undefined}
           >
             Run in Test Studio →
@@ -249,8 +257,8 @@ function TopBar(props: {
         </div>
       </div>
       {props.runDisabled && (
-        <p id="bs-run-why" className="subtle">
-          {props.runDisabled}
+        <p id="bs-run-why" className="bs-error-inline bs-run-why" role="status">
+          Run is off. {props.runDisabled}
         </p>
       )}
       <div className="bs-save">
@@ -266,7 +274,7 @@ function TopBar(props: {
             aria-invalid={saveErr ? true : undefined}
             aria-describedby={saveErr ? 'bs-save-err' : 'bs-save-note'}
           />
-          <button type="button" className="pill pill-sm" onClick={save} disabled={props.blockingCount > 0}>
+          <button type="button" className="pill pill-sm" onClick={save} disabled={props.saveDisabled !== null} title={props.saveDisabled ?? undefined}>
             Save
           </button>
         </div>
@@ -276,7 +284,7 @@ function TopBar(props: {
           </p>
         ) : (
           <p id="bs-save-note" className="subtle">
-            ⓘ Changes apply from the next call. {props.blockingCount > 0 && <strong className="bs-error-inline">{props.blockingCount} fix(es) needed before saving.</strong>}
+            ⓘ Changes apply from the next call. {props.saveDisabled && <strong className="bs-error-inline">Save is off. {props.saveDisabled}</strong>}
           </p>
         )}
       </div>
@@ -478,6 +486,7 @@ function SettingField(props: {
   error?: string
   warning?: string
   onSet: (v: unknown) => void
+  onRevert: () => void
   onClear: () => void
 }) {
   const { spec, model } = props
@@ -500,6 +509,8 @@ function SettingField(props: {
   const commitText = () => {
     const next = parseInput(spec.key, draft)
     if (stableHash(next) !== stableHash(value)) props.onSet(next)
+    // Typed back to the stored value: nothing to apply, and the earlier rejection no longer applies.
+    else props.onRevert()
   }
   const onEnter = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') commitText()
@@ -609,7 +620,7 @@ function SettingField(props: {
 
 // ---------------------------------------------------------------- layers
 
-function LayersView({ model, onStop }: { model: BotStudioModel; onStop: (stop: boolean) => void }) {
+function LayersView({ model, onStop, layerName }: { model: BotStudioModel; onStop: (stop: boolean) => void; layerName: (l: LayerName) => string }) {
   const [key, setKey] = useState('maxTurns')
   const cells = attribution(model.store, key)
   const win = cells.find((c) => c.winning)!
@@ -636,14 +647,14 @@ function LayersView({ model, onStop }: { model: BotStudioModel; onStop: (stop: b
       <ol className="bs-layers" aria-label="Layers, top wins">
         {cells.map((c) => (
           <li key={c.layer} className={`bs-layer${c.winning ? ' bs-layer-win' : ''}${c.has && !c.winning ? ' bs-layer-over' : ''}`}>
-            <span className="bs-layer-name">{LAYER_NAMES[c.layer]}</span>
+            <span className="bs-layer-name">{layerName(c.layer)}</span>
             <span className="bs-layer-val">{c.has ? formatValue(key, c.value) : '—'}</span>
             {c.winning && <span className="badge badge-accent">★ used</span>}
           </li>
         ))}
       </ol>
       <p className="subtle">
-        Where this value comes from: {LAYER_NAMES[win.layer]} ({SCHEMA_BY_KEY[key]!.label} = {formatValue(key, win.value)}).
+        Where this value comes from: {layerName(win.layer)} ({SCHEMA_BY_KEY[key]!.label} = {formatValue(key, win.value)}).
       </p>
       <details>
         <summary>All settings</summary>
@@ -696,7 +707,7 @@ function VersionsView({ model, onRestore }: { model: BotStudioModel; onRestore: 
           {[...model.versions].reverse().map((v) => (
             <li key={v.name}>
               <span>
-                <strong>{v.name}</strong> “{v.message}” <span className="subtle">{v.at.slice(0, 16).replace('T', ' ')}</span>
+                <strong>{v.name}</strong> “{v.message}” <time className="subtle" dateTime={v.at}>{formatVersionTime(v.at)}</time>
               </span>
               <button type="button" className="link-btn" onClick={() => onRestore(v.name)}>
                 Restore {v.name}
@@ -795,6 +806,8 @@ function TestChat(props: {
   onScenario: (id: string) => void
   onStart: () => void
   onSend: (text: string) => void
+  /** Bot switched on now (a refused chat can be restarted once it is back on). */
+  active: boolean
 }) {
   const [text, setText] = useState('')
   const { chat } = props
@@ -816,15 +829,25 @@ function TestChat(props: {
       <button type="button" className="pill pill-sm" onClick={props.onStart}>
         {chat ? 'Restart chat' : 'Start chat'}
       </button>
-      {props.stale && chat && (
+      {props.stale && chat && chat.status !== 'refused' && (
         <p className="banner banner-info bs-note">Settings changed after this chat started. Applies from the next call — this chat keeps its snapshot. Restart to use the new settings.</p>
       )}
       {!chat && <p className="subtle">Start a chat, then type as the customer. The built-in rule-based bot replies with the current settings.</p>}
-      {chat?.status === 'refused' && (
-        <p className="banner banner-bad" role="alert">
-          {chat.reason}
-        </p>
-      )}
+      {chat?.status === 'refused' &&
+        (props.active ? (
+          <div className="banner banner-info" role="status">
+            <p>
+              <strong>Bot is back on — restart chat.</strong> This chat was refused while the emergency stop was on.
+            </p>
+            <button type="button" className="pill pill-sm pill-primary" onClick={props.onStart}>
+              Restart chat
+            </button>
+          </div>
+        ) : (
+          <p className="banner banner-bad" role="alert">
+            {chat.reason}
+          </p>
+        ))}
       {chat && chat.status !== 'refused' && (
         <>
           <ol className="bs-turns" aria-label="Conversation" aria-live="polite">

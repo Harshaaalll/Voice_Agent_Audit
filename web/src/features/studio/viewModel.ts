@@ -253,7 +253,7 @@ export interface Issue {
   flaws: FlawName[]
   fix: string
   example: { conversationId: string; turn: number | null; detail: string }
-  /** Where it fails most (CallKaro "why did it fail"). */
+  /** Where it fails most (a "why did it fail" view). */
   worstPersona: { id: string; name: string; failed: number; total: number }
   worstScenario: { id: string; title: string; failed: number; total: number }
 }
@@ -389,7 +389,7 @@ export function buildCoverage(result: SuiteResult | null, personaIds: string[], 
   }
 }
 
-// ---------- release gate (CallKaro idea: certified / blocked / out of date) ----------
+// ---------- release gate: certified / blocked / out of date ----------
 
 export type GateStateName = 'none' | 'running' | 'out_of_date' | 'blocked' | 'not_certified' | 'certified'
 

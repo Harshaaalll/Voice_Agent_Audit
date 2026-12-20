@@ -78,3 +78,11 @@ export function filterOptions(calls: MonitorCall[]): { scenarios: string[]; outc
   }
   return { scenarios: [...scenarios].sort(), outcomes: [...outcomes].sort(), hasNoScenario, hasNoOutcome, dates: [...dates].sort() }
 }
+
+/** Filter problems that make the run meaningless; Run is disabled while there is one. */
+export function filterError(f: AuditFilters): { key: 'maxTurns' | 'dateTo'; message: string } | null {
+  if (f.minTurns !== null && f.maxTurns !== null && f.minTurns > f.maxTurns)
+    return { key: 'maxTurns', message: `Max turns (${f.maxTurns}) must be at least min turns (${f.minTurns}).` }
+  if (f.dateFrom && f.dateTo && f.dateFrom > f.dateTo) return { key: 'dateTo', message: `To date (${f.dateTo}) must be on or after from date (${f.dateFrom}).` }
+  return null
+}
