@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Test a voice bot with AI callers and get a Green / Yellow / Red go-live verdict. Runs in your browser on fictional data." />
+    <meta name="theme-color" content="#0f1418" />
+    <title>Voice Agent Audit</title>
+    <script>
+      // Set the theme before first paint (no flash). Only the theme preference is read here.
+      try {
+        var t = localStorage.getItem('vaa.theme')
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

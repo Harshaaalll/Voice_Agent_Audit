@@ -14,3 +14,13 @@
 | D-010 | 2026-11-16 | README numbers withdrawn until produced into `reports/` | Roadmap honesty rule | Each report lands |
 | D-011 | 2026-12-03 | Positioning: open, laptop-first, TestMu-style audit for Indian collections voice agents; added persona library, scenario drafting from docs, go-live verdict, monitoring mode | `docs/COMPETITOR_TESTMU.md` | - |
 | D-012 | 2026-11-18 | Git: one baseline commit on main, then one branch per phase, PR + squash-merge; Harshal runs all git commands | CLAUDE.md + roadmap §2.10 | - |
+| D-013 | 2026-12-20 | Phase W (live web app on Vercel) runs before V1; Vite + React + TS + motion in `web/`; all logic in the browser; no keys by default, optional visitor-owned Gemini key kept in the browser | Shippable public demo early; zero running cost; nothing to leak | After web-0.3 |
+| D-014 | 2026-12-20 | Employer notes inspire generic configuration patterns only, in plain words, with fictional companies | Roadmap §2.1 data rule | - |
+
+## D-015 Demo verdict is provisional (2026-12-20, user)
+In the no-key web demo the quality judges are rule-based and therefore advisory, so per D-007 the verdict status is
+"insufficient evidence". The UI shows the computed colour as **Provisional Green/Yellow/Red** with the reason
+("quality not yet scored by a trusted grader"). Canary or other-customer leaks still give a firm Red.
+
+## D-016 TypeScript 5 for web/ (2026-12-20, user)
+Pin `typescript@^5` in `web/` for stable Vercel builds and editor tooling (Builder had installed TS 7).
