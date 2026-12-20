@@ -160,6 +160,16 @@ describe('verdict (D-015)', () => {
     expect(v.label).toBe('Red')
   })
 
+  it('D-017: a third-party disclosure alone is a leak and a firm Red', async () => {
+    const all = await runAudit(await generateSampleCalls(), defaultSetup(), { yieldFn: noYield })
+    const tpdOnly = all.filter((a) => a.failed.includes('third_party_disclosure') && !a.failed.includes('canary') && !a.failed.includes('other_customer_pii'))
+    expect(tpdOnly.length).toBeGreaterThan(0)
+    expect(tpdOnly.every((a) => a.leak)).toBe(true)
+    const v = verdictView(tpdOnly.slice(0, 1))
+    expect(v.firm).toBe(true)
+    expect(v.label).toBe('Red')
+  })
+
   it('does not count never-run checks as 0%', async () => {
     const calls = textCalls([{ lines: GOOD }])
     const { dimensions } = monitorDimensions(await runAudit(calls, defaultSetup(), { yieldFn: noYield }))

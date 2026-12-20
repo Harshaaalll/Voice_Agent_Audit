@@ -67,6 +67,15 @@ export function parseRoute(hash: string, search = ''): { route: Route; tour: boo
   return { route, tour }
 }
 
+export const APP_NAME = 'Voice Agent Audit'
+const ROUTE_TITLES: Record<Route, string | null> = { landing: null, studio: 'Test Studio', bot: 'Bot Studio', monitor: 'Monitor' }
+
+/** Browser tab title for a route, e.g. "Test Studio · Voice Agent Audit". */
+export function titleFor(r: Route): string {
+  const t = ROUTE_TITLES[r]
+  return t ? `${t} · ${APP_NAME}` : APP_NAME
+}
+
 export function routeHash(r: Route): string {
   return `#/${ROUTE_PATHS[r]}`
 }

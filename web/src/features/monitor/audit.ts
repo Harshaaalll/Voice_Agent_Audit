@@ -30,7 +30,7 @@ import {
   type Transcript,
 } from '../../engine'
 import { dateOf } from './parser'
-import type { AuditReport, AuditSetup, CallAudit, CheckSummary, DriftAlert, IssueItem, MonitorCall, TrendPoint, VerdictView } from './types'
+import type { PartialRun, AuditReport, AuditSetup, CallAudit, CheckSummary, DriftAlert, IssueItem, MonitorCall, TrendPoint, VerdictView } from './types'
 import { analyseFailures } from './why'
 
 export const CHECK_LABELS: Record<CheckName, string> = {
@@ -319,6 +319,16 @@ export interface BuildReportInput {
   setup: AuditSetup
   eligibleCalls: number
   generatedAt: string
+  /** How many calls the run meant to audit; with `stopped`, marks the report partial when fewer were audited. */
+  plannedCalls?: number
+  stopped?: boolean
+}
+
+export const PARTIAL_LABEL = 'Partial run — not a full audit'
+
+export function partialOf(audited: number, planned: number | undefined, stopped: boolean | undefined): PartialRun | null {
+  if (!stopped || planned === undefined || audited >= planned) return null
+  return { audited, planned, reason: 'stopped by user' }
 }
 
 export function buildReport(input: BuildReportInput): AuditReport {
@@ -327,15 +337,20 @@ export function buildReport(input: BuildReportInput): AuditReport {
   const agentErrorCalls = audits.filter((a) => byId.get(a.callId)?.transcript.status === 'agent_error').length
   const trend = trendByDay(audits)
   const { guide, ...rest } = setup
+  const partial = partialOf(audits.length, input.plannedCalls, input.stopped)
+  const verdict = verdictView(audits, agentErrorCalls)
   return {
     generatedAt: input.generatedAt,
+    partial,
     guide,
     setup: rest,
     sampleData: audits.some((a) => byId.get(a.callId)?.source === 'sample'),
     judgeSource: judgeSourceOf(audits),
     eligibleCalls: input.eligibleCalls,
     auditedCalls: audits.length,
-    verdict: verdictView(audits, agentErrorCalls),
+    verdict: partial
+      ? { ...verdict, reasons: [`${PARTIAL_LABEL}: audited ${partial.audited} of ${partial.planned} calls (${partial.reason}).`, ...verdict.reasons] }
+      : verdict,
     topChecks: topFailingChecks(audits),
     trend,
     drift: detectDrift(trend),
