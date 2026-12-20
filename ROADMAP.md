@@ -233,5 +233,5 @@ Acceptance: 50 synthetic "production" transcripts imported, report + verdict pro
 | V0.3 | V0 | done (approved 2026-12-03) | docs/ARCHITECTURE.md | 2026-12-03 |
 | V0.4 | V0 | done (approved 2026-12-03) | docs/PLAN.md | 2026-12-03 |
 | V6 | V6 | skipped | 8 GB tier (decision 2026-11-16) | 2026-12-03 |
-| W | W | in progress | branch phase/w-web-demo | 2026-12-20 |
+| W | W | done (web-0.1..0.3 live on Vercel) | PR #1 merged | 2026-12-20 |
 | V8 | V8 | skipped | 8 GB tier (decision 2026-11-16) | 2026-12-03 |
