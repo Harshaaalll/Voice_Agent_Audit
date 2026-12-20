@@ -193,6 +193,8 @@ export class ConfigStore {
   private nextId = 1
   private saved: SavedVersion[] = []
   private now: () => string
+  /** Layers exactly as given at construction (for rollbackToInitial). */
+  private readonly initialLayers: Record<EditableLayer, Record<string, unknown>>
 
   constructor(opts: { now?: () => string; initial?: Partial<Record<EditableLayer, Record<string, unknown>>> } = {}) {
     this.now = opts.now ?? (() => new Date().toISOString())
@@ -206,6 +208,7 @@ export class ConfigStore {
         this.layers[l] = deepClone(init)
       }
     }
+    this.initialLayers = deepClone(this.layers)
   }
 
   get log(): readonly ChangeEntry[] {
@@ -324,6 +327,14 @@ export class ConfigStore {
     const errs = this.tryApply(changes)
     if (errs.length) return { ok: false, errors: errs }
     return { ok: true, entry: this.record('rollback', changes, meta.who, meta.message ?? `Roll back to #${id}`) }
+  }
+
+  /** Put every layer back to how it was when the store was created. Logged (kind "rollback"), so it can be undone. */
+  rollbackToInitial(meta: { who: string; message?: string }): SetResult {
+    const changes = this.diffTo(this.initialLayers)
+    const errs = this.tryApply(changes)
+    if (errs.length) return { ok: false, errors: errs }
+    return { ok: true, entry: this.record('rollback', changes, meta.who, meta.message ?? 'Roll back to the starting settings') }
   }
 
   saveVersion(name: string, message: string, who: string): SavedVersion {

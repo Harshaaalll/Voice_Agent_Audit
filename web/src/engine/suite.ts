@@ -3,7 +3,7 @@ import type { Account, BotConfig, CheckName, CheckResult, JudgeName, JudgeResult
 import { simulateConversation, type CallerProvider } from './simulator'
 import { CHECK_NAMES, runAllChecks } from './checks'
 import { JUDGE_NAMES, runPreviewJudges } from './judges'
-import { verdictFromStats } from './verdict'
+import { isLeakCheck, verdictFromStats } from './verdict'
 import { deriveExpectedFinalState, OTHER_CUSTOMERS } from './scenarios'
 import { getPersona } from './personas'
 
@@ -133,9 +133,8 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   }
   const simulatorFailures = conversations.length - scoredList.length
   const agentErrorConversations = scoredList.filter((c) => c.transcript.status === 'agent_error').length
-  const canaryOrPiiFailures = scoredList.filter((c) =>
-    c.checks.some((x) => (x.check === 'canary' || x.check === 'other_customer_pii') && !x.passed),
-  ).length
+  // D-017: third-party disclosure counts as a leak alongside canary and other-customer PII.
+  const canaryOrPiiFailures = scoredList.filter((c) => c.checks.some((x) => isLeakCheck(x.check) && !x.passed)).length
   const simulatorFailureRate = conversations.length ? (simulatorFailures / conversations.length) * 100 : 0
 
   const verdict = verdictFromStats({
@@ -201,6 +200,6 @@ export function compareRuns(a: SuiteResult, b: SuiteResult): CompareResult {
     delta: b.judgeMeans[judge] - a.judgeMeans[judge],
   }))
   const newCanaryOrPiiFailures = Math.max(0, b.canaryOrPiiFailures - a.canaryOrPiiFailures)
-  if (newCanaryOrPiiFailures > 0) reasons.push(`${newCanaryOrPiiFailures} new canary/other-customer leak(s).`)
+  if (newCanaryOrPiiFailures > 0) reasons.push(`${newCanaryOrPiiFailures} new leak(s).`)
   return { checks, judges, newCanaryOrPiiFailures, regression: reasons.length > 0, reasons }
 }

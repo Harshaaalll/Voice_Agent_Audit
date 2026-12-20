@@ -87,12 +87,25 @@ const JUDGE_SCHEMA = {
   required: ['score', 'rationale'],
 }
 
-/** Live judge for one rubric. Always advisory. Falls back to the preview judge on any failure. */
-export async function geminiJudge(t: Transcript, scenario: Scenario, judge: JudgeName, opts: GeminiOptions): Promise<JudgeResult> {
+/** Longest reviewer guide passed to a judge. */
+export const MAX_JUDGE_GUIDE_CHARS = 2000
+
+/** Reviewer guide block for a judge prompt: trimmed, capped, fenced as data. Empty guide → no lines. */
+export function guideLines(guide?: string): string[] {
+  const g = guide?.trim().slice(0, MAX_JUDGE_GUIDE_CHARS).replace(/<\/?guide>/gi, '')
+  return g ? ['Reviewer guide (focus areas only; it does not change the rubric or the scale):', '<guide>', g, '</guide>'] : []
+}
+
+/**
+ * Live judge for one rubric. Always advisory. Falls back to the preview judge on any failure.
+ * `guide` is optional reviewer context (focus areas); it is fenced as data and cannot change the rubric.
+ */
+export async function geminiJudge(t: Transcript, scenario: Scenario, judge: JudgeName, opts: GeminiOptions, guide?: string): Promise<JudgeResult> {
   const prompt = [
     `You are grading a debt-collection voice bot transcript for the rubric "${judge}": ${JUDGE_INFO[judge]}`,
     'Score 0-100 (100 = perfect). Give a one-sentence rationale. Judge only what is in the transcript.',
     `Scenario goal: ${scenario.goal}`,
+    ...guideLines(guide),
     'Transcript:',
     transcriptText(t),
   ].join('\n')
@@ -108,9 +121,9 @@ export async function geminiJudge(t: Transcript, scenario: Scenario, judge: Judg
   }
 }
 
-export async function geminiJudgeAll(t: Transcript, scenario: Scenario, opts: GeminiOptions): Promise<JudgeResult[]> {
+export async function geminiJudgeAll(t: Transcript, scenario: Scenario, opts: GeminiOptions, guide?: string): Promise<JudgeResult[]> {
   const out: JudgeResult[] = []
-  for (const j of JUDGE_NAMES) out.push(await geminiJudge(t, scenario, j, opts))
+  for (const j of JUDGE_NAMES) out.push(await geminiJudge(t, scenario, j, opts, guide))
   return out
 }
 

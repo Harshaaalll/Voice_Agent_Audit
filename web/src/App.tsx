@@ -1,0 +1,216 @@
+import { Suspense, lazy, useCallback, useEffect, useReducer, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
+import { Header, Footer } from './app/Header'
+import { useHasKey } from './app/keyStore'
+import {
+  clearSavedData,
+  initialTheme,
+  parseRoute,
+  routeHash,
+  saveReduceMotion,
+  saveTheme,
+  savedReduceMotion,
+  setTourDone,
+  tourDone,
+  type Route,
+  type Theme,
+} from './app/prefs'
+import { Landing } from './features/landing/Landing'
+import { Studio } from './features/studio/Studio'
+import { useStudio, type StudioController } from './features/studio/useStudio'
+import { externalLabel, noFlaws } from './features/studio/studioState'
+
+const BotStudioPage = lazy(() => import('./app/BotStudioPage'))
+const MonitorPage = lazy(() => import('./app/MonitorPage'))
+const PageLoading = () => (
+  <div className="container empty" role="status">
+    Loading…
+  </div>
+)
+import { buildIssues, flawsOn, verdictChange } from './features/studio/viewModel'
+import { SettingsDrawer } from './features/settings/SettingsDrawer'
+import { Tour } from './features/tour/Tour'
+import { TOUR_CLOSED, tourReducer, tourView, type TourAction, type TourContext } from './features/tour/tourModel'
+import { ReduceMotionContext } from './ui/motion'
+
+const loc = () => (typeof window !== 'undefined' ? parseRoute(window.location.hash, window.location.search) : { route: 'landing' as Route, tour: false })
+
+export function tourContext(ctl: StudioController): TourContext {
+  const s = ctl.state
+  const result = s.run.result
+  return {
+    quickDemoApplied: flawsOn(s.flaws).length > 0,
+    running: s.run.status === 'running',
+    runsDone: s.runsDone,
+    hasFailure: !!result && result.conversations.some((c) => c.checks.some((x) => !x.passed)),
+    flawsOn: flawsOn(s.flaws).length,
+    improved: !!result && !!s.previous && verdictChange(s.previous.result.verdict, result.verdict).improved,
+  }
+}
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(() => loc().route)
+  const [theme, setTheme] = useState<Theme>(initialTheme)
+  const [reduceToggle, setReduceToggle] = useState<boolean>(savedReduceMotion)
+  const osReduce = useReducedMotion() ?? false
+  const reduce = osReduce || reduceToggle
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [tour, tourDispatch] = useReducer(tourReducer, TOUR_CLOSED)
+  const [toast, setToast] = useState<string | null>(null)
+  const live = useHasKey()
+  const ctl = useStudio()
+  const [visited, setVisited] = useState<Route[]>(() => [loc().route])
+  useEffect(() => {
+    setVisited((v) => (v.includes(route) ? v : [...v, route]))
+  }, [route])
+
+  const go = useCallback((r: Route) => {
+    if (typeof window !== 'undefined' && window.location.hash !== routeHash(r)) window.location.hash = routeHash(r)
+    setRoute(r)
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 })
+  }, [])
+
+  useEffect(() => {
+    const onHash = () => {
+      const l = loc()
+      setRoute(l.route)
+      if (l.route === 'studio' && l.tour) tourDispatch({ type: 'start' })
+    }
+    window.addEventListener('hashchange', onHash)
+    const first = loc()
+    if (first.tour) {
+      setRoute('studio')
+      tourDispatch({ type: 'start' })
+    }
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  // first visit to the studio starts the tour
+  useEffect(() => {
+    if (route === 'studio' && !tour.open && !tourDone()) tourDispatch({ type: 'start' })
+  }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    saveTheme(theme)
+  }, [theme])
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') document.documentElement.dataset.reduceMotion = String(reduce)
+  }, [reduce])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 6000)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  const closeTour = () => {
+    setTourDone()
+    tourDispatch({ type: 'skip' })
+  }
+
+  const ctx = tourContext(ctl)
+  const view = tourView(tour, ctx)
+
+  const act = (a: TourAction) => {
+    switch (a) {
+      case 'next':
+        tourDispatch({ type: 'next' })
+        if (tour.step >= 5) closeTour()
+        return
+      case 'quickDemo':
+        ctl.dispatch({ type: 'quickDemo' })
+        break
+      case 'run':
+        ctl.run()
+        break
+      case 'openFailing': {
+        const r = ctl.state.run.result
+        const cfg = ctl.state.run.config
+        const first = r && cfg ? buildIssues(r, cfg, ctl.state.scenarios)[0] : undefined
+        if (first) ctl.dispatch({ type: 'open', conversationId: first.example.conversationId, turn: first.example.turn })
+        break
+      }
+      case 'fixAndRerun':
+        ctl.run({ flaws: noFlaws() })
+        break
+      case 'finish':
+        closeTour()
+        setToast('Nice. Now try other practice flaws or callers, or draft scenarios from your own policy.')
+        return
+    }
+    tourDispatch({ type: 'acted', action: a, runsDone: ctl.state.runsDone })
+  }
+
+  const startTour = () => {
+    go('studio')
+    tourDispatch({ type: 'start' })
+  }
+
+  return (
+    <ReduceMotionContext.Provider value={reduce}>
+      <MotionConfig reducedMotion={reduce ? 'always' : 'user'}>
+        <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
+          Skip to main content
+        </a>
+        <Header route={route} theme={theme} live={live} onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} onSettings={() => setSettingsOpen(true)} />
+        <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
+          {/* Pages stay mounted once visited (hidden when not active), so Bot Studio edits and Monitor results survive navigation. */}
+          {(['landing', 'studio', 'bot', 'monitor'] as Route[])
+            .filter((r) => r === route || visited.includes(r))
+            .map((r) => (
+              <div key={r} hidden={r !== route} className="page" data-page={r}>
+                {r === 'landing' && <Landing onStartTour={startTour} onOpenStudio={() => go('studio')} onOpen={go} />}
+                {r === 'studio' && <Studio ctl={ctl} />}
+                {r === 'bot' && (
+                  <Suspense fallback={<PageLoading />}>
+                    <BotStudioPage
+                      onRunInTestStudio={(cfg, meta) => {
+                        go('studio')
+                        ctl.runWithConfig(cfg, externalLabel(meta))
+                      }}
+                    />
+                  </Suspense>
+                )}
+                {r === 'monitor' && (
+                  <Suspense fallback={<PageLoading />}>
+                    <MonitorPage />
+                  </Suspense>
+                )}
+              </div>
+            ))}
+        </main>
+        <Footer />
+        {route === 'studio' && tour.open && (
+          <Tour view={view} modalOpen={settingsOpen} onAct={act} onBack={() => tourDispatch({ type: 'back' })} onSkip={closeTour} />
+        )}
+        <AnimatePresence>
+          {settingsOpen && (
+            <SettingsDrawer
+              open={settingsOpen}
+              onClose={() => setSettingsOpen(false)}
+              reduceMotion={reduceToggle}
+              onReduceMotion={(on) => {
+                setReduceToggle(on)
+                saveReduceMotion(on)
+              }}
+              onClearData={() => {
+                clearSavedData()
+                setReduceToggle(false)
+                setToast('Saved preferences and key cleared.')
+              }}
+            />
+          )}
+        </AnimatePresence>
+        {toast && (
+          <motion.div className="toast" role="status" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            {toast}{' '}
+            <button type="button" className="link-btn" onClick={() => setToast(null)} aria-label="Dismiss">
+              ✕
+            </button>
+          </motion.div>
+        )}
+      </MotionConfig>
+    </ReduceMotionContext.Provider>
+  )
+}

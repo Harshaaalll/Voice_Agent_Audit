@@ -172,6 +172,8 @@ export interface DimensionScore {
   /** false when the dimension rests only on advisory judges: shown, not scored. */
   scored: boolean
   reasons: string[]
+  /** Why this dimension is not scored (used in the verdict reasons). Defaults to the untrusted-grader text for quality. */
+  unscoredReason?: string
 }
 
 export interface Verdict {
@@ -183,6 +185,7 @@ export interface Verdict {
   /** Weighted score over scored dimensions only, 0-100. */
   overall: number
   scoredConversations: number
+  /** Conversations with any leak (canary, other-customer PII, or third-party disclosure — D-017). */
   canaryOrPiiFailures: number
   reasons: string[]
 }

@@ -137,9 +137,14 @@ export function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length
 }
 
+/** Text spoken in place of a variable that has no value: never the raw {{x}}. */
+export const missingVar = (name: string) => `[missing: ${name}]`
+
+/** Fill {{name}} and {name}. A name with no value (or an undefined value) renders "[missing: name]", never the raw {{name}}. */
 export function fillTemplate(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{\s*(\w+)\s*\}\}|\{(\w+)\}/g, (whole, a: string | undefined, b: string | undefined) => {
+  return template.replace(/\{\{\s*(\w+)\s*\}\}|\{(\w+)\}/g, (_whole, a: string | undefined, b: string | undefined) => {
     const key = (a ?? b) as string
-    return key in vars ? (vars[key] as string) : whole
+    const v = Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : undefined
+    return typeof v === 'string' ? v : missingVar(key)
   })
 }
