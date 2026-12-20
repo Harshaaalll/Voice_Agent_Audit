@@ -34,3 +34,14 @@ Not found publicly: how the judges are calibrated, judge-vs-human agreement, or 
 
 ## Added to ROADMAP.md because of this
 V3.1 bigger persona library, V3.5 scenario drafting from docs, V7.5 go-live verdict, V11 monitoring mode.
+
+## Seen in the product (Harshal's free trial, 2026-12-20; nothing generated or run)
+- Trial: 7 days, 10,000 credits. Home page lists Agent Testing (chat, voice, video), Agent Assurance (checks every tool call and the data it changed), KaneAI, Test Manager.
+- New agent wizard: name → type (Chat, Voice, Video; Phone Caller, IVR, WhatsApp need access) → mode **Pre-production testing** (upload requirements → generate scenarios → simulate) or **Post-production analysis** (upload production transcripts → grounded evaluation).
+- Voice agents connect through an "endpoint profile" or WebRTC; no phone number needed.
+- Agent sections: Suites · Scenarios (Generate / Import) · Prompt (agent-under-evaluation prompt + files: PDF, Word, Excel, TXT, MD, audio, images) · Test Profile (key-value test data) · Endpoint Profiles (multi-step API login/session/chat flows with variable extraction) · Insights · Go-Live.
+- Agent profiles drawer: Personas, Voices, Background Noises (14 built in).
+- Go-Live Assessment: calls, passed, needs improvement, failed, pass rate, average score, average duration; tabs Overview, Issues & Action items, AI insights, Coverage & Risk; with no runs it shows **"Insufficient Data · Confidence: NONE"**.
+
+## Taken into Voice Agent Audit
+Pre-production vs post-production modes (Test Studio vs Monitor) · scenarios generated from pasted docs · test data profiles (our scenario account facts) · confidence label on the verdict · Issues & action items list · coverage view (which personas × scenarios were tested).
