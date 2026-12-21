@@ -20,19 +20,21 @@ jobs:
       PROMPTFOO_PYTHON: python
       PROMPTFOO_PASS_RATE_THRESHOLD: "90"   # job fails below this % pass rate; raise once a real model is measured
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
+        with: { enable-cache: true, python-version: "3.12" }
+      - uses: actions/setup-node@v7
         with: { node-version: "22" }
-      - run: pip install -e '.[dev,service]'
-      - run: pytest -q
+      # tests run in ci.yml (lint, typecheck, unit, legacy); this workflow only runs the eval
+      - run: uv sync --frozen --extra service
+      - name: put the project venv on PATH (promptfoo calls `python`; later steps call `vaa`)
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
       - run: vaa gen --n 120
       - name: promptfoo eval
         run: npx --yes promptfoo@0.124.1 eval -c promptfooconfig.yaml --no-cache --max-concurrency 2
       - name: vaa summary
         run: vaa run | tee results/summary.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-results-${{ github.run_id }}

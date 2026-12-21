@@ -1,6 +1,6 @@
 """promptfoo Python provider: runs one scenario through the agent variant given in config."""
-from voice_agent_audit.llm import get_backend
-from voice_agent_audit.prompts import build_prompt
+from vaa_legacy.llm import get_backend
+from vaa_legacy.prompts import build_prompt
 import os
 
 

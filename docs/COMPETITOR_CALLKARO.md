@@ -36,3 +36,18 @@ Top bar: version picker (language + version), New Version, Update (save with a c
 4. A certification gate next to the go-live verdict: "Blocked" vs "Certified", and "Out of date" when settings changed after the last run.
 5. Monitor: audit guide text, filters and a sample rate.
 6. "Why did it fail?" panel: compares failing and passing conversations and names the turn/stage, persona and check that fail most (rule-based, no key needed).
+
+## Public research, 2026-12-21 (LinkedIn company page and posts)
+- **Positioning:** "your AI calling team" — inbound answering, lead qualification, booking, follow-ups, reminders and payment calls; 20+ languages; Greater Noida; 11-50 employees. Claims 70M+ calls handled for 100+ businesses.
+- **Own models:** one LLM built for voice calls and one for post-call analysis (the latter powers audits).
+- **Integrations:** CRMs, WhatsApp providers, calendars, Slack, any SIP telephony, own APIs; developers get API, CLI and MCP.
+- **Recent features in posts:** *Call Memory* (agent reads its last N calls with the same person before saying hello; choose how many, how far back, connected-only, with transcripts) and website *Widgets* (talk, navigate, then trigger a callback).
+- **Public claims:** switching voice stack raised conversion on connected calls and cut average response time (their numbers; not verified).
+- **Practitioner demos:** code-mixed calls (English → Hindi → a regional language in one call); "try to break it like a real buyer" (vague amounts like "six fifty", discount and loan-approval bait) and checking the bot doesn't promise discounts or approvals.
+- Prompt advice from their posts: decide whether a failure is a missing *fact* (put it in the prompt) or a missing *skill* (train it) before adding more prompt lines.
+
+## What this changes for Voice Agent Audit
+1. **Memory check:** a two-call scenario; on call 2 the bot must not re-ask what the customer already said on call 1 (and must not reveal call-1 details to a wrong person).
+2. **Code-mixing persona:** a caller who switches languages mid-call; check the bot follows and stays polite.
+3. **"Break it like a buyer" personas:** vague spoken amounts ("six fifty", "das hazaar"), bait for promises the bot must not make (waivers, discounts, approvals).
+4. **Fact vs skill tagging** on failures in the Issues list ("fix the prompt/data" vs "fix the bot logic").

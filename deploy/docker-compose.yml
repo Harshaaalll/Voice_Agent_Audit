@@ -1,0 +1,65 @@
+# Local stack: harness (:8000) + reference agent STUB (:8080) + Postgres/pgvector + Arize Phoenix (:6006).
+#   cp deploy/.env.example deploy/.env      # then set POSTGRES_PASSWORD (any local value; never commit deploy/.env)
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#   curl -s localhost:8000/healthz ; curl -s localhost:8080/healthz ; open http://localhost:6006 (Phoenix)
+#   docker compose -f deploy/docker-compose.yml down        # add -v to also delete the vaa_pg volume
+# Every port is bound to 127.0.0.1 only. Compose reads deploy/.env (the compose file's folder), not the repo root .env.
+name: vaa
+
+services:
+  postgres:
+    # pgvector's official image (Postgres 16 + the `vector` extension the harness store creates)
+    image: pgvector/pgvector:1.0.0-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vaa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env (copy deploy/.env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:-vaa}
+    volumes:
+      - vaa_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+
+  phoenix:
+    # Arize Phoenix trace UI + OTLP collector (HTTP on 6006, gRPC on 4317). Traces are kept in the container
+    # only (lost on `down`); wiring the harness to send OpenInference traces here lands in a later phase.
+    image: arizephoenix/phoenix:version-23.2.0-nonroot
+    ports:
+      - "127.0.0.1:6006:6006"
+      - "127.0.0.1:4317:4317"
+
+  agent:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.agent
+    image: vaa-agent:local
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  harness:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: vaa-harness:local
+    depends_on:
+      postgres: {condition: service_healthy}
+      agent: {condition: service_healthy}
+      phoenix: {condition: service_started}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vaa}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@postgres:5432/${POSTGRES_DB:-vaa}
+      VAA_BACKEND: ${VAA_BACKEND:-mock}
+      VAA_MODEL: ${VAA_MODEL:-mock}
+      VAA_EMBEDDER: hash
+      VAA_RETRIEVAL: ${VAA_RETRIEVAL:-dense}
+      AGENT_URL: http://agent:8080
+      PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  vaa_pg:

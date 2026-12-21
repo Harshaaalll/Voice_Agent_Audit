@@ -1,0 +1,30 @@
+# Install once with `uv tool install pre-commit && pre-commit install` (not required to build or test).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^(web/|data/|results/)
+      - id: check-yaml
+        exclude: ^web/
+      - id: check-toml
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8  # keep equal to the ruff version in uv.lock
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^(src/vaa/|tests/unit/|scripts/)
+      - id: ruff-format
+        files: ^(src/vaa/|tests/unit/|scripts/)
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (strict on src/vaa)
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        files: ^src/vaa/
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks

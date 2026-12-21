@@ -45,3 +45,18 @@ V3.1 bigger persona library, V3.5 scenario drafting from docs, V7.5 go-live verd
 
 ## Taken into Voice Agent Audit
 Pre-production vs post-production modes (Test Studio vs Monitor) · scenarios generated from pasted docs · test data profiles (our scenario account facts) · confidence label on the verdict · Issues & action items list · coverage view (which personas × scenarios were tested).
+
+## Public research, 2026-12-21 (LinkedIn company page and posts, testmuai.com/agent-testing)
+- **Positioning:** "full-stack agentic AI quality engineering platform"; formerly LambdaTest, renamed at the start of 2026. Claims 18K+ enterprises. Listed as a Leader in a 2026 analyst quadrant for agentic QA platforms.
+- **Agent Testing facts (product page, Dec 2026):** chat, WhatsApp, voice, phone, video and image agents; 9 metrics per chat/voice run, 40+ per phone call; 200+ voices, 50+ accents, 15 noise presets; hallucination check against your knowledge base; load tests with concurrent callers; Green/Yellow/Red verdict per suite with failing turns linked; no SDK, ~30 min setup; 7-day trial with 10,000 credits.
+- **Integrations:** imports a Vapi assistant's prompt and tools, places real phone and WebRTC calls, validates tool calls (right tool, did it fail, did the arguments match the test data), measures time to connect and time to first word.
+- **New models:** a TTS model that plays simulated callers, and a separate pass/fail model that grades a recorded voice call from the audio alone (timing and sound, not content).
+- **Framing they use:** WHO is the agent / MAY (what it may touch) / DID (what it did in production) / WILL (what it will do in realistic and adversarial scenarios before release). "Don't let the vendor that runs the agent be the only one grading it."
+- **Their 2026 survey (as quoted in a public post):** 15% of teams use evals as a CI release gate, 28% test against users who try to break the agent, 27% rerun tests after a model or prompt change.
+- **Point made in public posts:** "sounded right" and "did the job" are separate results; e.g. a bot says "booked" while the booking API timed out.
+
+## What this changes for Voice Agent Audit
+1. **Action-happened check:** compare what the bot *claims* (payment noted, callback booked) with what the tool calls actually returned, including tool failures. Collections version: bot says "I've recorded your promise" when `record_promise` errored.
+2. **Tool-failure injection:** a bot flaw / scenario where a tool times out, to test that the bot doesn't mislead the caller.
+3. **Rerun-on-change gate:** already have "Out of date" in the web gate; add the same to the Python CI path (V1.4 / V7.5).
+4. **Independent grading:** README framing — VAA is the independent grader, laptop-first and open source; same WILL/DID split as Test Studio vs Monitor.

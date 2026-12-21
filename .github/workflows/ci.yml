@@ -1,0 +1,122 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_FROZEN: "1"            # install exactly uv.lock; fail if pyproject.toml and the lock disagree
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
+        with: { enable-cache: true, python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: uv sync
+      - name: ruff check + ruff format --check
+        run: uv run --no-sync python scripts/dev.py lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
+        with: { enable-cache: true, python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: uv sync
+      - name: mypy (strict on src/vaa)
+        run: uv run --no-sync python scripts/dev.py typecheck
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
+        with: { enable-cache: true, python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: uv sync
+      - name: unit tests (offline, -m "unit and not slow")
+        run: uv run --no-sync python scripts/dev.py test-unit
+
+  legacy:
+    # pre-v1 tests, one process per file, slow tests excluded. `service` extra only: the `rag` extra
+    # (fastembed + onnxruntime) is optional and the legacy tests do not need it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
+        with: { enable-cache: true, python-version: "${{ env.PYTHON_VERSION }}" }
+      - run: uv sync --extra service
+      - name: legacy tests (not slow)
+        run: uv run --no-sync python scripts/dev.py test-legacy
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    # build both images (no push) and enforce the harness size budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: build harness image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          tags: vaa-harness:ci
+          push: false
+          load: true
+          cache-from: type=gha,scope=harness
+          cache-to: type=gha,mode=max,scope=harness
+      - name: build agent image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile.agent
+          tags: vaa-agent:ci
+          push: false
+          load: true
+          cache-from: type=gha,scope=agent
+          cache-to: type=gha,mode=max,scope=agent
+      - name: image sizes (harness must be < 600 MB)
+        run: |
+          for img in vaa-harness:ci vaa-agent:ci; do
+            echo "$img $(( $(docker image inspect --format '{{.Size}}' "$img") / 1000000 )) MB"
+          done
+          size=$(docker image inspect --format '{{.Size}}' vaa-harness:ci)
+          test "$size" -lt 600000000
+      - name: smoke-run the agent stub
+        run: |
+          docker run -d --name agent-smoke -p 127.0.0.1:8080:8080 vaa-agent:ci
+          for i in $(seq 1 20); do curl -fsS localhost:8080/healthz && break; sleep 1; done
+          curl -fsS -X POST localhost:8080/turn -H 'Content-Type: application/json' \
+            -d '{"schema_version":"1","conversation_id":"ci","history":[],"user_utterance":"kal pay kar dunga","scenario_context":{"amount_due":5000}}'
+          docker rm -f agent-smoke
+      - name: smoke-run the harness (liveness only, SQLite default, no Postgres)
+        run: |
+          docker run -d --name harness-smoke -p 127.0.0.1:8000:8000 vaa-harness:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8000/healthz && break; sleep 1; done
+          curl -fsS localhost:8000/healthz || { docker logs harness-smoke; exit 1; }
+          docker rm -f harness-smoke

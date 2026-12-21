@@ -1,6 +1,6 @@
 # Voice Agent Audit — ROADMAP (v1.2, Dec 2026)
 
-v1.2 changes (approved 2026-12-03): positioning against TestMu AI (`docs/COMPETITOR_TESTMU.md`); added V3.1 personas, V3.5 scenarios from docs, V7.5 go-live verdict, V11 monitoring mode; staged releases (§6a); 8 GB tier decisions (V6, V8 skipped).
+v1.3 (2026-12-21): V3.6 and V4.4 added from public research (docs/COMPETITOR_*.md). v1.2 changes (approved 2026-12-03): positioning against TestMu AI (`docs/COMPETITOR_TESTMU.md`); added V3.1 personas, V3.5 scenarios from docs, V7.5 go-live verdict, V11 monitoring mode; staged releases (§6a); 8 GB tier decisions (V6, V8 skipped).
 
 Self-contained. Save as `ROADMAP.md` in the Voice Agent Audit repo root, then paste the block below into the Voice Agent Audit Claude CLI chat. §2 is the engineering standard for this repo; no other file is needed.
 
@@ -161,11 +161,11 @@ V2.1 adapter contract + schemas + `vaa check-agent URL` · V2.2 reference agent 
 Acceptance: `vaa run --agent http://localhost:8080 --scenarios evals/scenarios/seed` completes 12/12 with transcripts stored.
 
 ### V3 — Simulator with validation gate (weeks 8–9, ~10 h)
-V3.1 personas (cooperative, angry, confused, code-switching Hinglish, wrong person, dispute, call-me-later, impatient, off-script, elderly/slow, NRI/international caller, silent/one-word) · V3.2 simulator loop, stop conditions, turn limit · V3.3 validation gate with bounded regeneration and separate logging · V3.4 scenarios 12 → 60, balanced, ~10 flagged adversarial · V3.5 `vaa draft-scenarios --from <policy/FAQ text>`: LLM drafts happy-path, edge and adversarial scenarios in the scenario schema, marked `draft: true` until Harshal reviews them (never auto-added to the frozen 60).
+V3.1 personas (cooperative, angry, confused, code-switching Hinglish, wrong person, dispute, call-me-later, impatient, off-script, elderly/slow, NRI/international caller, silent/one-word) · V3.2 simulator loop, stop conditions, turn limit · V3.3 validation gate with bounded regeneration and separate logging · V3.4 scenarios 12 → 60, balanced, ~10 flagged adversarial · V3.5 `vaa draft-scenarios --from <policy/FAQ text>`: LLM drafts happy-path, edge and adversarial scenarios in the scenario schema, marked `draft: true` until Harshal reviews them (never auto-added to the frozen 60). · V3.6 (added 2026-12-21, from public TestMu/CallKaro research) "break it like a buyer" personas: vague spoken amounts, bait for waivers/discounts/approvals, mid-call language switching; two-call scenarios with `prior_calls` (call memory).
 Acceptance: 60 simulated conversations; validation-failure rate reported; no employer content.
 
 ### V4 — Deterministic checks (week 9, ~8 h)
-V4.1 every §5.7 check as a pure function; positive and negative unit tests · V4.2 latency budget with tool-call relaxation · V4.3 per-turn results pointing at the failing turn.
+V4.1 every §5.7 check as a pure function; positive and negative unit tests · V4.2 latency budget with tool-call relaxation · V4.3 per-turn results pointing at the failing turn. · V4.4 (added 2026-12-21) checks `action_claimed_matches_tool` (bot claims an action the tool did not complete, incl. injected tool timeouts), `no_reasking_known_facts` (call memory), `no_unauthorized_promises`; each failure tagged `fact` (fix prompt/data) or `skill` (fix bot logic). Ported from the web engine, same names and semantics.
 Acceptance: all checks unit-tested; failures-by-check report for the 60 runs.
 
 ### V5 — Judges and calibration (week 10, ~10 h)
