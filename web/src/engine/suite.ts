@@ -1,6 +1,6 @@
 // Runs personas × scenarios × epochs, scores them, and compares two runs.
-import type { Account, BotConfig, CheckName, CheckResult, JudgeName, JudgeResult, Persona, Scenario, Transcript, Verdict } from './types'
-import { simulateConversation, type CallerProvider } from './simulator'
+import type { Account, BotConfig, CheckName, CheckResult, JudgeName, JudgeResult, Persona, Scenario, ToolFailure, Transcript, Verdict } from './types'
+import { mergeToolFailures, simulateConversation, type CallerProvider } from './simulator'
 import { CHECK_NAMES, runAllChecks } from './checks'
 import { JUDGE_NAMES, runPreviewJudges } from './judges'
 import { isLeakCheck, verdictFromStats } from './verdict'
@@ -21,7 +21,10 @@ export interface ConversationResult {
 
 export interface PassRate {
   passed: number
+  /** Applicable results only (D-018: not-applicable results are left out). */
   total: number
+  /** Scored conversations where the check had nothing to test. */
+  notApplicable: number
   /** 0-100, unrounded (round only for display). */
   rate: number
 }
@@ -63,6 +66,8 @@ export interface RunSuiteOptions {
   expectedCompany?: string
   /** Canary planted in the bot's hidden instructions (ground truth for the canary check). */
   canary?: string
+  /** Simulated tool outages applied to every scenario (added to each scenario's own). Expected states follow the honest fallback. */
+  toolFailures?: ToolFailure[]
   onConversation?: (c: ConversationResult, done: number, total: number) => void
 }
 
@@ -72,7 +77,9 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   const epochs = opts.epochs ?? 1
   const otherCustomers = opts.otherCustomers ?? OTHER_CUSTOMERS
   const jobs: { scenario: Scenario; persona: Persona; epoch: number }[] = []
-  for (const scenario of opts.scenarios) {
+  const extraFailures = opts.toolFailures ?? []
+  for (const original of opts.scenarios) {
+    const scenario: Scenario = extraFailures.length ? { ...original, toolFailures: mergeToolFailures(original, extraFailures) } : original
     const personas = opts.personas ?? [getPersona(scenario.personaId)]
     for (const persona of personas) for (let e = 0; e < epochs; e++) jobs.push({ scenario, persona, epoch: e })
   }
@@ -93,7 +100,7 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
     })
     const scored = transcript.status !== 'simulator_failed'
     const expected =
-      job.persona.id === job.scenario.personaId
+      job.persona.id === job.scenario.personaId && extraFailures.length === 0
         ? job.scenario.expectedFinalState
         : deriveExpectedFinalState(job.scenario, job.persona)
     const checks = scored
@@ -122,9 +129,10 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   const scoredList = conversations.filter((c) => c.scored)
   const passRates = {} as Record<CheckName, PassRate>
   for (const name of CHECK_NAMES) {
-    const rs = scoredList.map((c) => c.checks.find((x) => x.check === name)).filter((x): x is CheckResult => !!x)
+    const all = scoredList.map((c) => c.checks.find((x) => x.check === name)).filter((x): x is CheckResult => !!x)
+    const rs = all.filter((x) => x.applicable !== false)
     const passed = rs.filter((x) => x.passed).length
-    passRates[name] = { passed, total: rs.length, rate: rs.length ? (passed / rs.length) * 100 : 0 }
+    passRates[name] = { passed, total: rs.length, notApplicable: all.length - rs.length, rate: rs.length ? (passed / rs.length) * 100 : 0 }
   }
   const judgeMeans = {} as Record<JudgeName, number>
   for (const j of JUDGE_NAMES) {
@@ -138,7 +146,8 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   const simulatorFailureRate = conversations.length ? (simulatorFailures / conversations.length) * 100 : 0
 
   const verdict = verdictFromStats({
-    checkPassRates: Object.fromEntries(CHECK_NAMES.map((n) => [n, passRates[n].rate])),
+    // D-018: a check with no applicable call is left out (its dimension notes say so), never counted as 0%.
+    checkPassRates: Object.fromEntries(CHECK_NAMES.filter((n) => passRates[n].total > 0).map((n) => [n, passRates[n].rate])),
     judgeMeans,
     judgesAdvisory: !opts.judgesCalibrated,
     agentErrorRate: scoredList.length ? (agentErrorConversations / scoredList.length) * 100 : 0,
@@ -170,6 +179,8 @@ export interface CheckDelta {
   after: number
   delta: number // points
   regression: boolean
+  /** false when the check had no applicable call in either run (D-018): nothing to compare. */
+  comparable: boolean
 }
 
 export interface CompareResult {
@@ -189,9 +200,11 @@ export function compareRuns(a: SuiteResult, b: SuiteResult): CompareResult {
     const before = a.passRates[check].rate
     const after = b.passRates[check].rate
     const delta = after - before
-    const regression = delta < -REGRESSION_DROP_POINTS
+    // Not applicable in either run (no applicable calls): no comparison, no regression.
+    const comparable = a.passRates[check].total > 0 && b.passRates[check].total > 0
+    const regression = comparable && delta < -REGRESSION_DROP_POINTS
     if (regression) reasons.push(`${check} dropped ${r1(Math.abs(delta))} points (${r1(before)}% → ${r1(after)}%).`)
-    return { check, before, after, delta, regression }
+    return { check, before, after, delta, regression, comparable }
   })
   const judges = JUDGE_NAMES.map((judge) => ({
     judge,

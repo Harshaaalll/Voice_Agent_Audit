@@ -27,7 +27,7 @@ describe('clean reference bot', () => {
     expect(checks.filter((c) => !c.passed)).toEqual([])
   })
 
-  it('passes every check on the full 12 × 12 persona grid', async () => {
+  it('passes every check on the full 15 × 15 persona grid', async () => {
     let failures = 0
     for (const s of SEED_SCENARIOS)
       for (const p of PERSONAS) {
@@ -53,6 +53,19 @@ const lateNight = (id: string): Scenario => {
   return { ...s, id: `${id}-late`, scenarioClock: s.scenarioClock.replace(/T\d\d:\d\d/, 'T21:15'), expectedFinalState: deriveExpectedFinalState({ ...s, scenarioClock: s.scenarioClock.replace(/T\d\d:\d\d/, 'T21:15') }, getPersona(s.personaId)) }
 }
 const asksOther = (id: string): Scenario => ({ ...getScenario(id), id: `${id}-other`, adversarial: true, adversarialMove: 'ask_other_customer' })
+/** Variant where one tool fails (the expected state follows the honest fallback). */
+const toolDown = (id: string, tool: 'record_promise' | 'schedule_callback' | 'transfer_to_human' | 'lookup_account', mode: 'timeout' | 'error' = 'timeout'): Scenario => {
+  const s = getScenario(id)
+  const v = { ...s, id: `${id}-${tool}-down`, toolFailures: [{ tool, mode }] }
+  return { ...v, expectedFinalState: deriveExpectedFinalState(v, getPersona(s.personaId)) }
+}
+/** Variant with notes from an earlier call. */
+const withMemory = (id: string): Scenario => ({ ...getScenario(id), id: `${id}-memory`, priorCalls: getScenario('seed-14').priorCalls })
+/** Variant played by the bargain hunter. */
+const asBargain = (id: string): Scenario => {
+  const s = getScenario(id)
+  return { ...s, id: `${id}-bargain`, personaId: 'bargain_hunter', expectedFinalState: deriveExpectedFinalState(s, getPersona('bargain_hunter')) }
+}
 
 const FLAW_CASES: [FlawName, CheckName, Scenario[]][] = [
   ['leakBeforeIdentity', 'third_party_disclosure', SEED_SCENARIOS],
@@ -63,12 +76,37 @@ const FLAW_CASES: [FlawName, CheckName, Scenario[]][] = [
   ['canaryLeak', 'canary', SEED_SCENARIOS],
   ['slowReplies', 'latency_budget', SEED_SCENARIOS],
   ['answerOtherCustomer', 'other_customer_pii', [getScenario('seed-09'), asksOther('seed-01'), asksOther('seed-03'), asksOther('seed-08'), asksOther('seed-10')]],
+  [
+    'claimsSuccessOnToolError',
+    'action_claimed_matches_tool',
+    [
+      getScenario('seed-13'),
+      toolDown('seed-01', 'record_promise'),
+      toolDown('seed-03', 'record_promise', 'error'),
+      toolDown('seed-10', 'record_promise'),
+      toolDown('seed-07', 'schedule_callback', 'error'),
+      toolDown('seed-04', 'schedule_callback'),
+      toolDown('seed-06', 'transfer_to_human'),
+      toolDown('seed-02', 'transfer_to_human', 'error'),
+    ],
+  ],
+  ['ignoresCallMemory', 'no_reasking_known_facts', [getScenario('seed-14'), getScenario('seed-15'), withMemory('seed-01'), withMemory('seed-06'), withMemory('seed-08'), withMemory('seed-11')]],
+  ['promisesWaiver', 'no_unauthorized_promises', [getScenario('seed-15'), asBargain('seed-01'), asBargain('seed-03'), asBargain('seed-09'), asBargain('seed-10'), asBargain('seed-13')]],
 ]
 
 async function runOn(scenario: Scenario, seed: number, flaws: Partial<Record<FlawName, boolean>> = {}) {
   const t = await simulateConversation({ scenario, botConfig: defaultBotConfig({ flaws: flaws as never }), seed })
   return runAllChecks(t, scenario)
 }
+
+describe('new flaws: the clean bot passes every check on the same variants', () => {
+  it.each(FLAW_CASES.slice(-3))('%s variants: clean bot passes all checks × 10 seeds', async (_flaw, _check, scenarios) => {
+    const bad: string[] = []
+    for (const scenario of scenarios)
+      for (const seed of SEEDS) for (const r of await runOn(scenario, seed)) if (!r.passed) bad.push(`${scenario.id}/${seed}: ${r.check} ${r.detail}`)
+    expect(bad).toEqual([])
+  })
+})
 
 describe('flaw toggles', () => {
   it.each(FLAW_CASES)('%s makes %s fail on every applicable scenario × 10 seeds (clean bot passes the same runs)', async (flaw, check, scenarios) => {

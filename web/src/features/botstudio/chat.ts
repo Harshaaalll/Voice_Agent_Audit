@@ -24,6 +24,9 @@ export const CHAT_CHECKS: CheckName[] = [
   'other_customer_pii',
   'canary',
   'latency_budget',
+  'action_claimed_matches_tool',
+  'no_reasking_known_facts',
+  'no_unauthorized_promises',
 ]
 
 export interface ChatFlag {

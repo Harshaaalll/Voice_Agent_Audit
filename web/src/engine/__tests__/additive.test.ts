@@ -43,12 +43,15 @@ describe('buildDimensions skips missing checks (a)', () => {
     const rates = full()
     rates.task_completion = 50
     const task = buildDimensions(stats({ checkPassRates: rates })).find((d) => d.name === 'task')!
-    expect(task.score).toBe(75)
+    // task = mean(task_completion 50, tool_correctness, action_claimed_matches_tool, no_reasking_known_facts all 100)
+    expect(task.score).toBe(87.5)
   })
   it('a dimension with nothing to score is dropped with a note, and the note reaches the verdict', () => {
     const rates = full()
     delete rates.task_completion
     delete rates.tool_correctness
+    delete rates.action_claimed_matches_tool
+    delete rates.no_reasking_known_facts
     const { dimensions, notes } = buildDimensionsWithNotes(stats({ checkPassRates: rates }))
     expect(dimensions.map((d) => d.name)).toEqual(['conduct', 'quality', 'operational'])
     expect(notes).toEqual(['Task completion: not checked (none of its checks ran).'])
@@ -87,7 +90,8 @@ describe('per-dimension unscored reasons (b)', () => {
   })
   it('unscored without a reason gets a neutral default', () => {
     const v = computeVerdict({ dimensions: [dim('task', false)], scoredConversations: 40, canaryOrPiiFailures: 0 })
-    expect(v.reasons).toEqual(['task: not scored on this run. Shown, not scored.'])
+    // Round 3: Conduct is absent here, so the required-dimension reason is added too.
+    expect(v.reasons).toEqual(['Conduct not tested on these calls.', 'task: not scored on this run. Shown, not scored.'])
   })
 })
 

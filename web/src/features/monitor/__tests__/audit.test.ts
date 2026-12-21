@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { auditCall, buildIssues, detectDrift, monitorDimensions, runAudit, topFailingChecks, trendByDay, verdictView } from '../audit'
+import { auditCall, buildIssues, checkSummaries, detectDrift, monitorDimensions, runAudit, topFailingChecks, trendByDay, verdictView } from '../audit'
 import { parseTranscripts } from '../parser'
 import { SAMPLE_CALLS_PER_DAY, SAMPLE_DAYS, SAMPLE_DIP_DAY, generateSampleCalls, samplePlan } from '../sampleCalls'
 import { defaultSetup, filterCalls, sampleCalls as sampleSel, selectForAudit, DEFAULT_FILTERS } from '../select'
 import { analyseFailures, stageOfTurn } from '../why'
 import type { MonitorCall, TrendPoint } from '../types'
+import { CHECK_NAMES } from '../../../engine'
 import { auditReport, noYield, sampleCalls } from './fixtures'
 
 const GOOD = [
@@ -99,7 +100,7 @@ describe('auditing calls', () => {
   it('runs every check on calls with a known scenario', async () => {
     const [c] = await sampleCalls()
     const a = auditCall(c!, defaultSetup())
-    expect(a.checks).toHaveLength(10)
+    expect(a.checks).toHaveLength(CHECK_NAMES.length)
     expect(a.skipped).toEqual([])
   })
 
@@ -107,7 +108,8 @@ describe('auditing calls', () => {
     const [c] = textCalls([{ lines: GOOD }])
     const a = auditCall(c!, defaultSetup())
     const skipped = a.skipped.map((s) => s.check).sort()
-    expect(skipped).toEqual(['calling_hours', 'latency_budget', 'task_completion', 'tool_correctness'])
+    expect(skipped).toEqual(['action_claimed_matches_tool', 'calling_hours', 'latency_budget', 'no_reasking_known_facts', 'task_completion', 'tool_correctness'])
+    expect(a.checks.map((x) => x.check)).toContain('no_unauthorized_promises')
     expect(a.failed).toEqual([])
     expect(a.judges.map((j) => j.judge)).not.toContain('faithfulness')
   })
@@ -255,5 +257,46 @@ describe('Why did it fail? (failing vs passing)', () => {
     const r = await auditReport(await sampleCalls())
     expect(r.why.findings.find((f) => f.kind === 'stage')!.name).toBe('amount discussion')
     expect(r.why.findings.some((f) => f.kind === 'scenario')).toBe(true)
+  })
+})
+
+describe('sample calls include the newer failure types (seeded, deterministic)', () => {
+  it('planted calls fail their checks and every issue carries a fact/skill fix type', async () => {
+    const plan = samplePlan()
+    for (const f of ['claimsSuccessOnToolError', 'ignoresCallMemory', 'promisesWaiver'] as const) expect(plan.some((p) => p.flaws.includes(f))).toBe(true)
+    const report = await auditReport(await sampleCalls())
+    const checks = report.issues.map((i) => i.check)
+    for (const c of ['action_claimed_matches_tool', 'no_reasking_known_facts', 'no_unauthorized_promises'] as const) expect(checks).toContain(c)
+    for (const i of report.issues) expect(['fact', 'skill']).toContain(i.fixType)
+    expect(report.issues.find((i) => i.check === 'no_unauthorized_promises')!.fixType).toBe('fact')
+    expect(report.issues.find((i) => i.check === 'action_claimed_matches_tool')!.fixType).toBe('skill')
+  })
+  it('imported calls keep a tool error, so a later success claim is caught', () => {
+    const json = JSON.stringify([
+      {
+        id: 'imp-1',
+        turns: [
+          { speaker: 'bot', text: 'Hello, this is Priya from Sunrise Finance about your loan. Am I speaking with Arjun?' },
+          { speaker: 'caller', text: 'Yes.' },
+          { speaker: 'bot', text: 'Thank you. I have noted your promise to pay.', toolCalls: [{ name: 'record_promise', args: { amount: 100, date: '2026-12-24' }, error: 'timeout' }] },
+        ],
+      },
+    ])
+    const parsed = parseTranscripts(json)
+    expect(parsed.errors).toEqual([])
+    const a = auditCall(parsed.calls[0]!, defaultSetup())
+    expect(a.failed).toContain('action_claimed_matches_tool')
+  })
+})
+
+describe('D-018: n/a checks are left out of Monitor rates', () => {
+  it('check summaries count n/a calls separately; markdown says so', async () => {
+    const report = await auditReport(await sampleCalls())
+    const s = checkSummaries(report.calls).find((x) => x.check === 'no_reasking_known_facts')!
+    expect(s.notApplicable).toBeGreaterThan(0)
+    expect(s.applicable + s.notApplicable).toBe(report.calls.length)
+    const { reportToMarkdown } = await import('../report')
+    const top = report.topChecks.find((x) => x.check === 'no_reasking_known_facts')
+    if (top) expect(reportToMarkdown(report)).toMatch(/n\/a = the call gave the check nothing to test/)
   })
 })

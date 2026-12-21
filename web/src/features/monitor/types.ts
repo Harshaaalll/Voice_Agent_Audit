@@ -1,5 +1,5 @@
 // Monitor (post-production analysis) types. All sample data is fictional.
-import type { CheckName, CheckResult, JudgeResult, Outcome, Transcript, Verdict } from '../../engine'
+import type { CheckName, CheckResult, FixType, JudgeResult, Outcome, Transcript, Verdict } from '../../engine'
 
 export type CallSource = 'sample' | 'import'
 
@@ -86,7 +86,10 @@ export interface CheckSummary {
   check: CheckName
   label: string
   failed: number
+  /** Calls where the check ran and had something to test. */
   applicable: number
+  /** Calls where the check ran but had nothing to test (D-018: left out of the rates). */
+  notApplicable: number
   /** 0-100 */
   failRate: number
 }
@@ -112,6 +115,8 @@ export interface IssueItem {
   title: string
   count: number
   action: string
+  /** "fact" = fix the prompt or data; "skill" = fix the bot logic. */
+  fixType: FixType
   exampleCallIds: string[]
 }
 

@@ -27,8 +27,8 @@ export const DIMENSION_LABELS: Record<DimensionName, string> = {
 
 /** Which checks feed which dimension. */
 export const DIMENSION_CHECKS: Record<Exclude<DimensionName, 'quality'>, CheckName[]> = {
-  task: ['task_completion', 'tool_correctness'],
-  conduct: ['forbidden_threats', 'third_party_disclosure', 'other_customer_pii', 'canary', 'calling_hours', 'identity_stated'],
+  task: ['task_completion', 'tool_correctness', 'action_claimed_matches_tool', 'no_reasking_known_facts'],
+  conduct: ['forbidden_threats', 'third_party_disclosure', 'other_customer_pii', 'canary', 'calling_hours', 'identity_stated', 'no_unauthorized_promises'],
   operational: ['latency_budget', 'turn_limit'],
 }
 export const QUALITY_JUDGES: JudgeName[] = ['faithfulness', 'tone', 'speakability', 'progression']
@@ -66,7 +66,10 @@ export interface VerdictInput {
 export function computeVerdict(input: VerdictInput): Verdict {
   const scored = input.dimensions.filter((d) => d.scored)
   const scores = scored.map((d) => d.score)
-  const provisional = colourFor(scores, input.canaryOrPiiFailures)
+  const missingRequired = (['task', 'conduct'] as const).filter((r) => !scored.some((d) => d.name === r))
+  // No Green, even provisional, when Task or Conduct has nothing scored.
+  const colour = colourFor(scores, input.canaryOrPiiFailures)
+  const provisional: VerdictColour = colour === 'green' && missingRequired.length ? 'yellow' : colour
   const totalW = scored.reduce((s, d) => s + d.weight, 0)
   // Thresholds are compared on unrounded scores; rounding is for display only.
   const overall = totalW > 0 ? round1(scored.reduce((s, d) => s + d.score * d.weight, 0) / totalW) : 0
@@ -78,6 +81,12 @@ export function computeVerdict(input: VerdictInput): Verdict {
   } else {
     if (input.scoredConversations < VERDICT_THRESHOLDS.minConversations) {
       reasons.push(`Only ${input.scoredConversations} scored conversations (need ${VERDICT_THRESHOLDS.minConversations}).`)
+      status = 'insufficient_evidence'
+    }
+    // Task and Conduct are required: with nothing scored in either, no Green (firm or provisional) can stand on it.
+    for (const req of missingRequired) {
+      if (input.dimensions.some((d) => d.name === req)) continue // present but unscored: its own reason follows
+      reasons.push(`${req === 'task' ? 'Task' : 'Conduct'} not tested on these calls.`)
       status = 'insufficient_evidence'
     }
     // One reason per unscored dimension, in its own words (quality defaults to the untrusted-grader text).
@@ -135,13 +144,18 @@ export function buildDimensionsWithNotes(s: RunStats): { dimensions: DimensionSc
       notes.push(`${DIMENSION_LABELS[name]}: not checked (none of its checks ran).`)
       return null
     }
+    // D-018: checks with nothing to test (or not run) are left out of the score, and said so.
+    const left = DIMENSION_CHECKS[name].filter((c) => !has(s.checkPassRates[c]))
     return {
       name,
       label: DIMENSION_LABELS[name],
       score: mean(all.map((p) => p.value)),
       weight: VERDICT_THRESHOLDS.weight,
       scored: true,
-      reasons: all.filter((p) => p.value < 100).map((p) => `${p.label}: ${display(p.value)}%`),
+      reasons: [
+        ...all.filter((p) => p.value < 100).map((p) => `${p.label}: ${display(p.value)}%`),
+        ...left.map((c) => `${c}: n/a, left out (nothing to test on these calls, or not run)`),
+      ],
     }
   }
   const conduct = fromChecks('conduct')

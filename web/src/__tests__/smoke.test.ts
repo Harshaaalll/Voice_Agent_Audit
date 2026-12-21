@@ -16,6 +16,7 @@ import { QUICK_DEMO, verdictView } from '../features/studio/viewModel'
 import { BotStudio, BotStudioModel } from '../features/botstudio'
 import { Monitor, generateSampleCalls, runAudit, buildReport } from '../features/monitor'
 import { defaultSetup } from '../features/monitor/select'
+import { CHECK_NAMES, PERSONAS, SEED_SCENARIOS } from '../engine'
 
 /** Visible text: tags and React text separators removed. */
 const text = (html: string) => html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#x27;/g, "'")
@@ -141,6 +142,24 @@ describe('landing claims match the engine', () => {
     expect(off.result.conversations.every((c) => c.checks.every((x) => x.passed))).toBe(true) // "12 of 12 ✓"
   })
   it('fact chips are counts of what is in the app', () => {
-    expect(FACTS.map((f) => f.value)).toEqual([12, 12, 10, 0])
+    expect(FACTS.map((f) => f.value)).toEqual([15, 15, 13, 0])
+    expect(FACTS.map((f) => f.value)).toEqual([PERSONAS.length, SEED_SCENARIOS.length, CHECK_NAMES.length, 0])
+  })
+})
+
+describe('landing: who / may / will / did', () => {
+  it('renders the four questions and the independent-grader line; terminal rule count equals the engine', async () => {
+    const { WHO_MAY_WILL_DID, INDEPENDENT_LINE } = await import('../features/landing/Landing')
+    const html = render(h(Landing, { onStartTour: () => {}, onOpenStudio: () => {} }))
+    expect(WHO_MAY_WILL_DID.map((q) => q.key)).toEqual(['WHO', 'MAY', 'WILL', 'DID'])
+    for (const q of WHO_MAY_WILL_DID) expect(html).toContain(q.title)
+    expect(html).toContain(INDEPENDENT_LINE)
+    expect(TERMINAL_LINES.some((l) => l.text.includes(`✓ ${CHECK_NAMES.length}/${CHECK_NAMES.length} rules`))).toBe(true)
+  })
+  it('Studio issues show a fact/skill chip with plain words', async () => {
+    const s = await finishedState()
+    const html = render(h(Studio, { ctl: staticController(s) }))
+    expect(html).toMatch(/Skill fix/)
+    expect(html).toContain("Fix the bot's logic")
   })
 })

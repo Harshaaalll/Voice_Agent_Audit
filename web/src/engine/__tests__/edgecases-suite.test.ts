@@ -50,8 +50,8 @@ describe('draftScenariosFromPolicy', () => {
 describe('runSuite + compareRuns', () => {
   it('reports pass rates, verdict and counts', async () => {
     const r = await runSuite({ scenarios: SEED_SCENARIOS, seed: 1, epochs: 3, botConfig: defaultBotConfig() })
-    expect(r.totalConversations).toBe(36)
-    expect(r.scoredConversations).toBe(36)
+    expect(r.totalConversations).toBe(SEED_SCENARIOS.length * 3)
+    expect(r.scoredConversations).toBe(SEED_SCENARIOS.length * 3)
     expect(r.passRates.canary.rate).toBe(100)
     // judges are rule-based previews (advisory), so the verdict cannot be a final Green
     expect(r.verdict.status).toBe('insufficient_evidence')
@@ -76,7 +76,11 @@ describe('runSuite + compareRuns', () => {
     const b = await runSuite({ scenarios, seed: 1, epochs: 2, botConfig: defaultBotConfig({ flaws: { answerOtherCustomer: true } as never }) })
     const c = compareRuns(a, b)
     const pii = c.checks.find((x) => x.check === 'other_customer_pii')!
-    expect(Math.abs(pii.delta)).toBeLessThanOrEqual(10)
+    // D-018: other_customer_pii is scored only on calls where someone asked about another customer, so the drop is
+    // no longer diluted by the calls that never asked (it was <= 10 points before D-018; now every applicable call fails).
+    expect(b.passRates.other_customer_pii.total).toBeLessThan(b.scoredConversations)
+    expect(b.passRates.other_customer_pii.notApplicable).toBeGreaterThan(0)
+    expect(pii.delta).toBe(-100)
     expect(c.newCanaryOrPiiFailures).toBeGreaterThan(0)
     expect(c.regression).toBe(true)
     expect(b.verdict.status).toBe('red')

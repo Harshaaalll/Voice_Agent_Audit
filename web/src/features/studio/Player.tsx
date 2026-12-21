@@ -2,17 +2,22 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import type { ConversationResult, Scenario, ToolCall } from '../../engine'
 import { ease, useReduce } from '../../ui/motion'
+import { toolErrorText, toolSrText } from '../../ui/toolStatus'
 import { buildSchedule, frameAt } from './playback'
 import { CHECK_LABELS, flaggedTurns, personaName, stopReasonText, turnLabel } from './viewModel'
 
-function ToolChip({ call }: { call: ToolCall }) {
+export function ToolChip({ call }: { call: ToolCall }) {
   const [open, setOpen] = useState(false)
+  const err = toolErrorText(call)
   return (
     <>
-      <button type="button" className="tool-chip" aria-expanded={open} onClick={() => setOpen(!open)}>
-        ⚙ {call.name}() {open ? '▾' : '▸'}
+      <button type="button" className={`tool-chip${err ? ' tool-chip-error' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span aria-hidden="true">
+          ⚙ {call.name}(){err ? ` ✕ ${err}` : ''} {open ? '▾' : '▸'}
+        </span>
+        <span className="sr-only">{toolSrText(call)} Show details.</span>
       </button>
-      {open && <pre className="tool-json">{JSON.stringify({ args: call.args, result: call.result ?? null }, null, 2)}</pre>}
+      {open && <pre className="tool-json">{JSON.stringify({ args: call.args, result: call.result ?? null, ...(call.error ? { error: call.error } : {}) }, null, 2)}</pre>}
     </>
   )
 }

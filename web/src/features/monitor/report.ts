@@ -1,4 +1,5 @@
 // Export the audit report as JSON or Markdown. Pure string builders; the download is a Blob URL (no network).
+import { FIX_TYPE_INFO } from '../../engine'
 import { maskDigits } from './parser'
 import { CHECK_LABELS, PARTIAL_LABEL } from './audit'
 import type { AuditReport } from './types'
@@ -40,8 +41,9 @@ export function reportToMarkdown(r: AuditReport): string {
   L.push('', '## Top failing checks', '')
   if (r.topChecks.length === 0) L.push('No check failed.')
   else {
-    L.push('| Check | Failed | Of | Fail rate |', '|---|---:|---:|---:|')
-    for (const c of r.topChecks) L.push(`| ${esc(c.label)} | ${c.failed} | ${c.applicable} | ${r0(c.failRate)}% |`)
+    L.push('| Check | Failed | Of (applicable) | n/a | Fail rate |', '|---|---:|---:|---:|---:|')
+    for (const c of r.topChecks) L.push(`| ${esc(c.label)} | ${c.failed} | ${c.applicable} | ${c.notApplicable} | ${r0(c.failRate)}% |`)
+    L.push('', '_n/a = the call gave the check nothing to test; left out of the rates and scores._')
   }
 
   if (r.trend.length > 0) {
@@ -54,7 +56,7 @@ export function reportToMarkdown(r: AuditReport): string {
   L.push('', '## Issues and action items', '')
   if (r.issues.length === 0) L.push('None.')
   for (const i of r.issues) {
-    L.push(`- **[${i.severity}] ${esc(i.title)}** — ${i.action}`)
+    L.push(`- **[${i.severity}] ${esc(i.title)}** (${FIX_TYPE_INFO[i.fixType].label.toLowerCase()}) — ${i.action}`)
     if (i.exampleCallIds.length) L.push(`  - Example calls: ${i.exampleCallIds.map((x) => `\`${maskDigits(x)}\``).join(', ')}`)
   }
 

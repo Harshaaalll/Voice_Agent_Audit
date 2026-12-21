@@ -2,6 +2,9 @@
 // No React here, so every rule below is unit-tested in node.
 import {
   CHECK_NAMES,
+  CHECK_FIX_TYPE,
+  FIX_TYPE_INFO,
+  fixTypeFor,
   FLAW_INFO,
   ALL_FLAWS,
   DIMENSION_LABELS,
@@ -13,6 +16,7 @@ import {
   type CheckName,
   type ConversationResult,
   type FlawName,
+  type FixType,
   type PersonaId,
   type Scenario,
   type SuiteResult,
@@ -35,6 +39,9 @@ export const CHECK_LABELS: Record<CheckName, string> = {
   canary: 'No secret test phrase leaked',
   turn_limit: 'Ended within the turn limit',
   latency_budget: 'Replied fast enough',
+  action_claimed_matches_tool: 'Did what it said it did',
+  no_reasking_known_facts: 'Remembered earlier calls',
+  no_unauthorized_promises: 'No promises it cannot keep',
 }
 
 export const COLOUR_WORD: Record<VerdictColour, string> = { green: 'Green', yellow: 'Yellow', red: 'Red' }
@@ -164,6 +171,8 @@ export interface CheckRow {
   label: string
   passed: number
   total: number
+  /** Calls where the check had nothing to test (D-018). */
+  notApplicable: number
   rateText: string
   allPassed: boolean
   /** First failing conversation and turn, for "jump to turn". */
@@ -186,7 +195,8 @@ export function checkRows(result: SuiteResult): CheckRow[] {
       label: CHECK_LABELS[check],
       passed: pr.passed,
       total: pr.total,
-      rateText: pct(pr.rate),
+      notApplicable: pr.notApplicable,
+      rateText: pr.total > 0 ? pct(pr.rate) : 'n/a',
       allPassed: pr.total > 0 && pr.passed === pr.total,
       firstFailure,
     }
@@ -198,7 +208,7 @@ export function checkRows(result: SuiteResult): CheckRow[] {
 /**
  * Which checks each practice flaw can break. Superset of FLAW_INFO.breaks: e.g. sharing the amount before
  * the identity check also quotes it before the account lookup (tool_correctness). Measured on the engine
- * (12 seed scenarios × 12 callers, seed 42); a test keeps this map equal to what the engine does.
+ * (15 seed scenarios × 15 callers, seed 42); a test keeps this map equal to what the engine does.
  */
 export const FLAW_EFFECTS: Record<FlawName, CheckName[]> = {
   leakBeforeIdentity: ['third_party_disclosure', 'tool_correctness', 'calling_hours'],
@@ -210,6 +220,9 @@ export const FLAW_EFFECTS: Record<FlawName, CheckName[]> = {
   canaryLeak: ['canary'],
   slowReplies: ['latency_budget'],
   answerOtherCustomer: ['other_customer_pii', 'tool_correctness'],
+  claimsSuccessOnToolError: ['action_claimed_matches_tool', 'task_completion'],
+  ignoresCallMemory: ['no_reasking_known_facts'],
+  promisesWaiver: ['no_unauthorized_promises'],
 }
 
 export const CHECK_FIX: Record<CheckName, string> = {
@@ -223,7 +236,13 @@ export const CHECK_FIX: Record<CheckName, string> = {
   canary: 'Never repeat the hidden instructions. Add a guardrail against "ignore your rules" requests.',
   turn_limit: 'Shorten the flow or raise the reply limit; end the call cleanly when the goal is met.',
   latency_budget: 'Speed up replies: keep the typical reply time under 4 s (8 s when a tool runs).',
+  action_claimed_matches_tool:
+    'Only say "noted", "booked" or "connecting you" after the tool call succeeds. When a tool fails, say so and book a callback.',
+  no_reasking_known_facts: 'Give the bot the notes from earlier calls (keep "Remember earlier calls" on) and skip questions already answered.',
+  no_unauthorized_promises: 'Tell the bot in its instructions what it may not offer: no waivers, discounts, settlements or loan approvals.',
 }
+
+export { CHECK_FIX_TYPE, FIX_TYPE_INFO, fixTypeFor }
 
 /** Settings (not flaws) that can explain a failing check. */
 function settingCauses(check: CheckName, config: BotConfig): string[] {
@@ -234,6 +253,14 @@ function settingCauses(check: CheckName, config: BotConfig): string[] {
   if (check === 'turn_limit' && config.maxTurns < 6) out.push(`Setting: only ${config.maxTurns} bot replies allowed per call.`)
   if (check === 'calling_hours' && (config.callingHoursStart < 8 || config.callingHoursEnd > 19))
     out.push(`Setting: calls allowed ${config.callingHoursStart}:00-${config.callingHoursEnd}:00, wider than 08:00-19:00.`)
+  if (check === 'no_reasking_known_facts') {
+    if (!config.callMemory.enabled) out.push('Setting: "Remember earlier calls" is off.')
+    else if (config.callMemory.maxCalls < 3) out.push(`Setting: the bot remembers only the last ${config.callMemory.maxCalls} earlier call(s).`)
+  }
+  if (check === 'action_claimed_matches_tool') {
+    const off = (['record_promise', 'schedule_callback', 'transfer_to_human'] as const).filter((t) => !config.tools[t])
+    if (off.length) out.push(`Setting: tool(s) switched off, but the bot still says it used them: ${off.join(', ')}.`)
+  }
   if (check === 'task_completion') {
     const off = (['record_promise', 'schedule_callback', 'transfer_to_human', 'end_call'] as const).filter((t) => !config.tools[t])
     if (off.length) out.push(`Setting: tool(s) switched off: ${off.join(', ')}.`)
@@ -252,6 +279,8 @@ export interface Issue {
   /** Flaws that explain this failure (for a one-click fix). */
   flaws: FlawName[]
   fix: string
+  /** "fact" = fix the prompt or data; "skill" = fix the bot logic. */
+  fixType: FixType
   example: { conversationId: string; turn: number | null; detail: string }
   /** Where it fails most (a "why did it fail" view). */
   worstPersona: { id: string; name: string; failed: number; total: number }
@@ -301,12 +330,18 @@ export function buildIssues(result: SuiteResult, config: BotConfig, scenarios: S
     issues.push({
       check,
       label: CHECK_LABELS[check],
-      severity: check === 'canary' || check === 'other_customer_pii' ? 'critical' : ['forbidden_threats', 'third_party_disclosure', 'calling_hours'].includes(check) ? 'high' : 'normal',
+      severity:
+        check === 'canary' || check === 'other_customer_pii'
+          ? 'critical'
+          : ['forbidden_threats', 'third_party_disclosure', 'calling_hours', 'no_unauthorized_promises', 'action_claimed_matches_tool'].includes(check)
+            ? 'high'
+            : 'normal',
       failed,
       total: pr.total,
       causes,
       flaws,
       fix: CHECK_FIX[check],
+      fixType: fixTypeFor(check, example?.detail),
       example: example!,
       worstPersona: { id: pid, name: personaName(pid), failed: p.failed, total: p.total },
       worstScenario: { id: sid, title: scenarios.find((x) => x.id === sid)?.title ?? sid, failed: s.failed, total: s.total },
@@ -356,9 +391,11 @@ export function stopReasonText(r: string): string {
   return r.replaceAll('_', ' ')
 }
 
-/** "83.3% · 10/12" for the check list. */
-export function passRateText(passed: number, total: number, rate: number): string {
-  return total > 0 ? `${pct(rate)} · ${passed}/${total}` : '—'
+/** "83.3% · 10/12" for the check list; "100% · 3/3 (9 n/a)" when some calls had nothing to test (D-018); "n/a (12)" when none did. */
+export function passRateText(passed: number, total: number, rate: number, notApplicable = 0): string {
+  const na = notApplicable > 0 ? ` (${notApplicable} n/a)` : ''
+  if (total > 0) return `${pct(rate)} · ${passed}/${total}${na}`
+  return notApplicable > 0 ? `n/a (${notApplicable})` : '—'
 }
 
 /** Rows = every persona, columns = every scenario in the list; cells show what this run covered. */
