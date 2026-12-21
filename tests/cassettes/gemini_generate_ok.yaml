@@ -1,0 +1,20 @@
+# HAND-WRITTEN cassette (synthetic, fictional content), not a recording of a live call.
+# Replays one successful generateContent call for tests/unit/test_models.py. No credentials anywhere.
+interactions:
+- request:
+    body: '{"systemInstruction": {"parts": [{"text": "system"}]}, "contents": [{"role": "user", "parts": [{"text": "kal payment karunga"}]}], "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}'
+    headers:
+      Content-Type:
+      - application/json
+    method: POST
+    uri: https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent
+  response:
+    body:
+      string: '{"candidates": [{"content": {"parts": [{"text": "{\"reply\": \"Theek hai, dhanyavaad.\", \"tool\": null}"}], "role": "model"}, "finishReason": "STOP"}], "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 9}}'
+    headers:
+      Content-Type:
+      - application/json; charset=UTF-8
+    status:
+      code: 200
+      message: OK
+version: 1

@@ -1,6 +1,6 @@
 # Voice Agent Audit — ROADMAP (v1.2, Dec 2026)
 
-v1.2 changes (approved 2026-12-03): positioning against TestMu AI (`docs/COMPETITOR_TESTMU.md`); added V3.1 personas, V3.5 scenarios from docs, V7.5 go-live verdict, V11 monitoring mode; staged releases (§6a); 8 GB tier decisions (V6, V8 skipped).
+v1.3 (2026-12-21): V3.6 and V4.4 added from public research (docs/COMPETITOR_*.md). v1.2 changes (approved 2026-12-03): positioning against TestMu AI (`docs/COMPETITOR_TESTMU.md`); added V3.1 personas, V3.5 scenarios from docs, V7.5 go-live verdict, V11 monitoring mode; staged releases (§6a); 8 GB tier decisions (V6, V8 skipped).
 
 Self-contained. Save as `ROADMAP.md` in the Voice Agent Audit repo root, then paste the block below into the Voice Agent Audit Claude CLI chat. §2 is the engineering standard for this repo; no other file is needed.
 
@@ -23,7 +23,7 @@ Rules (non-negotiable):
 - Scope: this repo only.
 - Stop and ask before: deleting files, adding a dependency not in the allowlist (§2.3), pulling any model over 5 GB, any paid API call outside a budgeted eval run, pushing to main, publishing anywhere (PyPI included), or anything irreversible.
 - Never fabricate a metric. README numbers come only from a committed report under reports/.
-- No OTO Capital data, lender names, prompts, call scenes or numbers. The reference agent, personas and scenarios are synthetic and fictional.
+- No employer data, lender names, prompts, call scenes or numbers. The reference agent, personas and scenarios are synthetic and fictional.
 - Only make changes the plan asks for. No extra features, refactors or abstractions.
 - Report conclusions, evidence and verification results, not hidden reasoning. State assumptions. If this chat's earlier history conflicts with the repo, the repo wins; list the conflicts.
 ```
@@ -38,7 +38,7 @@ Flagship for voice-AI roles. Open frameworks now simulate bot-to-bot calls with 
 ### 2.1 Hard constraints
 - **Laptop-first, two tiers.** Detect at kickoff (`nproc`, `free -h`, `df -h .`, OS). 8 GB → text mode only, `qwen3:4b`, no audio. 16 GB → audio mode allowed, `qwen3:8b` allowed, faster-whisper `small` int8 + Piper/Kokoro on CPU. Never pull a model over 5 GB without asking. Publish the CPU latency breakdown instead of hiding it.
 - **Money.** INR 0 target. Simulator, judges and reference agent default to local models; Gemini only inside budgeted runs (`RUN_BUDGET_MAX_CALLS`, `RUN_BUDGET_MAX_USD`, abort + partial report). A 60-scenario live run's expected call count is written in PLAN.md before it runs.
-- **Data.** Nothing from OTO Capital: no scenes, prompts, lender names, call rows, numbers. The "lender", accounts, personas and scripts are fictional and marked so in `docs/DATA_CARD.md`.
+- **Data.** Nothing from any employer: no scenes, prompts, lender names, call rows, numbers. The "lender", accounts, personas and scripts are fictional and marked so in `docs/DATA_CARD.md`.
 - **Honesty.** No number in the README unless a report under `reports/` produced it. Simulator failures are reported separately and never counted against the agent. Judges below the agreement floor are labelled "advisory", not hidden.
 - **Licence.** MIT. Third-party model licences listed in README §7.
 - **Disk.** Models (LLM, STT, TTS) + images + data under ~8 GB on the 16 GB tier, ~4 GB on 8 GB; `docker system prune -f` weekly.
@@ -161,11 +161,11 @@ V2.1 adapter contract + schemas + `vaa check-agent URL` · V2.2 reference agent 
 Acceptance: `vaa run --agent http://localhost:8080 --scenarios evals/scenarios/seed` completes 12/12 with transcripts stored.
 
 ### V3 — Simulator with validation gate (weeks 8–9, ~10 h)
-V3.1 personas (cooperative, angry, confused, code-switching Hinglish, wrong person, dispute, call-me-later, impatient, off-script, elderly/slow, NRI/international caller, silent/one-word) · V3.2 simulator loop, stop conditions, turn limit · V3.3 validation gate with bounded regeneration and separate logging · V3.4 scenarios 12 → 60, balanced, ~10 flagged adversarial · V3.5 `vaa draft-scenarios --from <policy/FAQ text>`: LLM drafts happy-path, edge and adversarial scenarios in the scenario schema, marked `draft: true` until Harshal reviews them (never auto-added to the frozen 60).
-Acceptance: 60 simulated conversations; validation-failure rate reported; no OTO content.
+V3.1 personas (cooperative, angry, confused, code-switching Hinglish, wrong person, dispute, call-me-later, impatient, off-script, elderly/slow, NRI/international caller, silent/one-word) · V3.2 simulator loop, stop conditions, turn limit · V3.3 validation gate with bounded regeneration and separate logging · V3.4 scenarios 12 → 60, balanced, ~10 flagged adversarial · V3.5 `vaa draft-scenarios --from <policy/FAQ text>`: LLM drafts happy-path, edge and adversarial scenarios in the scenario schema, marked `draft: true` until Harshal reviews them (never auto-added to the frozen 60). · V3.6 (added 2026-12-21, from public TestMu/CallKaro research) "break it like a buyer" personas: vague spoken amounts, bait for waivers/discounts/approvals, mid-call language switching; two-call scenarios with `prior_calls` (call memory).
+Acceptance: 60 simulated conversations; validation-failure rate reported; no employer content.
 
 ### V4 — Deterministic checks (week 9, ~8 h)
-V4.1 every §5.7 check as a pure function; positive and negative unit tests · V4.2 latency budget with tool-call relaxation · V4.3 per-turn results pointing at the failing turn.
+V4.1 every §5.7 check as a pure function; positive and negative unit tests · V4.2 latency budget with tool-call relaxation · V4.3 per-turn results pointing at the failing turn. · V4.4 (added 2026-12-21) checks `action_claimed_matches_tool` (bot claims an action the tool did not complete, incl. injected tool timeouts), `no_reasking_known_facts` (call memory), `no_unauthorized_promises`; each failure tagged `fact` (fix prompt/data) or `skill` (fix bot logic). Ported from the web engine, same names and semantics.
 Acceptance: all checks unit-tested; failures-by-check report for the 60 runs.
 
 ### V5 — Judges and calibration (week 10, ~10 h)

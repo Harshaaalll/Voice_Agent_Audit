@@ -1,5 +1,26 @@
 # Deploying (free tier)
 
+## Local stack (V1.3): harness + reference agent stub + Postgres + Phoenix
+```bash
+cp deploy/.env.example deploy/.env          # set POSTGRES_PASSWORD to any local value; deploy/.env is gitignored
+docker compose -f deploy/docker-compose.yml up -d --build
+curl -s localhost:8000/healthz              # harness  -> {"status":"ok"}
+curl -s localhost:8080/healthz              # agent    -> {"status":"ok","agent":"stub"}
+# Phoenix UI: http://localhost:6006
+docker compose -f deploy/docker-compose.yml down       # add -v to delete the vaa_pg volume too
+```
+- `deploy/Dockerfile` (harness, :8000) and `deploy/Dockerfile.agent` (agent **stub**, :8080): uv multi-stage,
+  `python:3.12-slim`, non-root, `HEALTHCHECK` on `/healthz`. Build context is the repo root; the root `.dockerignore`
+  is an allow-list (pyproject, uv.lock, README, src, prompts, `data/scenarios.jsonl` only).
+- The agent is a rule-based **stub** of the adapter contract (`POST /turn`, `POST /reset`, `GET /healthz`); the
+  LLM reference agent replaces it in V2. All published ports bind to 127.0.0.1.
+- Agent bind address: `python -m vaa.agent` listens on **127.0.0.1** by default (`AGENT_HOST`, port `AGENT_PORT`,
+  default 8080). Only the container image sets `AGENT_HOST=0.0.0.0`, so compose can publish it (still on 127.0.0.1
+  of the host). Wrong methods get a JSON 405 with an `Allow` header (HEAD: status and headers only, no body);
+  stalled clients are dropped after 10 s.
+- `POSTGRES_PASSWORD` goes into `DATABASE_URL` unencoded: keep it URL-safe (letters, digits, `- _ . ~`).
+- The root `Dockerfile` / `docker-compose.yml` (API + worker + Redis) are the older single-image setup used below.
+
 > **Status: written, NOT executed.** No cloud account, `gcloud` run or Hugging Face push was done while writing this.
 > The local Docker build was verified earlier; these cloud steps were not. Expect to adjust flags.
 > Check each provider's current free-tier limits before relying on them.

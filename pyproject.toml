@@ -2,20 +2,28 @@
 name = "voice-agent-audit"
 version = "0.1.0"
 description = "Evaluation kit for a synthetic Hinglish payment-reminder voice agent (text mode)"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = {text = "MIT"}
 keywords = ["llm-evaluation", "voice-agent", "hinglish", "rag", "llm-as-judge"]
 dependencies = ["requests>=2.31", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.17",
+    "mypy>=1.18",
+    "vcrpy>=7",
+    "types-requests",
+    "types-PyYAML",
+]
 rag = ["fastembed>=0.3"]
 tts = ["omnivoice"]
 service = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "psycopg[binary]>=3.1", "redis>=5", "httpx>=0.27"]
 
 [project.scripts]
-vaa = "voice_agent_audit.cli:main"
-voice-agent-audit = "voice_agent_audit.cli:main"
+vaa = "vaa.cli:main"
+voice-agent-audit = "vaa.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -24,5 +32,56 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[dependency-groups]
+# `uv sync` / `uv run` install this group by default
+dev = ["voice-agent-audit[dev]"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# plain `pytest` runs only the fast offline unit suite; legacy tests run one file per process via
+# `python scripts/dev.py test-legacy` (the whole legacy suite in one process can hang on low-RAM machines)
+testpaths = ["tests/unit"]
+markers = [
+    "unit: offline, fast, deterministic (tests/unit)",
+    "eval_smoke: small recorded eval run (cassettes, no live calls)",
+    "eval_full: full live eval run (budgeted, needs keys)",
+    "slow: takes minutes; excluded from the unit gate",
+    "legacy: archived pre-v1 tests for src/vaa_legacy (tests/legacy)",
+]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+# legacy code is archived as-is (D-008); lint gate covers src/vaa, tests/unit and scripts
+extend-exclude = ["src/vaa_legacy", "src/voice_agent_audit", "tests/legacy", "web", "promptfoo"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "A", "BLE"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/vaa", "tests/unit", "scripts"]
+mypy_path = "src"
+explicit_package_bases = true
+strict = true
+warn_unreachable = true
+ignore_missing_imports = true
+
+# tests and scripts: checked (0 errors required) but untyped test functions are allowed
+[[tool.mypy.overrides]]
+module = ["tests.*", "scripts.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+check_untyped_defs = true
+
+# legacy code is not type-checked: imports from it are treated as Any
+[[tool.mypy.overrides]]
+module = ["vaa_legacy", "vaa_legacy.*", "voice_agent_audit", "voice_agent_audit.*"]
+follow_imports = "skip"
+ignore_errors = true

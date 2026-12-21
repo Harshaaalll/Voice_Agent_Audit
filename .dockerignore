@@ -1,9 +1,12 @@
-.git
-.venv
-node_modules
-results
-__pycache__
-*.egg-info
-.env
-promptfoo
-tests
+# Allow-list: the build context holds only what the images need. Everything else (.env, .git, web/, tests,
+# results, and every data file except the synthetic scenarios, incl. the human-label files) stays out.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!prompts/
+!data/scenarios.jsonl
+**/__pycache__
+**/*.pyc
+**/*.egg-info

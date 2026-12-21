@@ -34,7 +34,7 @@ Until then the number is "unverified" and stays out of the README. RAG is not pa
 ## 1. Context, goals, non-goals
 Goal: simulate, check and score Hinglish collections voice agents on a laptop. Deterministic checks first, calibrated
 judges second, a go-live verdict last.
-Non-goals: telephony, audio-native judges, accent or voice simulation, production dialer, real borrower data, any OTO
+Non-goals: telephony, audio-native judges, accent or voice simulation, production dialer, real borrower data, any employer
 Capital artefact.
 
 | | Voice Agent Audit | EVA-Bench | τ-Voice | TestMu AI |

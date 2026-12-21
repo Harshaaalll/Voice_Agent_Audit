@@ -11,10 +11,21 @@ vaa gen --n 120 && vaa run      # mock backend, no API key needed
 ```
 
 ## Run the tests
+With uv (`uv sync --extra rag --extra service` once; plain `uv sync` is enough for lint, typecheck and unit tests):
 ```
-pytest tests/test_checks_robust.py        # run per file
+make lint typecheck test-unit                              # with make
+uv run python scripts/dev.py lint typecheck test-unit      # without make (Windows)
 ```
-On machines with little RAM the whole suite in one process can hang (`tests/test_policychecks_adversarial.py` has a slow fuzz test). CI runs `pytest -q` on the full suite.
+`tests/unit/` is offline and must stay under 60 s. Its conftest blocks connections, UDP sends and DNS lookups to any
+non-loopback host (loopback stays allowed for asyncio and in-process test clients; child processes are not covered),
+and HTTP is replayed from `tests/cassettes/`. Plain `pytest` from the repo root runs only `tests/unit`.
+Markers: `unit`, `eval_smoke`, `eval_full`, `slow`, `legacy`. Legacy tests live in `tests/legacy/`; run them one
+file per process (`make test-legacy` / `dev.py test-legacy`), because the whole suite in one process can hang on machines
+with little RAM. The slow fuzz test runs with `make test-slow`; `make test-full` runs unit + legacy + slow.
+Re-recording cassettes makes live calls with your keys: `make rerecord` / `dev.py rerecord` (guard off,
+`VCR_RECORD_MODE=all`), then review `git diff tests/cassettes` before committing.
+`ruff` and `mypy` cover `src/vaa` (strict), `tests/unit` and `scripts`; `src/vaa_legacy` is archived as-is.
+Optional hooks: `uv tool install pre-commit && pre-commit install`.
 
 ## Open a pull request
 1. Branch from `main`, make one change, add or update tests.

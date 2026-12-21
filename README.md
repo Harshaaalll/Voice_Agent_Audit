@@ -45,10 +45,15 @@ Deployment notes are in `deploy/README.md`.
 
 ## Run
     python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-    .venv/bin/pytest
+    .venv/bin/pytest tests/unit
     .venv/bin/vaa gen --n 120
     VAA_BACKEND=ollama VAA_MODEL=qwen2.5:7b .venv/bin/vaa run
     # or: VAA_BACKEND=gemini VAA_MODEL=gemini-2.0-flash GEMINI_API_KEY=... vaa run
+
+With [uv](https://docs.astral.sh/uv/): `uv sync --extra rag --extra service` (or `make dev`), then `make lint typecheck test-unit` (or, without `make`,
+`uv run python scripts/dev.py lint typecheck test-unit`). Layout: `src/vaa` is the v1 harness (strict mypy);
+`src/vaa_legacy` holds the pre-v1 code (tested, not advertised; the old `voice_agent_audit` import name is a thin
+alias to it). Legacy tests run one file per process: `make test-legacy` / `uv run --extra rag --extra service python scripts/dev.py test-legacy`.
 
 The default `mock` backend is a keyword rule engine for plumbing tests. It ignores the prompt, so
 its quality numbers are meaningless; only prompt-size numbers (token counts) are real, and those are
@@ -102,7 +107,7 @@ critical-fact check is what gates on numbers. `vaa meta` on the mock backend is 
     curl -X POST localhost:8000/evaluate -H 'content-type: application/json' -d '{"variant":"pruned","limit":20}'
     curl localhost:8000/metrics
     docker compose down               # add -v to also delete the database volume
-Local, no Docker: `pip install -e '.[dev,service]' && uvicorn voice_agent_audit.service.app:app` (uses SQLite at results/vaa.db).
+Local, no Docker: `pip install -e '.[dev,service]' && uvicorn vaa_legacy.service.app:app` (uses SQLite at results/vaa.db).
 Defaults to the mock backend; set `VAA_BACKEND=gemini` and `GEMINI_API_KEY` for real calls. `/metrics` marks mock runs with `is_mock: true`.
 Redis arrives in Phase 3; `/evaluate` is synchronous until then.
 
@@ -134,7 +139,7 @@ Caveats: the corpus is synthetic; the 49 gold queries were drafted by the assist
 
 ## Policy rule checks
 
-`src/voice_agent_audit/policychecks.py` turns policy-corpus rules (`rag/policy.py`) into deterministic checks on the agent's output; `POLICY_RULES` maps each rule id to its source chunk ids. `run_policy_checks(scenario, output, now)` runs them all and never raises on malformed input. `vaa policy-check --input rows.jsonl [--data data/scenarios.jsonl] [--today YYYY-MM-DD]` prints a per-rule pass table (rows are `{id, raw}` as returned by `run_variant`; `vaa run` does not save per-row outputs). On the mock backend the table is labelled "mock backend: plumbing only".
+`src/vaa_legacy/policychecks.py` turns policy-corpus rules (`rag/policy.py`) into deterministic checks on the agent's output; `POLICY_RULES` maps each rule id to its source chunk ids. `run_policy_checks(scenario, output, now)` runs them all and never raises on malformed input. `vaa policy-check --input rows.jsonl [--data data/scenarios.jsonl] [--today YYYY-MM-DD]` prints a per-rule pass table (rows are `{id, raw}` as returned by `run_variant`; `vaa run` does not save per-row outputs). On the mock backend the table is labelled "mock backend: plumbing only".
 
 | Rule | Source chunks |
 |---|---|

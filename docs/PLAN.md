@@ -26,7 +26,7 @@ Target INR 0 on the free tier; if the free quota runs out the run aborts with a 
 | V3.1 | 12 personas (incl. impatient, off-script, elderly, NRI, silent) | evals/personas/** | `pytest tests/unit/test_personas.py` → 12 valid persona files | 1.5 | V2 | - |
 | V3.2 | Simulator loop, stop conditions, turn limit | src/vaa/simulator/** | `pytest -m unit tests/unit/test_simulator*.py` → green (cassettes) | 3 | V3.1 | Small model drifts off persona |
 | V3.3 | Validation gate, bounded regeneration, separate logging | src/vaa/simulator/gate.py | unit tests with injected bad turns → regenerated / `simulator_failed` as specified | 2.5 | V3.2 | Gate too strict → high failure rate |
-| V3.4 | Scenarios 12 → 60, balanced, ~10 adversarial | evals/scenarios/full/** | `vaa scenarios validate evals/scenarios/full` → 60 valid, ≥ 10 adversarial, balance table printed | 3 | V3.3 | OTO content: none allowed; data card review |
+| V3.4 | Scenarios 12 → 60, balanced, ~10 adversarial | evals/scenarios/full/** | `vaa scenarios validate evals/scenarios/full` → 60 valid, ≥ 10 adversarial, balance table printed | 3 | V3.3 | Employer content: none allowed; data card review |
 | V3.5 | `vaa draft-scenarios --from <text>` → drafts marked `draft: true` | src/vaa/scenarios/draft.py | on `evals/configs/sample_policy.md` → ≥ 10 valid draft scenarios, none added to the frozen 60 | 4 | V3.4 | LLM drafts need human review |
 | **V4** | **Deterministic checks** → v0.4.0 | | | | | |
 | V4.1 | All §7 checks as pure functions, positive + negative tests | src/vaa/checks/** | `pytest -m unit tests/unit/test_checks*.py` → every check has ≥ 1 pass and ≥ 1 fail test | 5 | V2 | - |
