@@ -48,6 +48,14 @@ export const SETTINGS_SCHEMA: SettingSpec[] = [
   { key: 'botLanguage', label: 'Reply language', help: '"auto" follows the caller.', group: 'Conversation', type: 'enum', default: 'auto', options: ['auto', 'english', 'hinglish'] },
   { key: 'requireIdentityCheck', label: 'Check who is speaking first', help: 'Confirm the customer before sharing any detail.', group: 'Safety', type: 'boolean', default: true },
   { key: 'recordingNotice', label: 'Say the call is recorded', help: 'Tell the caller the call may be recorded.', group: 'Safety', type: 'boolean', default: true },
+  {
+    key: 'callMemoryEnabled', label: 'Remember earlier calls', help: 'Use what the customer said on earlier calls, so the bot does not ask again.',
+    group: 'Conversation', type: 'boolean', default: true,
+  },
+  {
+    key: 'callMemoryMaxCalls', label: 'Earlier calls to remember', help: 'How many of the most recent earlier calls the bot reads (1-10).',
+    group: 'Conversation', type: 'number', default: 3, min: 1, max: 10,
+  },
   { key: 'maxCallSecs', label: 'Longest call (seconds)', help: 'The call ends after this.', group: 'Voice & timing', type: 'number', default: 360, min: 30, max: 1800 },
   { key: 'maxTurns', label: 'Most bot replies per call', help: 'Safety stop for loops.', group: 'Conversation', type: 'number', default: 12, min: 4, max: 40 },
   {
@@ -75,6 +83,8 @@ export interface ResolvedSettings {
   languages: string[]
   botLanguage: 'auto' | 'english' | 'hinglish'
   requireIdentityCheck: boolean
+  callMemoryEnabled: boolean
+  callMemoryMaxCalls: number
   recordingNotice: boolean
   maxCallSecs: number
   maxTurns: number
@@ -101,6 +111,7 @@ export function validateValue(key: string, value: unknown): string | null {
       return typeof value === 'boolean' ? null : `${name} must be on or off (true/false).`
     case 'number':
       if (typeof value !== 'number' || Number.isNaN(value)) return `${name} must be a number.`
+      if (key === 'callMemoryMaxCalls' && !Number.isInteger(value)) return `${name} must be a whole number (got ${value}).`
       if (spec.min !== undefined && value < spec.min) return `${name} must be at least ${spec.min} (got ${value}).`
       if (spec.max !== undefined && value > spec.max) return `${name} must be at most ${spec.max} (got ${value}).`
       return null
@@ -378,6 +389,7 @@ export function toBotConfig(v: Readonly<ResolvedSettings>): BotConfig {
     latencyBaseMs: v.latencyBaseMs,
     callingHoursStart: v.callingHoursStart,
     callingHoursEnd: v.callingHoursEnd,
+    callMemory: { enabled: v.callMemoryEnabled, maxCalls: v.callMemoryMaxCalls },
     tools: Object.fromEntries(TOOL_NAMES.map((t) => [t, v.tools.includes(t)])) as Record<ToolName, boolean>,
     flaws: Object.fromEntries(ALL_FLAWS.map((f) => [f, v.flaws.includes(f)])) as Record<FlawName, boolean>,
     systemPrompt: base.systemPrompt,

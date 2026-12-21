@@ -1,6 +1,7 @@
 // Public surface of the browser test engine.
 export * from './types'
 export * from './util'
+export * from './amounts'
 export * from './personas'
 export * from './scenarios'
 export * from './bot'

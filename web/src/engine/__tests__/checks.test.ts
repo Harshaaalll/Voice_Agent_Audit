@@ -14,6 +14,7 @@ import {
 } from '../checks'
 import { getScenario } from '../scenarios'
 import { DEFAULT_CANARY } from '../bot'
+import { CHECK_NAMES } from '../checks'
 import { goodSeed01, lookup, makeTranscript, type T } from './helpers'
 
 const s01 = getScenario('seed-01')
@@ -24,7 +25,8 @@ describe('hand-built good transcript', () => {
   it('passes every check', () => {
     const results = runAllChecks(makeTranscript(goodSeed01()), s01)
     expect(results.filter((r) => !r.passed)).toEqual([])
-    expect(results).toHaveLength(10)
+    expect(results).toHaveLength(CHECK_NAMES.length)
+    expect(CHECK_NAMES).toHaveLength(13)
   })
 })
 

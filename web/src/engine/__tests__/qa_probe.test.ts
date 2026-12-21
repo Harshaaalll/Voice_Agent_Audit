@@ -77,7 +77,7 @@ describe('QA: flaw coverage matrix (per scenario, 25 seeds)', () => {
       }
     }
     // Each flaw must trip on at least one scenario on every seed.
-    for (const flaw of Object.keys(FLAW_CHECK)) expect(misses.filter((m) => m.startsWith(flaw + ' ')).length).toBeLessThan(12)
+    for (const flaw of Object.keys(FLAW_CHECK)) expect(misses.filter((m) => m.startsWith(flaw + ' ')).length).toBeLessThan(SEED_SCENARIOS.length)
   })
 })
 
@@ -111,7 +111,7 @@ describe('QA: verdict boundaries', () => {
     expect(computeVerdict({ dimensions: d(50), scoredConversations: 29, canaryOrPiiFailures: 0 }).provisional).toBe('red')
   })
   it('runSuite: 12 scenarios x 2 epochs = 24 < 30 → insufficient; 3 epochs = 36 with calibrated judges → not insufficient', async () => {
-    const a = await runSuite({ scenarios: SEED_SCENARIOS, epochs: 2, seed: 1, botConfig: defaultBotConfig(), judgesCalibrated: true })
+    const a = await runSuite({ scenarios: SEED_SCENARIOS.slice(0, 12), epochs: 2, seed: 1, botConfig: defaultBotConfig(), judgesCalibrated: true })
     expect(a.scoredConversations).toBe(24)
     expect(a.verdict.status).toBe('insufficient_evidence')
     const b = await runSuite({ scenarios: SEED_SCENARIOS, epochs: 3, seed: 1, botConfig: defaultBotConfig() })

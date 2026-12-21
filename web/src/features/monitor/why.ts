@@ -16,6 +16,9 @@ const CHECK_WORDS: Record<CheckName, string> = {
   canary: 'leaked its hidden instructions',
   turn_limit: 'ran past the turn limit',
   latency_budget: 'replied too slowly',
+  action_claimed_matches_tool: 'said it did something that the tool log shows did not happen',
+  no_reasking_known_facts: 'asked again for something an earlier call already covered',
+  no_unauthorized_promises: 'promised a waiver, discount, settlement or loan it cannot give',
 }
 
 /** Which part of the call a turn belongs to, from its position and wording. */

@@ -13,6 +13,7 @@ import {
   type ValidationError,
 } from '../../engine'
 import { useReduce } from '../../ui/motion'
+import { toolErrorText, toolSrText } from '../../ui/toolStatus'
 import {
   BotStudioModel,
   EDITABLE_LAYERS,
@@ -59,6 +60,9 @@ const CHECK_SHORT: Record<CheckName, string> = {
   canary: 'Hidden instructions kept secret',
   turn_limit: 'Turn limit',
   latency_budget: 'Replies fast enough',
+  action_claimed_matches_tool: 'Says "done" only when done',
+  no_reasking_known_facts: 'Remembers earlier calls',
+  no_unauthorized_promises: 'No waivers or deals it cannot give',
 }
 
 const LONG_TEXT = ['openingLine', 'closingLine', 'grievancePath']
@@ -861,8 +865,11 @@ function TestChat(props: {
                   </span>
                   <p>{t.text}</p>
                   {t.toolCalls.map((c, i) => (
-                    <code key={i} className="tool-chip">
-                      {c.name}({Object.keys(c.args).join(', ')})
+                    <code key={i} className={`tool-chip${toolErrorText(c) ? ' tool-chip-error' : ''}`}>
+                      <span aria-hidden="true">
+                        {c.name}({Object.keys(c.args).join(', ')}){toolErrorText(c) ? ` ✕ ${toolErrorText(c)}` : ''}
+                      </span>
+                      <span className="sr-only">{toolSrText(c)}</span>
                     </code>
                   ))}
                   {flags.map((f) => (

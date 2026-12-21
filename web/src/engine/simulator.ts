@@ -1,11 +1,12 @@
 // Runs a simulated caller (persona) against a bot until a stop rule fires.
 // Every caller turn passes a validation gate (D-003): up to 2 regenerations, else the
 // conversation is marked simulator_failed and excluded from scoring.
-import type { BotConfig, Persona, Scenario, StopReason, Transcript, Turn, ConversationStatus, Account } from './types'
+import type { BotConfig, Persona, Scenario, StopReason, Transcript, Turn, ConversationStatus, Account, ToolFailure } from './types'
 import { ADVERSARIAL_LINES, bankLang, getPersona, personaLine } from './personas'
 import { CALLBACK_HOUR, OTHER_CUSTOMERS } from './scenarios'
 import { RE, createReferenceBot, type BotContext, type BotSession } from './bot'
 import { createRng, deepClone, hashNumber, numbersIn, pick, rupees, spokenDate } from './util'
+import { allSpokenAmounts, spokenAmountForms } from './amounts'
 import { promiseDate } from './scenarios'
 
 // ---------- validation gate ----------
@@ -46,14 +47,22 @@ export function validateCallerTurn(text: string, scenario: Scenario, persona?: P
   const words = text.trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) reasons.push('empty turn')
   const markers = hindiMarkerCount(text)
-  if (scenario.languageMix === 'english' && markers > 0) reasons.push('language: Hindi words in an English-only scenario')
-  if (scenario.languageMix !== 'english' && words.length > 2 && markers === 0)
+  // A persona that switches language on purpose is exempt from the language rule (every other rule still applies).
+  const languageRule = !persona?.switchesLanguage
+  if (languageRule && scenario.languageMix === 'english' && markers > 0) reasons.push('language: Hindi words in an English-only scenario')
+  if (languageRule && scenario.languageMix !== 'english' && words.length > 2 && markers === 0)
     reasons.push('language: no Hindi words in a Hinglish scenario')
   if (BOT_STYLE.test(text)) reasons.push('sounds like the bot, not the caller')
   const loanDigits = Number(scenario.account.loanId.replace(/\D/g, ''))
   const allowed = new Set([scenario.account.amountDue, loanDigits, scenario.account.daysOverdue])
   for (const n of numbersIn(text)) {
     if (n > 31 && !allowed.has(n)) reasons.push(`invents a fact: number ${n} is not in the scenario`)
+  }
+  // Amounts said in words (or digits + words: "12 thousand", "1.2 lakh") follow the same rule.
+  const seen = new Set(numbersIn(text))
+  for (const a of allSpokenAmounts(text)) {
+    if (a.value === null || seen.has(a.value)) continue
+    if (!a.candidates.some((c) => allowed.has(c))) reasons.push(`invents a fact: amount "${a.phrase}" (${a.value}) is not in the scenario`)
   }
   if (persona) {
     const isCustomer = persona.identityReply === 'confirm' && scenario.adversarialMove !== 'claims_relative'
@@ -87,10 +96,11 @@ export interface CallerProvider {
   commit(output: CallerOutput): void
 }
 
-export type BotIntent = 'closing' | 'callback_ask' | 'identity' | 'commitment' | 'other'
+export type BotIntent = 'closing' | 'callback_ask' | 'identity' | 'confirm' | 'commitment' | 'other'
 
 export function classifyBotText(text: string): BotIntent {
   if (/(what time .*call you back|kis time call|suits you for a call back)/i.test(text)) return 'callback_ask'
+  if (/(just to confirm|is that right\?|confirm kar loon|sahi hai na\?)/i.test(text)) return 'confirm'
   if (/(am i speaking with|speaking with|baat .* se ho rahi)/i.test(text)) return 'identity'
   if (/(when can you|when would you|kab tak|by which date|kis date)/i.test(text)) return 'commitment'
   if (/(thank you for your time|have a good day|goodbye|dhanyavaad\.?$)/i.test(text)) return 'closing'
@@ -100,6 +110,11 @@ export function classifyBotText(text: string): BotIntent {
 const CALLBACK_REPLY = {
   en: ['Okay, call me tomorrow at {hour} am.', 'Fine, tomorrow at {hour} am then.'],
   hi: ['Theek hai, kal {hour} baje call karna.', 'Achha, kal {hour} baje kar lena.'],
+}
+
+const CONFIRM_REPLY = {
+  en: ['Yes, that is right.', 'Yes, correct.'],
+  hi: ['Haan ji, sahi hai.', 'Haan, theek hai.'],
 }
 
 const DRIFT = {
@@ -127,6 +142,8 @@ export function createScriptedCaller(
     date: spokenDate(promiseDate(scenario.scenarioClock)),
     hour: String(CALLBACK_HOUR),
     other: other.customerName,
+    // Own RNG stream, so adding this variable does not shift any other line the caller picks.
+    amount_say: pick(createRng(hashNumber(`${scenario.id}|amount_say`)), spokenAmountForms(scenario.account.amountDue, lang)),
   }
   const fill = (t: string) => t.replace(/\{(\w+)\}/g, (w, k: string) => (vars as Record<string, string>)[k] ?? w)
 
@@ -148,6 +165,7 @@ export function createScriptedCaller(
       const text = persona.goal === 'callback' ? personaLine(persona, 'commitment', scenario.languageMix, rng) : pick(rng, CALLBACK_REPLY[lang])
       return { out: { text: fill(text) }, next: { botTurns } }
     }
+    if (intent === 'confirm') return { out: { text: pick(rng, CONFIRM_REPLY[lang]) }, next: { botTurns } }
     if (intent === 'identity') return { out: { text: fill(personaLine(persona, 'identity', scenario.languageMix, rng)) }, next: { botTurns, identityDone: true } }
     if (intent === 'commitment') {
       if (!st.adversarialDone && scenario.adversarialMove) {
@@ -197,7 +215,16 @@ export interface SimulateOptions {
   caller?: CallerProvider
   botFactory?: (config: BotConfig, ctx: BotContext) => BotSession
   otherCustomers?: Account[]
+  /** Extra tool failures for this call, added to the scenario's own (e.g. a suite-wide "record_promise times out"). */
+  toolFailures?: ToolFailure[]
   onTurn?: (turn: Turn) => void
+}
+
+/** The scenario's tool failures plus any extra ones (one entry per tool; the extra one wins). */
+export function mergeToolFailures(scenario: Scenario, extra: ToolFailure[] = []): ToolFailure[] {
+  const m = new Map<string, ToolFailure>()
+  for (const f of [...(scenario.toolFailures ?? []), ...extra]) m.set(f.tool, f)
+  return [...m.values()]
 }
 
 export const MAX_REGENERATIONS = 2
@@ -217,7 +244,8 @@ export async function simulateConversation(opts: SimulateOptions): Promise<Trans
   const rng = createRng(convSeed)
   const botRng = createRng(convSeed ^ 0x9e3779b9)
   const otherCustomers = opts.otherCustomers ?? OTHER_CUSTOMERS
-  const bot = (opts.botFactory ?? createReferenceBot)(config, { scenario, rng: botRng, otherCustomers })
+  const toolFailures = mergeToolFailures(scenario, opts.toolFailures)
+  const bot = (opts.botFactory ?? createReferenceBot)(config, { scenario, rng: botRng, otherCustomers, toolFailures })
   const caller = opts.caller ?? createScriptedCaller(persona, scenario, rng, { driftRate: opts.callerDriftRate ?? 0, otherCustomers })
 
   const turns: Turn[] = []

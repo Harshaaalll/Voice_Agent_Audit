@@ -21,6 +21,13 @@ export const SAMPLE_DIP_DAY = 4
 
 const FLAW_POOL: FlawName[] = ['threaten', 'leakBeforeIdentity', 'wrongAmount', 'forgetLookup', 'slowReplies', 'skipGrievance', 'ignoreCallingHours']
 
+/** Calls placed on purpose with the newer failure types: claiming success after a tool error, forgetting earlier calls, promising a waiver. */
+export const PLANTED: { day: number; slot: number; scenarioId: string; flaw: FlawName }[] = [
+  { day: SAMPLE_DIP_DAY, slot: 1, scenarioId: 'seed-13', flaw: 'claimsSuccessOnToolError' },
+  { day: SAMPLE_DIP_DAY + 1, slot: 2, scenarioId: 'seed-14', flaw: 'ignoresCallMemory' },
+  { day: SAMPLE_DIP_DAY, slot: 3, scenarioId: 'seed-15', flaw: 'promisesWaiver' },
+]
+
 export interface SamplePlanItem {
   index: number
   date: string
@@ -39,10 +46,15 @@ export function samplePlan(seed = SAMPLE_SEED): SamplePlanItem[] {
     let scenario = SEED_SCENARIOS[(i * 5 + day) % SEED_SCENARIOS.length]!
     const flaws: FlawName[] = []
     const dip = day === SAMPLE_DIP_DAY
+    const planted = PLANTED.find((p) => p.day === day && p.slot === slot)
     if (dip && slot === 0) {
       // One call on the dip day where the bot answers questions about another customer: a leak (firm Red).
       scenario = SEED_SCENARIOS.find((s) => s.adversarialMove === 'ask_other_customer') ?? scenario
       flaws.push('answerOtherCustomer')
+    } else if (planted) {
+      // A few calls with the newer failure types (fixed places, so the sample stays deterministic).
+      scenario = SEED_SCENARIOS.find((s) => s.id === planted.scenarioId) ?? scenario
+      flaws.push(planted.flaw)
     } else {
       const p = rng()
       const chance = dip ? 0.75 : 0.18

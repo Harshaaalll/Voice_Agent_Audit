@@ -22,7 +22,7 @@ export const TERMINAL_LINES: TermLine[] = [
   { text: '▸ Wrong person × Relative asks ...... ✗ T1 amount before ID check', tone: 'bad' },
   { text: 'verdict: RED  (leak: amount told before ID check → automatic Red)', tone: 'bad' },
   { text: '$ vaa run --bot priya --callers 12', tone: 'cmd' },
-  { text: '▸ 12 of 12 calls ................... ✓ 10/10 rules', tone: 'ok' },
+  { text: `▸ 12 of 12 calls ................... ✓ ${CHECK_NAMES.length}/${CHECK_NAMES.length} rules`, tone: 'ok' },
   { text: 'verdict: PROVISIONAL GREEN  (not enough evidence for a final call)', tone: 'muted' },
 ]
 
@@ -131,6 +131,18 @@ function FactChip({ value, label }: { value: number; label: string }) {
     </div>
   )
 }
+
+/**
+ * Who / may / will / did: what each part of the app answers. Plain and short; no claims beyond what the app does.
+ * Order follows the bot's life: who it is, what it may do, testing before release, monitoring after.
+ */
+export const WHO_MAY_WILL_DID = [
+  { key: 'WHO', title: 'Who is the bot?', body: 'The bot and the settings version under test. Every simulated call keeps a snapshot of the settings it used.' },
+  { key: 'MAY', title: 'What may it do?', body: 'Its settings and guardrails in Bot Studio: script, tools, calling hours, what it must never say.' },
+  { key: 'WILL', title: 'What will it do?', body: 'Test Studio, before release: AI callers try to break it and every broken rule is pinned to a turn.' },
+  { key: 'DID', title: 'What did it do?', body: 'Monitor, after release: call transcripts you paste or upload, checked with the same rules.' },
+]
+export const INDEPENDENT_LINE = 'An independent grader, not the vendor grading itself: the rules check the transcript and the tool log, never the bot\'s own claims.'
 
 /** Three tools, framed as before go-live (pre-production) and after go-live (post-production). */
 export const TOOLS = [
@@ -249,6 +261,21 @@ export function Landing(props: { onStartTour: () => void; onOpenStudio: () => vo
         </div>
       </section>
 
+      <section className="section" aria-labelledby="wmwd-title">
+        <div className="eyebrow">Who · May · Will · Did</div>
+        <h2 id="wmwd-title">Four questions about any voice bot</h2>
+        <div className="wmwd">
+          {WHO_MAY_WILL_DID.map((q) => (
+            <div key={q.key} className="card wmwd-card">
+              <span className="wmwd-key">{q.key}</span>
+              <h3 style={{ fontSize: 'var(--fs-lg)', margin: '6px 0' }}>{q.title}</h3>
+              <p className="muted">{q.body}</p>
+            </div>
+          ))}
+        </div>
+        <p className="muted wmwd-note">{INDEPENDENT_LINE}</p>
+      </section>
+
       <section className="section" aria-labelledby="limits-title">
         <div className="grid-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           <div className="card">
@@ -270,6 +297,7 @@ export function Landing(props: { onStartTour: () => void; onOpenStudio: () => vo
               <li>The bot and callers are simple and rule-based.</li>
               <li>Quality grades without a key come from a rough rule-based grader, so the verdict is provisional.</li>
               <li>Small runs give "not enough evidence". That is on purpose.</li>
+              <li>A rule with nothing to test on a call (no earlier calls, nobody asked for a discount) shows "n/a" and is left out of the score.</li>
               <li>All companies, people and amounts are made up.</li>
             </ul>
           </div>

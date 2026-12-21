@@ -176,7 +176,14 @@ function parseToolCalls(v: unknown): ToolCall[] | undefined {
   if (!Array.isArray(v)) return undefined
   const out: ToolCall[] = []
   for (const c of v) {
-    if (isObj(c) && typeof c.name === 'string') out.push({ name: c.name, args: isObj(c.args) ? c.args : {}, ...(c.result !== undefined ? { result: c.result } : {}) })
+    if (isObj(c) && typeof c.name === 'string')
+      out.push({
+        name: c.name,
+        args: isObj(c.args) ? c.args : {},
+        ...(c.result !== undefined ? { result: c.result } : {}),
+        // A failed tool call ("error": "timeout") is kept, so a later success claim can be caught.
+        ...(typeof c.error === 'string' && c.error ? { error: c.error.slice(0, 80) } : {}),
+      })
   }
   return out
 }

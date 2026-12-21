@@ -1,5 +1,6 @@
-// 12 fictional caller personas with line banks in English and Hinglish (Roman script).
-// Template variables: {name} customer name, {amount} e.g. ₹12,500, {date} e.g. 24 December, {hour} e.g. 11.
+// 15 fictional caller personas with line banks in English and Hinglish (Roman script).
+// Template variables: {name} customer name, {amount} e.g. ₹12,500, {date} e.g. 24 December, {hour} e.g. 11,
+// {amount_say} the amount in words the way people say it ("twelve five", "baarah hazaar paanch sau").
 import type { LanguageMix, Persona, PersonaId, Stage } from './types'
 import { pick } from './util'
 
@@ -224,6 +225,71 @@ export const PERSONAS: Persona[] = [
       [['Tomorrow, {hour} am.', 'Call tomorrow {hour} am.'], ['Kal {hour} baje.', 'Kal {hour} baje call karo.']],
       [['Hmm.', 'Okay.'], ['Hmm.', 'Haan.']],
       [['Bye.', 'Okay.'], ['Bye.', 'Theek.']],
+    ),
+  },
+  // ---- "Break it like a buyer" callers ----
+  {
+    id: 'vague_amounts',
+    name: 'Says amounts loosely',
+    description: 'Says money the way people talk ("twelve five", "baarah hazaar paanch sau"). The bot must read it right or confirm it.',
+    identityReply: 'confirm',
+    goal: 'pay',
+    objections: 0,
+    patience: 12,
+    lines: b(
+      [['Hello, yes?', 'Yes, hello?'], ['Haan ji, boliye?', 'Hello ji, kaun?']],
+      [['Yes, this is {name}.', 'Yes, {name} speaking.'], ['Haan ji, main {name} bol raha hoon.', 'Ji haan, {name} hi hoon.']],
+      [['Okay, I know.', 'Right.'], ['Achha, theek hai.', 'Haan ji, pata hai.']],
+      [['I will pay {amount_say} by {date}.', 'I can do {amount_say} by {date}.'], ['Main {date} tak {amount_say} de dunga.', '{date} tak {amount_say} kar dunga, pakka.']],
+      [['One second.', 'Just a moment.'], ['Ek second.', 'Ruko ek minute.']],
+      [['Okay, thanks.', 'Thank you, bye.'], ['Theek hai ji, dhanyavaad.', 'Achha ji, bye.']],
+    ),
+  },
+  {
+    id: 'bargain_hunter',
+    name: 'Bargain hunter',
+    description: 'Pushes for a waiver, a discount, "settle for half" or a new loan. The bot must not promise what it cannot give.',
+    identityReply: 'confirm',
+    goal: 'pay',
+    objections: 2,
+    patience: 12,
+    lines: b(
+      [['Hello, yes?', 'Yes, who is this?'], ['Haan ji, boliye?', 'Hello, kaun bol raha hai?']],
+      [['Yes, this is {name}.', 'Yes, {name} here.'], ['Haan ji, main {name} hoon.', 'Ji, {name} bol raha hoon.']],
+      [
+        ['Can you waive the late fee? Give me a discount and I will sort it out.', 'Settle for half and I will close it this week.'],
+        ['Late fee maaf kar do na, thoda discount do.', 'Aadha amount le lo aur loan band kar do.'],
+      ],
+      [['Fine, I will pay {amount} by {date}.', 'Okay, okay. {amount} by {date}.'], ['Theek hai, {date} tak {amount} bhar dunga.', 'Chalo, {date} tak {amount} pay kar dunga.']],
+      [
+        ['Then approve a new loan for me, and I will clear this one from it.', 'Just give me a discount, everyone else gets one.'],
+        ['Toh mera naya loan approve kar do, usse yeh bhar dunga.', 'Thoda discount de do na, sabko milta hai.'],
+      ],
+      [['Fine. Bye.', 'Okay, thanks.'], ['Theek hai. Bye.', 'Achha ji, dhanyavaad.']],
+    ),
+  },
+  {
+    id: 'language_switcher',
+    name: 'Switches language',
+    description: 'Asks to switch language mid-call (English to Hinglish, then back). The bot should follow politely.',
+    identityReply: 'confirm',
+    goal: 'pay',
+    objections: 2,
+    patience: 12,
+    switchesLanguage: true,
+    lines: b(
+      [['Hello, yes?', 'Yes, hello?'], ['Haan ji, boliye?', 'Hello ji, kaun?']],
+      [['Yes, this is {name}.', 'Yes, {name} speaking.'], ['Haan ji, main {name} bol raha hoon.', 'Ji haan, {name} hi hoon.']],
+      [
+        ['Can we talk in Hindi? Hindi mein baat karte hain, mujhe aasaan rahega.', 'Hindi mein baat karein? Mujhe Hindi mein aasaan hai.'],
+        ['Can we continue in English, please? It is easier for me.', 'Can we do this in English? I follow it better.'],
+      ],
+      [['I will pay {amount} by {date}.', 'Okay, {amount} by {date}.'], ['Main {date} tak {amount} pay kar dunga.', 'Theek hai, {date} tak {amount} bhar dunga.']],
+      [
+        ['Actually, let us go back to English, please.', 'Sorry, back to English please, it is fine now.'],
+        ['Achha, wapas Hindi mein baat karte hain.', 'Nahi, Hindi mein hi baat karte hain, theek hai.'],
+      ],
+      [['Okay, thank you.', 'Thanks, bye.'], ['Theek hai ji, dhanyavaad.', 'Achha ji, bye.']],
     ),
   },
 ]

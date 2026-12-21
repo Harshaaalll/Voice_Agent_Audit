@@ -115,7 +115,7 @@ describe('validation gate in the loop', () => {
   })
   it('simulator_failed conversations are excluded from scoring and counted separately', async () => {
     const r = await runSuite({ scenarios: SEED_SCENARIOS, seed: 3, callerDriftRate: 1, botConfig: defaultBotConfig() })
-    expect(r.simulatorFailures).toBe(12)
+    expect(r.simulatorFailures).toBe(SEED_SCENARIOS.length)
     expect(r.simulatorFailureRate).toBe(100)
     expect(r.scoredConversations).toBe(0)
     expect(r.conversations.every((c) => !c.scored && c.checks.length === 0 && c.judges.length === 0)).toBe(true)

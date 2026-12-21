@@ -8,7 +8,7 @@ import {
   type Scenario,
   type SuiteResult,
 } from "../../engine";
-import { FLAW_INFO } from "../../engine";
+import { FIX_TYPE_INFO, FLAW_INFO, type FixType } from "../../engine";
 import { easeInOut, useReduce } from "../../ui/motion";
 import {
   CHECK_LABELS,
@@ -279,13 +279,16 @@ export function CheckList({
             firstFailure: null,
             passed: 0,
             total: 0,
+            notApplicable: 0,
           }))
         ).map((r, i) => {
-          const pending = !rows || r.total === 0;
+          // D-018: a check with only not-applicable calls is shown as n/a, not as pending or failed.
+          const na = !!rows && r.total === 0 && r.notApplicable > 0;
+          const pending = !rows || (r.total === 0 && !na);
           return (
             <motion.li
               key={r.check}
-              className={pending ? "" : r.allPassed ? "" : "fail"}
+              className={pending || na ? "" : r.allPassed ? "" : "fail"}
               initial={reduce || !rows ? false : { opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: reduce ? 0 : i * 0.07 }}
@@ -293,15 +296,17 @@ export function CheckList({
               <span
                 aria-hidden="true"
                 className={
-                  pending ? "tone-muted" : r.allPassed ? "tone-ok" : "tone-bad"
+                  pending || na ? "tone-muted" : r.allPassed ? "tone-ok" : "tone-bad"
                 }
               >
-                {pending ? "○" : r.allPassed ? "✓" : "✗"}
+                {na ? "–" : pending ? "○" : r.allPassed ? "✓" : "✗"}
               </span>
               <span>
                 {r.label}
                 <span className="sr-only">
-                  {pending
+                  {na
+                    ? ", not applicable: nothing to test on these calls"
+                    : pending
                     ? ", not run"
                     : r.allPassed
                       ? ", passed"
@@ -316,6 +321,7 @@ export function CheckList({
                         r.passed,
                         r.total,
                         result!.passRates[r.check].rate,
+                        r.notApplicable,
                       )}
                 </span>
                 {r.firstFailure && (
@@ -346,6 +352,18 @@ export function CheckList({
         </li>
       </ul>
     </section>
+  );
+}
+
+/** "Fact fix" (prompt or data) vs "Skill fix" (bot logic), with the plain-words meaning as a tooltip. */
+export function FixChip({ type }: { type: FixType }) {
+  return (
+    <span
+      className={`badge fix-chip ${type === "fact" ? "badge-info" : "badge-accent"}`}
+      title={FIX_TYPE_INFO[type].hint}
+    >
+      {FIX_TYPE_INFO[type].label}
+    </span>
   );
 }
 
@@ -401,7 +419,8 @@ export function IssuesList({
                   className={`badge ${it.severity === "normal" ? "badge-warn" : "badge-bad"}`}
                 >
                   {it.severity}
-                </span>
+                </span>{" "}
+                <FixChip type={it.fixType} />
               </h3>
               <span className="tabular subtle">
                 failed {it.failed} of {it.total} calls
@@ -415,7 +434,10 @@ export function IssuesList({
                 ))}
               </dd>
               <dt>Suggested fix</dt>
-              <dd>{it.fix}</dd>
+              <dd>
+                {it.fix}{" "}
+                <span className="subtle">({FIX_TYPE_INFO[it.fixType].hint})</span>
+              </dd>
             </dl>
           </div>
           <dl className="issue-more">
@@ -638,7 +660,7 @@ export function CompareCard({
 }) {
   const cmp = compareRuns(before, after);
   const vc = verdictChange(before.verdict, after.verdict);
-  const changed = cmp.checks.filter((c) => c.delta !== 0);
+  const changed = cmp.checks.filter((c) => c.comparable && c.delta !== 0);
   return (
     <section className="card wide" aria-label="Compare with the previous run">
       <div className="card-title">

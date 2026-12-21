@@ -22,6 +22,7 @@ import {
   flaggedTurns,
   gateState,
   pct,
+  passRateText,
   runCount,
   runDisabledReason,
   score,
@@ -132,7 +133,12 @@ describe('on the real quick demo run', () => {
     expect(tpd.allPassed).toBe(false)
     expect(tpd.firstFailure).not.toBeNull()
     expect(result.conversations.some((c) => c.id === tpd.firstFailure!.conversationId)).toBe(true)
-    for (const r of rows) expect(r.rateText).toMatch(/^\d+(\.\d)?%$/)
+    for (const r of rows) expect(r.rateText).toMatch(r.total > 0 ? /^\d+(\.\d)?%$/ : /^n\/a$/)
+    // D-018: n/a calls are counted separately and shown, never as a pass or a fail
+    const reask = rows.find((r) => r.check === 'no_reasking_known_facts')!
+    expect(reask).toMatchObject({ total: 0, notApplicable: 12, rateText: 'n/a' })
+    expect(passRateText(3, 3, 100, 9)).toBe('100% · 3/3 (9 n/a)')
+    expect(passRateText(0, 0, 0, 12)).toBe('n/a (12)')
   })
 
   it('issues list: check → flaw that caused it → fix, critical first', async () => {
@@ -178,10 +184,10 @@ describe('on the real quick demo run', () => {
     expect(rows[0]).toMatchObject({ n: 1, status: 'fail', statusText: 'Fail · 2 rules', firstFailingTurn: 0 })
   })
 
-  it('coverage grid: 12 tested pairs out of 12 × 12, untested cells marked', async () => {
+  it('coverage grid: 12 tested pairs out of 15 × 15, untested cells marked', async () => {
     const { result } = await runQuick(flawSet())
     const cov = buildCoverage(result, PERSONA_IDS, SEED_SCENARIOS)
-    expect(cov.totalCells).toBe(144)
+    expect(cov.totalCells).toBe(225)
     expect(cov.tested).toBe(12)
     expect(cov.passing).toBe(12)
     const coop = cov.cells[PERSONA_IDS.indexOf('cooperative')]!
@@ -204,7 +210,7 @@ describe('FLAW_EFFECTS covers what each flaw really breaks', () => {
       const newly = CHECK_NAMES.filter((c) => !cleanFails.has(c) && r.passRates[c].passed < r.passRates[c].total)
       expect([...FLAW_EFFECTS[f]].sort(), f).toEqual([...newly].sort())
     }
-  })
+  }, 60_000) // 15 × 15 grid × 13 flaws: slow under a parallel full run
 })
 
 describe('release gate', () => {

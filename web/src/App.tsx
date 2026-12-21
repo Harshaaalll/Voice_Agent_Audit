@@ -17,10 +17,11 @@ import {
   type Theme,
 } from './app/prefs'
 import { Landing } from './features/landing/Landing'
-import { Studio } from './features/studio/Studio'
 import { useStudio, type StudioController } from './features/studio/useStudio'
 import { externalLabel, noFlaws } from './features/studio/studioState'
 
+// Studio's screens (setup, player, results) load on first visit, keeping the landing bundle under 500 kB.
+const Studio = lazy(() => import('./features/studio/Studio').then((m) => ({ default: m.Studio })))
 const BotStudioPage = lazy(() => import('./app/BotStudioPage'))
 const MonitorPage = lazy(() => import('./app/MonitorPage'))
 const PageLoading = () => (
@@ -165,7 +166,11 @@ export default function App() {
             .map((r) => (
               <div key={r} hidden={r !== route} className="page" data-page={r}>
                 {r === 'landing' && <Landing onStartTour={startTour} onOpenStudio={() => go('studio')} onOpen={go} />}
-                {r === 'studio' && <Studio ctl={ctl} />}
+                {r === 'studio' && (
+                  <Suspense fallback={<PageLoading />}>
+                    <Studio ctl={ctl} />
+                  </Suspense>
+                )}
                 {r === 'bot' && (
                   <Suspense fallback={<PageLoading />}>
                     <BotStudioPage

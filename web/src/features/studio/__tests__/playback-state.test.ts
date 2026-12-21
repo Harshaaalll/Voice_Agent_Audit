@@ -51,7 +51,7 @@ describe('studio reducer', () => {
     expect(s.personas).toEqual(['cooperative', 'silent'])
     expect(studioReducer(s, { type: 'setEpochs', n: 9 }).epochs).toBe(3)
     expect(studioReducer(s, { type: 'setEpochs', n: 0 }).epochs).toBe(1)
-    expect(studioReducer(studioReducer(s, { type: 'setPersonas', ids: PERSONA_IDS }), { type: 'togglePersona', id: 'silent' }).personas).toHaveLength(11)
+    expect(studioReducer(studioReducer(s, { type: 'setPersonas', ids: PERSONA_IDS }), { type: 'togglePersona', id: 'silent' }).personas).toHaveLength(PERSONA_IDS.length - 1)
   })
   it('adds drafts once and selects them', () => {
     const d = { ...SEED_SCENARIOS[0]!, id: 'draft-01-b1', draft: true, source: 'docs' as const }

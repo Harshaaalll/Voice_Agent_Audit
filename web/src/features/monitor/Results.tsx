@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { SEED_SCENARIOS } from '../../engine'
+import { FIX_TYPE_INFO, SEED_SCENARIOS } from '../../engine'
 import { CHECK_LABELS, PARTIAL_LABEL } from './audit'
 import { maskDigits } from './parser'
 import { Sparkline } from './Sparkline'
@@ -86,7 +86,7 @@ export function TopChecksCard({ report }: { report: AuditReport }) {
               <div className="mon-bar-label">
                 <span>{c.label}</span>
                 <span className="tabular">
-                  {c.failed}/{c.applicable} · {Math.round(c.failRate)}%
+                  {c.failed}/{c.applicable} · {Math.round(c.failRate)}%{c.notApplicable > 0 ? ` (${c.notApplicable} n/a)` : ''}
                 </span>
               </div>
               <div className="mon-bar" aria-hidden="true">
@@ -113,8 +113,13 @@ export function IssuesCard({ report, onOpen }: { report: AuditReport; onOpen: (i
           {report.issues.map((i) => (
             <li key={i.check}>
               <span className={`badge ${i.severity === 'P0' ? 'badge-bad' : i.severity === 'P1' ? 'badge-warn' : 'badge-muted'}`}>{i.severity}</span>{' '}
-              <b>{i.title}</b>
-              <p className="subtle">{i.action}</p>
+              <b>{i.title}</b>{' '}
+              <span className={`badge fix-chip ${i.fixType === 'fact' ? 'badge-info' : 'badge-accent'}`} title={FIX_TYPE_INFO[i.fixType].hint}>
+                {FIX_TYPE_INFO[i.fixType].label}
+              </span>
+              <p className="subtle">
+                {i.action} ({FIX_TYPE_INFO[i.fixType].hint})
+              </p>
               <div className="row">
                 {i.exampleCallIds.map((id) => (
                   <button key={id} type="button" className="link-btn" onClick={() => onOpen(id)}>
