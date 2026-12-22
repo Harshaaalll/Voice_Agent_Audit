@@ -218,6 +218,7 @@ def test_pyproject_extras_and_dockerfile():
     assert "tts" not in dock and "omnivoice" not in dock and '".[service,rag]"' in dock
 
 
+@pytest.mark.skipif(not (ROOT / "results" / "tts_report.json").exists(), reason="no local tts report (gitignored)")
 def test_readme_numbers_match_real_report():
     rep = json.loads((ROOT / "results" / "tts_report.json").read_text(encoding="utf-8"))
     if rep.get("is_mock"):
