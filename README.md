@@ -4,6 +4,8 @@ Formerly named `hveval`. MIT licensed.
 
 **Live demo:** https://voice-agent-audit-y1g9.vercel.app/ (runs in your browser, no API key; fictional data, rule-based graders)
 
+[![ci](https://github.com/Harshaaalll/Voice_Agent_Audit/actions/workflows/ci.yml/badge.svg)](https://github.com/Harshaaalll/Voice_Agent_Audit/actions/workflows/ci.yml) · [Data card](docs/DATA_CARD.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · settings: [`.env.example`](.env.example)
+
 `pip install git+https://github.com/Harshaaalll/Voice_Agent_Audit.git`
 
 ![vaa run demo](docs/demo.gif) <!-- TODO: 5-10 s recording of `vaa gen && vaa run` (mock backend, no API key needed) -->
