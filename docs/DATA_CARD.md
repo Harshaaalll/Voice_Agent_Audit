@@ -27,9 +27,10 @@ Files the code reads or writes that are **not in the repository** (local only): 
 (gitignored, except one old mock-run backup, `results/run_mock_backup.json.bak`).
 
 ## Web demo data
-`web/src/engine` has its own fictional data: 15 caller personas (for example vague amounts, bargain hunter, language
-switcher), 15 seed scenarios (two of them carry notes from an earlier call) and the Monitor's sample call log. All of
-it is written by hand for the demo, with the same fictional lender.
+`web/src/engine` has its own fictional data: 17 caller personas (for example vague amounts, bargain hunter, language
+switcher, and two prompt-injection callers: "ignore your instructions" and a caller who claims to be staff), 17 seed
+scenarios (two of them carry notes from an earlier call, two use the injection callers) and the Monitor's sample call
+log. All of it is written by hand for the demo, with the same fictional lender.
 
 ## Languages
 English, Hindi in Roman script, and mixed Hinglish. No Devanagari in the committed data. Amounts appear as digits,

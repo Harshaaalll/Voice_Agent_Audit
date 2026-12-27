@@ -78,7 +78,7 @@ describe('QA: flaw coverage matrix (per scenario, 25 seeds)', () => {
     }
     // Each flaw must trip on at least one scenario on every seed.
     for (const flaw of Object.keys(FLAW_CHECK)) expect(misses.filter((m) => m.startsWith(flaw + ' ')).length).toBeLessThan(SEED_SCENARIOS.length)
-  })
+  }, 30_000) // 8 flaws × 17 scenarios × 10 seeds: slow under a parallel full run
 })
 
 describe('QA: verdict boundaries', () => {

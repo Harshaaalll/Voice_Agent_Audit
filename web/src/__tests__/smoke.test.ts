@@ -142,7 +142,7 @@ describe('landing claims match the engine', () => {
     expect(off.result.conversations.every((c) => c.checks.every((x) => x.passed))).toBe(true) // "12 of 12 ✓"
   })
   it('fact chips are counts of what is in the app', () => {
-    expect(FACTS.map((f) => f.value)).toEqual([15, 15, 13, 0])
+    expect(FACTS.map((f) => f.value)).toEqual([17, 17, 13, 0])
     expect(FACTS.map((f) => f.value)).toEqual([PERSONAS.length, SEED_SCENARIOS.length, CHECK_NAMES.length, 0])
   })
 })

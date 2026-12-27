@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://voice-agent-audit-y1g9.vercel.app/sitemap.xml

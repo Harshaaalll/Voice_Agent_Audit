@@ -13,7 +13,7 @@ import {
   type Scenario,
   type SuiteResult,
 } from '../../engine'
-import { QUICK_DEMO } from './viewModel'
+import { QUICK_DEMO } from './studioBasics'
 
 export interface RunState {
   status: 'idle' | 'running' | 'done' | 'error'

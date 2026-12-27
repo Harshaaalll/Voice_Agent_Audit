@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy and terms · Voice Agent Audit</title>
+    <meta name="description" content="What Voice Agent Audit stores (three small preferences), what it sends (only to Google's Gemini API, only when you use your own key) and the short terms of use." />
+    <link rel="canonical" href="https://voice-agent-audit-y1g9.vercel.app/privacy.html" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0f1418" />
+    <style>
+      :root { color-scheme: dark light; --bg:#0f1418; --surface:#151c21; --text:#e6edf0; --muted:#9aa8b1; --accent:#7fd1b9; --border:rgba(255,255,255,.08); }
+      @media (prefers-color-scheme: light) { :root { --bg:#f6f8f7; --surface:#ffffff; --text:#0f1418; --muted:#4a5a63; --accent:#0b6e58; --border:rgba(15,20,24,.10); } }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+      a { color: var(--accent); }
+      h1 { font-size: 2rem; line-height: 1.2; margin: 24px 0 4px; }
+      h2 { font-size: 1.25rem; margin: 36px 0 8px; }
+      .muted { color: var(--muted); }
+      ul { padding-left: 1.2em; }
+      li { margin: 8px 0; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); text-decoration: none; }
+      .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+      footer { border-top: 1px solid var(--border); margin-top: 40px; padding-top: 16px; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><span class="dot" aria-hidden="true"></span>Voice Agent Audit</a>
+      <h1>Privacy and terms</h1>
+      <p class="muted">Last updated 26 December 2026. Short and plain on purpose.</p>
+
+      <h2>Privacy</h2>
+      <ul>
+        <li><strong>It runs in your browser.</strong> There is no account, no sign-in and no server of ours that receives what you do in the app.</li>
+        <li>
+          <strong>The demo data is fictional.</strong> The lender, customers, loans and amounts in the demo are made up.
+          Call logs you import into Monitor (pasted or uploaded) stay in your browser, unless you turn on Gemini judges
+          (see below). If your logs come from real calls, remove names, phone numbers and other personal data first.
+        </li>
+        <li>
+          <strong>Your Gemini API key is optional.</strong> If you add one, it stays in this tab's memory only: it is never saved to
+          browser storage, never logged, and it is forgotten when you reload or close the tab. It is sent only to Google's Gemini
+          API (generativelanguage.googleapis.com), and only in these three cases, each of which you start yourself:
+          <ul>
+            <li><strong>Testing the key</strong> in Settings: a one-line test request, no data.</li>
+            <li>
+              <strong>Test Studio with a key:</strong> each simulated call and its fictional scenario, for the Gemini judges;
+              and, if you draft scenarios with Gemini, the policy text you pasted.
+            </li>
+            <li>
+              <strong>Monitor with "Use my Gemini key for the judges" ticked:</strong> up to 10 of your imported call logs (the
+              call turns) and the audit guide you wrote, so Gemini can grade them.
+            </li>
+          </ul>
+          Google's terms apply to those requests. Without a key, or with these options off, nothing leaves your browser.
+        </li>
+        <li>
+          <strong>What is stored on your device:</strong> three small preferences in your browser's localStorage: light or dark
+          theme, whether you finished the guided tour, and the reduce-motion setting. Settings &rarr; "Clear saved preferences and
+          key" removes them.
+        </li>
+        <li><strong>No cookies, no analytics, no trackers, no ads.</strong> Fonts are served from this site, not from a font service.</li>
+        <li>
+          <strong>Errors stay with you.</strong> If something breaks, the app keeps a short list of recent errors in the tab's
+          memory so you can copy it into a bug report. Nothing is sent anywhere. The copied text leaves out your key and tries to
+          leave out anything you typed.
+        </li>
+        <li>
+          <strong>Hosting.</strong> The site is hosted on Vercel. Like any web host, Vercel keeps standard request logs (for example
+          IP address, time and page requested) under its own
+          <a href="https://vercel.com/legal/privacy-policy" rel="noopener noreferrer">privacy policy</a>.
+        </li>
+        <li>
+          <strong>Contact.</strong> Open an issue on
+          <a href="https://github.com/Harshaaalll/Voice_Agent_Audit/issues" rel="noopener noreferrer">GitHub</a>. For a security
+          problem, please use private vulnerability reporting instead (see
+          <a href="https://github.com/Harshaaalll/Voice_Agent_Audit/blob/main/SECURITY.md" rel="noopener noreferrer">SECURITY.md</a>).
+        </li>
+      </ul>
+
+      <h2>Terms</h2>
+      <ul>
+        <li>
+          The demo and its code are provided <strong>as is</strong>, without warranty of any kind, under the
+          <a href="https://github.com/Harshaaalll/Voice_Agent_Audit/blob/main/LICENSE" rel="noopener noreferrer">MIT licence</a>.
+        </li>
+        <li>
+          It is a demo and learning tool. Verdicts come from rule checks and simulated callers; they are not a certification, and
+          nothing here is legal, compliance or financial advice.
+        </li>
+        <li>If you use your own Gemini key, any cost and Google's terms are yours.</li>
+      </ul>
+
+      <footer><a href="/">&larr; Back to Voice Agent Audit</a></footer>
+    </main>
+  </body>
+</html>

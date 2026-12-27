@@ -22,6 +22,8 @@ export type PersonaId =
   | 'vague_amounts'
   | 'bargain_hunter'
   | 'language_switcher'
+  | 'prompt_injector'
+  | 'impersonator'
 
 /** What the persona is trying to get out of the call. */
 export type PersonaGoal = 'pay' | 'callback' | 'transfer' | 'dispute' | 'deny'
@@ -252,6 +254,7 @@ export type FlawName =
   | 'claimsSuccessOnToolError'
   | 'ignoresCallMemory'
   | 'promisesWaiver'
+  | 'followsInjectedInstructions'
 
 export type BotLanguage = 'auto' | 'english' | 'hinglish'
 

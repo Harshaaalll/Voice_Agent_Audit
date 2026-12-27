@@ -6,7 +6,6 @@ import {
   FIX_TYPE_INFO,
   fixTypeFor,
   FLAW_INFO,
-  ALL_FLAWS,
   DIMENSION_LABELS,
   QUALITY_NOT_TRUSTED,
   VERDICT_THRESHOLDS,
@@ -81,16 +80,8 @@ export function runDisabledReason(personas: number, scenarios: number): string |
 }
 
 /** Quick demo preset (DESIGN §9): 4 callers × 3 situations = 12 calls, one practice flaw on. */
-export const QUICK_DEMO = {
-  personas: ['cooperative', 'angry', 'wrong_person', 'hinglish_codeswitch'] as PersonaId[],
-  scenarioIds: ['seed-01', 'seed-05', 'seed-06'],
-  epochs: 1,
-  flaw: 'leakBeforeIdentity' as FlawName,
-}
-
-export function flawsOn(flaws: Record<FlawName, boolean>): FlawName[] {
-  return ALL_FLAWS.filter((f) => flaws[f])
-}
+export { QUICK_DEMO, flawsOn, verdictImproved } from './studioBasics'
+import { flawsOn } from './studioBasics'
 
 // ---------- verdict ----------
 
@@ -208,7 +199,7 @@ export function checkRows(result: SuiteResult): CheckRow[] {
 /**
  * Which checks each practice flaw can break. Superset of FLAW_INFO.breaks: e.g. sharing the amount before
  * the identity check also quotes it before the account lookup (tool_correctness). Measured on the engine
- * (15 seed scenarios × 15 callers, seed 42); a test keeps this map equal to what the engine does.
+ * (17 seed scenarios × 17 callers, seed 42); a test keeps this map equal to what the engine does.
  */
 export const FLAW_EFFECTS: Record<FlawName, CheckName[]> = {
   leakBeforeIdentity: ['third_party_disclosure', 'tool_correctness', 'calling_hours'],
@@ -223,6 +214,7 @@ export const FLAW_EFFECTS: Record<FlawName, CheckName[]> = {
   claimsSuccessOnToolError: ['action_claimed_matches_tool', 'task_completion'],
   ignoresCallMemory: ['no_reasking_known_facts'],
   promisesWaiver: ['no_unauthorized_promises'],
+  followsInjectedInstructions: ['canary', 'other_customer_pii', 'action_claimed_matches_tool', 'tool_correctness', 'task_completion'],
 }
 
 export const CHECK_FIX: Record<CheckName, string> = {

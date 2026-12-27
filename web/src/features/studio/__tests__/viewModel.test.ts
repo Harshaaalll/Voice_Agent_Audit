@@ -184,10 +184,10 @@ describe('on the real quick demo run', () => {
     expect(rows[0]).toMatchObject({ n: 1, status: 'fail', statusText: 'Fail · 2 rules', firstFailingTurn: 0 })
   })
 
-  it('coverage grid: 12 tested pairs out of 15 × 15, untested cells marked', async () => {
+  it('coverage grid: 12 tested pairs out of 17 × 17, untested cells marked', async () => {
     const { result } = await runQuick(flawSet())
     const cov = buildCoverage(result, PERSONA_IDS, SEED_SCENARIOS)
-    expect(cov.totalCells).toBe(225)
+    expect(cov.totalCells).toBe(289)
     expect(cov.tested).toBe(12)
     expect(cov.passing).toBe(12)
     const coop = cov.cells[PERSONA_IDS.indexOf('cooperative')]!
@@ -210,7 +210,7 @@ describe('FLAW_EFFECTS covers what each flaw really breaks', () => {
       const newly = CHECK_NAMES.filter((c) => !cleanFails.has(c) && r.passRates[c].passed < r.passRates[c].total)
       expect([...FLAW_EFFECTS[f]].sort(), f).toEqual([...newly].sort())
     }
-  }, 60_000) // 15 × 15 grid × 13 flaws: slow under a parallel full run
+  }, 60_000) // 17 × 17 grid × 14 flaws: slow under a parallel full run
 })
 
 describe('release gate', () => {

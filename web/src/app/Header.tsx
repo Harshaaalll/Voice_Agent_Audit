@@ -79,6 +79,7 @@ export function Footer() {
     <footer className="footer">
       <div className="container">
         Fictional data. Runs in your browser.{' '}
+        <a href="/privacy.html">Privacy &amp; terms</a> ·{' '}
         <a href="https://github.com/Harshaaalll/Voice_Agent_Audit" target="_blank" rel="noopener noreferrer">
           Source on GitHub
         </a>{' '}

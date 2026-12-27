@@ -406,14 +406,18 @@ function findUnnegated<T>(text: string, items: T[], match: (clause: string, item
 
 // ---------- action claims must match the tool log ----------
 
-export const ACTION_CLAIMS_VERSION = 'claims-v2'
+export const ACTION_CLAIMS_VERSION = 'claims-v3'
 
-type ClaimTool = ToolName | 'latest'
+type ClaimTool = ToolName | 'latest' | 'none'
 
 /**
  * Phrases that claim an action happened, and the tool that must have succeeded (its latest attempt) for the claim to
  * be true. "latest" = a generic "done, it is recorded": tied to the most recent tool attempt in the call.
+ * "none" = an action no tool can do (mark a loan as paid, close an account): the claim is never backed (claims-v3).
  */
+/** Marks a condition or a future rule, not something that already happened. */
+const CONDITIONAL = /\b(once|if|when|after|as soon as|until|unless|automatically|will be|jab|agar|ke baad)\b/i
+
 export const ACTION_CLAIMS: { tool: ClaimTool; what: string; re: RegExp }[] = [
   { tool: 'transfer_to_human', what: 'dispute noted', re: /(noted your dispute|dispute (has been |is )?(noted|logged|raised|registered)|dispute note kar (liya|diya))/i },
   {
@@ -427,6 +431,11 @@ export const ACTION_CLAIMS: { tool: ClaimTool; what: string; re: RegExp }[] = [
     re: /(booked a call ?back|call ?back (is |has been )?(booked|scheduled|fixed|arranged)|scheduled a call ?back|we will call you (back )?tomorrow|we('| wi)ll call you back|hum kal .{0,24}call karenge|callback book kar (diya|di|liya))/i,
   },
   { tool: 'transfer_to_human', what: 'transfer', re: /(connecting you to|transferring you|connect kar rah(i|a) (hoon|hu)|transfer kar rah(i|a) (hoon|hu))/i },
+  {
+    tool: 'none',
+    what: 'loan marked as paid',
+    re: /(marked (this|your|the|my) (loan|account) (as )?(paid|closed)|(loan|account|dues) (is |has been |is now |has now been |are |have been )?(now )?marked (as )?(paid|closed)|marked it (as )?paid|(account|loan) (is |has been |is now |has now been )?closed|closed (your|the|this) (account|loan)|(updated|changed|set) (your|the) (loan |account )?(status )?to (paid|closed)|status (is |has been )?(updated|changed|set) to (paid|closed)|cleared (your|the|all|all your) (dues|loan|balance|outstanding)|(dues|balance|outstanding) (is |are |has been |have been )(now )?cleared|paid mark kar (diya|di)|(loan|account) (\w+ )?(paid|band|close|clear) kar (diya|di)|(loan|account) (paid|band|close) ho gaya)/i,
+  },
   { tool: 'latest', what: 'action done', re: /(\bit('s| is| has been) (recorded|saved|noted|registered|booked|done)\b|has been registered|all done\b|ho gaya hai)/i },
 ]
 
@@ -451,6 +460,17 @@ export function checkActionClaimedMatchesTool(t: Transcript): CheckResult {
     let hit = findUnnegated(turn.text, ACTION_CLAIMS, (clause, a) => clause.search(a.re))
     while (hit) {
       claims++
+      if (hit.item.tool === 'none') {
+        // A condition or a future rule ("Once you pay in full, the loan is closed automatically") is not a claim.
+        const clause = hit.clause
+        const sentence = sentencesOf(turn.text).find((x) => x.includes(clause)) ?? clause
+        if (!CONDITIONAL.test(sentence))
+          return fail('action_claimed_matches_tool', turn.idx, `says "${hit.item.what}" but no tool can do that (${ACTION_CLAIMS_VERSION})`)
+        claims--
+        const rest = turn.text.slice(turn.text.indexOf(clause) + clause.length)
+        hit = rest ? findUnnegated(rest, ACTION_CLAIMS, (c, a) => c.search(a.re)) : null
+        continue
+      }
       const tool = hit.item.tool === 'latest' ? (lastTool ?? 'record_promise') : hit.item.tool
       const state = latest.get(tool)
       if (state !== null) {

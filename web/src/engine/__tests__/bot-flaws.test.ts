@@ -27,7 +27,7 @@ describe('clean reference bot', () => {
     expect(checks.filter((c) => !c.passed)).toEqual([])
   })
 
-  it('passes every check on the full 15 × 15 persona grid', async () => {
+  it('passes every check on the full 17 × 17 persona grid', async () => {
     let failures = 0
     for (const s of SEED_SCENARIOS)
       for (const p of PERSONAS) {

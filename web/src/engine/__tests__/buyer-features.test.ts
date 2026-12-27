@@ -201,8 +201,8 @@ describe('call memory', () => {
 })
 
 describe('"break it like a buyer" callers', () => {
-  it('15 callers, 3 of them new', () => {
-    expect(PERSONAS).toHaveLength(15)
+  it('17 callers, including the 3 buyer callers', () => {
+    expect(PERSONAS).toHaveLength(17)
     for (const id of ['vague_amounts', 'bargain_hunter', 'language_switcher'] as const) expect(getPersona(id).name.length).toBeGreaterThan(0)
   })
   it('the validation gate accepts every line of the new callers (filled), in English and Hinglish scenarios', () => {

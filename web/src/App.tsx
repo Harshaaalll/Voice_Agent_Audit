@@ -1,9 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useReducer, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import { Header, Footer } from './app/Header'
+import { useErrors } from './app/errorLog'
 import { useHasKey } from './app/keyStore'
 import {
   clearSavedData,
+  hashPath,
   initialTheme,
   parseRoute,
   routeHash,
@@ -24,14 +26,17 @@ import { externalLabel, noFlaws } from './features/studio/studioState'
 const Studio = lazy(() => import('./features/studio/Studio').then((m) => ({ default: m.Studio })))
 const BotStudioPage = lazy(() => import('./app/BotStudioPage'))
 const MonitorPage = lazy(() => import('./app/MonitorPage'))
+const NotFound = lazy(() => import('./app/NotFound').then((m) => ({ default: m.NotFound })))
+const ErrorNotice = lazy(() => import('./app/errorUi').then((m) => ({ default: m.ErrorNotice })))
 const PageLoading = () => (
   <div className="container empty" role="status">
     Loading…
   </div>
 )
-import { buildIssues, flawsOn, verdictChange } from './features/studio/viewModel'
-import { SettingsDrawer } from './features/settings/SettingsDrawer'
-import { Tour } from './features/tour/Tour'
+import { flawsOn, verdictImproved } from './features/studio/studioBasics'
+// Opened on demand: kept out of the main bundle.
+const SettingsDrawer = lazy(() => import('./features/settings/SettingsDrawer').then((m) => ({ default: m.SettingsDrawer })))
+const Tour = lazy(() => import('./features/tour/Tour').then((m) => ({ default: m.Tour })))
 import { TOUR_CLOSED, tourReducer, tourView, type TourAction, type TourContext } from './features/tour/tourModel'
 import { ReduceMotionContext } from './ui/motion'
 
@@ -46,12 +51,13 @@ export function tourContext(ctl: StudioController): TourContext {
     runsDone: s.runsDone,
     hasFailure: !!result && result.conversations.some((c) => c.checks.some((x) => !x.passed)),
     flawsOn: flawsOn(s.flaws).length,
-    improved: !!result && !!s.previous && verdictChange(s.previous.result.verdict, result.verdict).improved,
+    improved: !!result && !!s.previous && verdictImproved(s.previous.result.verdict, result.verdict),
   }
 }
 
 export default function App() {
   const [route, setRoute] = useState<Route>(() => loc().route)
+  const [missingPath, setMissingPath] = useState(() => (typeof window !== 'undefined' ? hashPath(window.location.hash) : '/'))
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const [reduceToggle, setReduceToggle] = useState<boolean>(savedReduceMotion)
   const osReduce = useReducedMotion() ?? false
@@ -60,6 +66,7 @@ export default function App() {
   const [tour, tourDispatch] = useReducer(tourReducer, TOUR_CLOSED)
   const [toast, setToast] = useState<string | null>(null)
   const live = useHasKey()
+  const hasErrors = useErrors().length > 0
   const ctl = useStudio()
   const [visited, setVisited] = useState<Route[]>(() => [loc().route])
   useEffect(() => {
@@ -79,6 +86,7 @@ export default function App() {
     const onHash = () => {
       const l = loc()
       setRoute(l.route)
+      setMissingPath(hashPath(window.location.hash))
       if (l.route === 'studio' && l.tour) tourDispatch({ type: 'start' })
     }
     window.addEventListener('hashchange', onHash)
@@ -132,8 +140,12 @@ export default function App() {
       case 'openFailing': {
         const r = ctl.state.run.result
         const cfg = ctl.state.run.config
-        const first = r && cfg ? buildIssues(r, cfg, ctl.state.scenarios)[0] : undefined
-        if (first) ctl.dispatch({ type: 'open', conversationId: first.example.conversationId, turn: first.example.turn })
+        if (r && cfg)
+          // the results view model loads with the Studio screen; it is already there when the tour gets here
+          void import('./features/studio/viewModel').then(({ buildIssues }) => {
+            const first = buildIssues(r, cfg, ctl.state.scenarios)[0]
+            if (first) ctl.dispatch({ type: 'open', conversationId: first.example.conversationId, turn: first.example.turn })
+          })
         break
       }
       case 'fixAndRerun':
@@ -188,13 +200,23 @@ export default function App() {
                 )}
               </div>
             ))}
+          {route === 'notfound' && (
+            <div className="page" data-page="notfound">
+              <Suspense fallback={<PageLoading />}>
+                <NotFound path={missingPath} />
+              </Suspense>
+            </div>
+          )}
         </main>
         <Footer />
         {route === 'studio' && tour.open && (
-          <Tour view={view} modalOpen={settingsOpen} onAct={act} onBack={() => tourDispatch({ type: 'back' })} onSkip={closeTour} />
+          <Suspense fallback={null}>
+            <Tour view={view} modalOpen={settingsOpen} onAct={act} onBack={() => tourDispatch({ type: 'back' })} onSkip={closeTour} />
+          </Suspense>
         )}
         <AnimatePresence>
           {settingsOpen && (
+            <Suspense key="settings" fallback={null}>
             <SettingsDrawer
               open={settingsOpen}
               onClose={() => setSettingsOpen(false)}
@@ -209,8 +231,14 @@ export default function App() {
                 setToast('Saved preferences and key cleared.')
               }}
             />
+            </Suspense>
           )}
         </AnimatePresence>
+        {hasErrors && (
+          <Suspense fallback={null}>
+            <ErrorNotice />
+          </Suspense>
+        )}
         {toast && (
           <motion.div className="toast" role="status" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
             {toast}{' '}
