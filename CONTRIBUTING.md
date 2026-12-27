@@ -24,7 +24,8 @@ file per process (`make test-legacy` / `dev.py test-legacy`), because the whole 
 with little RAM. The slow fuzz test runs with `make test-slow`; `make test-full` runs unit + legacy + slow.
 Re-recording cassettes makes live calls with your keys: `make rerecord` / `dev.py rerecord` (guard off,
 `VCR_RECORD_MODE=all`), then review `git diff tests/cassettes` before committing.
-`ruff` and `mypy` cover `src/vaa` (strict), `tests/unit` and `scripts`; `src/vaa_legacy` is archived as-is.
+`ruff` and `mypy` cover `src/vaa` and `src/vaa_reference_agent` (both strict), `tests/unit` and `scripts`;
+`src/vaa_legacy` is archived as-is. `vaa` and `vaa_reference_agent` must not import each other (`tests/unit/test_package_boundary.py`).
 Optional hooks: `uv tool install pre-commit && pre-commit install`.
 
 ## Open a pull request

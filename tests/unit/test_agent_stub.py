@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from vaa.agent import RequestError, make_server, parse_turn_request, reply
-from vaa.agent.server import MAX_BODY
-from vaa.agent.stub import parse_reset_request
+from vaa_reference_agent import RequestError, make_server, parse_turn_request, reply
+from vaa_reference_agent.server import MAX_BODY
+from vaa_reference_agent.stub import parse_reset_request
 
 pytestmark = pytest.mark.unit
 
@@ -256,7 +256,7 @@ def test_http_unknown_path_any_method_is_404(base_url: str):
 
 
 def test_server_timeout_and_backlog():
-    from vaa.agent.server import SOCKET_TIMEOUT, _Handler
+    from vaa_reference_agent.server import SOCKET_TIMEOUT, _Handler
 
     server = make_server("127.0.0.1", 0)
     try:
@@ -269,7 +269,7 @@ def test_server_timeout_and_backlog():
 def test_stalled_client_is_dropped(monkeypatch: pytest.MonkeyPatch):
     import socket
 
-    from vaa.agent import server as srv
+    from vaa_reference_agent import server as srv
 
     monkeypatch.setattr(srv._Handler, "timeout", 0.5)
     server = make_server("127.0.0.1", 0)

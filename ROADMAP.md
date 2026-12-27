@@ -74,7 +74,7 @@ Flagship for voice-AI roles. Open frameworks now simulate bot-to-bot calls with 
 ```
 
 ### 2.3 Tooling and dependency allowlist
-- Python 3.12, `uv`, `ruff`, `mypy` on `src/vaa` (`--ignore-missing-imports`), `pre-commit` (ruff, ruff-format, gitleaks, end-of-file-fixer).
+- Python 3.12, `uv`, `ruff`, `mypy` on `src/vaa` and `src/vaa_reference_agent` (`--ignore-missing-imports`), `pre-commit` (ruff, ruff-format, gitleaks, end-of-file-fixer).
 - `pytest` markers `unit`, `eval_smoke` (10 scenarios, recorded), `eval_full` (60 live, budgeted). Every deterministic check has positive and negative unit tests on hand-built transcripts.
 - Recording: `vcrpy` cassettes for LLM calls (simulator, agent, judges); `make rerecord` only on purpose.
 - Packaging: `pyproject` with `[project.scripts] vaa = "vaa.cli:app"`; installable with `pip install -e .` and from the built wheel; the reference agent is an optional extra (`voice-agent-audit[agent]`), audio an extra (`[audio]`).

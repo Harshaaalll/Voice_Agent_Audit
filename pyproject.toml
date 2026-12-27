@@ -53,7 +53,7 @@ addopts = "--strict-markers"
 line-length = 120
 target-version = "py312"
 src = ["src", "tests"]
-# legacy code is archived as-is (D-008); lint gate covers src/vaa, tests/unit and scripts
+# legacy code is archived as-is (D-008); lint gate covers src/vaa, src/vaa_reference_agent, tests/unit and scripts
 extend-exclude = ["src/vaa_legacy", "src/voice_agent_audit", "tests/legacy", "web", "promptfoo"]
 
 [tool.ruff.lint]
@@ -64,7 +64,7 @@ quote-style = "double"
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src/vaa", "tests/unit", "scripts"]
+files = ["src/vaa", "src/vaa_reference_agent", "tests/unit", "scripts"]
 mypy_path = "src"
 explicit_package_bases = true
 strict = true

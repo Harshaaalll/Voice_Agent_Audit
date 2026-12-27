@@ -19,7 +19,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from vaa.agent.stub import RequestError, parse_reset_request, parse_turn_request, reply
+from vaa_reference_agent.stub import RequestError, parse_reset_request, parse_turn_request, reply
 
 MAX_BODY = 64 * 1024
 SOCKET_TIMEOUT = 10.0

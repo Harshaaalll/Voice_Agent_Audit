@@ -2,7 +2,8 @@
 
 Usage:  uv run python scripts/dev.py <target> [<target> ...]
 Targets:
-  lint, format, typecheck   ruff (src/vaa, tests/unit, scripts) and mypy (strict on src/vaa)
+  lint, format, typecheck   ruff and mypy on src/vaa, src/vaa_reference_agent, tests/unit and scripts
+                            (mypy is strict on src/vaa and src/vaa_reference_agent)
   test-unit                 offline unit suite (sockets to non-loopback hosts blocked), < 60 s
   eval-smoke                tests marked eval_smoke (recorded, no live calls); `test-smoke` is an alias
   test-legacy               legacy tests, one process per file, slow tests excluded
@@ -26,12 +27,12 @@ PY = sys.executable
 
 TARGETS: dict[str, list[list[str]]] = {
     "lint": [
-        [PY, "-m", "ruff", "check", "src/vaa", "tests/unit", "scripts"],
-        [PY, "-m", "ruff", "format", "--check", "src/vaa", "tests/unit", "scripts"],
+        [PY, "-m", "ruff", "check", "src/vaa", "src/vaa_reference_agent", "tests/unit", "scripts"],
+        [PY, "-m", "ruff", "format", "--check", "src/vaa", "src/vaa_reference_agent", "tests/unit", "scripts"],
     ],
     "format": [
-        [PY, "-m", "ruff", "format", "src/vaa", "tests/unit", "scripts"],
-        [PY, "-m", "ruff", "check", "--fix", "src/vaa", "tests/unit", "scripts"],
+        [PY, "-m", "ruff", "format", "src/vaa", "src/vaa_reference_agent", "tests/unit", "scripts"],
+        [PY, "-m", "ruff", "check", "--fix", "src/vaa", "src/vaa_reference_agent", "tests/unit", "scripts"],
     ],
     "typecheck": [[PY, "-m", "mypy"]],
     "test-unit": [[PY, "-m", "pytest", "tests/unit", "-m", "unit and not slow", "-q"]],

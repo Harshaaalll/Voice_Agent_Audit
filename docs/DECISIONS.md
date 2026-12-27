@@ -33,3 +33,8 @@ like canary and other-customer leaks, regardless of sample size. Extends D-007's
 A check with nothing to test on a conversation (e.g. no action claimed, no prior calls) is `not applicable`: it is left
 out of that check's pass rate and the dimension score and shown as "n/a". Prevents scores rising just because checks
 were added. The n < 30 evidence rule still counts conversations.
+
+## D-019 Reference agent lives in its own package (2026-12-28, user)
+The agent stub moves from `src/vaa/agent` to `src/vaa_reference_agent`, with no alias for the old path. The tool
+(`vaa`) and the bot it tests stay separate: neither package imports the other (enforced by a unit test), so the harness
+only sees the agent over HTTP, like any other agent. Matches `docs/ARCHITECTURE.md` section 4.

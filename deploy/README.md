@@ -14,8 +14,8 @@ docker compose -f deploy/docker-compose.yml down       # add -v to delete the va
   is an allow-list (pyproject, uv.lock, README, src, prompts, `data/scenarios.jsonl` only).
 - The agent is a rule-based **stub** of the adapter contract (`POST /turn`, `POST /reset`, `GET /healthz`); the
   LLM reference agent replaces it in V2. All published ports bind to 127.0.0.1.
-- Agent bind address: `python -m vaa.agent` listens on **127.0.0.1** by default (`AGENT_HOST`, port `AGENT_PORT`,
-  default 8080). Only the container image sets `AGENT_HOST=0.0.0.0`, so compose can publish it (still on 127.0.0.1
+- Agent bind address: `python -m vaa_reference_agent` listens on **127.0.0.1** by default (`AGENT_HOST`, port
+  `AGENT_PORT`, default 8080). Only the container image sets `AGENT_HOST=0.0.0.0`, so compose can publish it (still on 127.0.0.1
   of the host). Wrong methods get a JSON 405 with an `Allow` header (HEAD: status and headers only, no body);
   stalled clients are dropped after 10 s.
 - `POSTGRES_PASSWORD` goes into `DATABASE_URL` unencoded: keep it URL-safe (letters, digits, `- _ . ~`).

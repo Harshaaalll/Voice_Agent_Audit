@@ -33,7 +33,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
         with: { enable-cache: true, python-version: "${{ env.PYTHON_VERSION }}" }
       - run: uv sync
-      - name: mypy (strict on src/vaa)
+      - name: mypy (strict on src/vaa and src/vaa_reference_agent)
         run: uv run --no-sync python scripts/dev.py typecheck
 
   unit:

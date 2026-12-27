@@ -5,10 +5,10 @@ A tiny stdlib HTTP app that implements the agent adapter contract v1 (docs/ARCHI
 so the harness, compose file and CI have a real agent to talk to. The real reference agent (LLM, five tools,
 fictional lender state) replaces it in phase V2.
 
-Run: `python -m vaa.agent` (env AGENT_HOST, default 127.0.0.1; AGENT_PORT, default 8080).
+Run: `python -m vaa_reference_agent` (env AGENT_HOST, default 127.0.0.1; AGENT_PORT, default 8080).
 """
 
-from vaa.agent.server import make_server
-from vaa.agent.stub import SCHEMA_VERSION, RequestError, TurnRequest, parse_turn_request, reply
+from vaa_reference_agent.server import make_server
+from vaa_reference_agent.stub import SCHEMA_VERSION, RequestError, TurnRequest, parse_turn_request, reply
 
 __all__ = ["SCHEMA_VERSION", "RequestError", "TurnRequest", "make_server", "parse_turn_request", "reply"]

@@ -10,7 +10,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from vaa.agent import make_server, parse_turn_request, reply
+from vaa_reference_agent import make_server, parse_turn_request, reply
 
 pytestmark = pytest.mark.unit
 

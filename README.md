@@ -53,7 +53,8 @@ Deployment notes are in `deploy/README.md`.
     # or: VAA_BACKEND=gemini VAA_MODEL=gemini-2.0-flash GEMINI_API_KEY=... vaa run
 
 With [uv](https://docs.astral.sh/uv/): `uv sync --extra rag --extra service` (or `make dev`), then `make lint typecheck test-unit` (or, without `make`,
-`uv run python scripts/dev.py lint typecheck test-unit`). Layout: `src/vaa` is the v1 harness (strict mypy);
+`uv run python scripts/dev.py lint typecheck test-unit`). Layout: `src/vaa` is the v1 harness and
+`src/vaa_reference_agent` the reference agent it tests (separate packages, both strict mypy);
 `src/vaa_legacy` holds the pre-v1 code (tested, not advertised; the old `voice_agent_audit` import name is a thin
 alias to it). Legacy tests run one file per process: `make test-legacy` / `uv run --extra rag --extra service python scripts/dev.py test-legacy`.
 

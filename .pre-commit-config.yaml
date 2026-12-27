@@ -13,17 +13,17 @@ repos:
     hooks:
       - id: ruff
         args: [--fix]
-        files: ^(src/vaa/|tests/unit/|scripts/)
+        files: ^(src/vaa/|src/vaa_reference_agent/|tests/unit/|scripts/)
       - id: ruff-format
-        files: ^(src/vaa/|tests/unit/|scripts/)
+        files: ^(src/vaa/|src/vaa_reference_agent/|tests/unit/|scripts/)
   - repo: local
     hooks:
       - id: mypy
-        name: mypy (strict on src/vaa)
+        name: mypy (strict on src/vaa and src/vaa_reference_agent)
         entry: uv run mypy
         language: system
         pass_filenames: false
-        files: ^src/vaa/
+        files: ^(src/vaa/|src/vaa_reference_agent/)
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.28.0
     hooks:

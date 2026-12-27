@@ -19,8 +19,8 @@ on the live site that an unknown path shows `404.html` and that the social card 
 ## Next steps
 1. User actions: delete the old Vercel project; enable GitHub private vulnerability reporting (SECURITY.md relies on it).
 2. Roadmap V2 (adapter + reference agent, text mode): adapter contract + `vaa check-agent URL`, reference agent with five
-   tools, 12 seed scenarios run end to end. Open decision for the user: keep the agent stub at `src/vaa/agent` or move it to
-   `src/vaa_reference_agent` as `docs/ARCHITECTURE.md` says.
+   tools, 12 seed scenarios run end to end. Decided (D-019): the agent stub lives in its own package,
+   `src/vaa_reference_agent`, as `docs/ARCHITECTURE.md` section 4 says.
 3. Later: port web checks to Python (ROADMAP V3.6, V4.4); for the V7 run store add "no N+1 queries, index lookup columns".
 
 ## How the user wants to work
@@ -38,5 +38,5 @@ on the live site that an unknown path shows `404.html` and that the social card 
 - Docker Desktop is usually off; Docker images are verified in CI.
 
 ## Key files
-`CLAUDE.md`, `ROADMAP.md`, `docs/PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` (D-004 … D-018),
+`CLAUDE.md`, `ROADMAP.md`, `docs/PLAN.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` (D-004 … D-019),
 `docs/loop-log.md`, `docs/COMPETITOR_TESTMU.md`, `docs/COMPETITOR_CALLKARO.md`, `docs/DATA_CARD.md`, `CHANGELOG.md`.

@@ -16,7 +16,7 @@ project, so fixes are best effort and there is no bug bounty.
 - Secrets or personal data in the repository or its history.
 - A way for test data or human-label files to leak into a Docker image or a published artefact.
 - Code execution, path traversal or crashes from input sent to the service (`src/vaa_legacy/service`) or the
-  reference agent stub (`src/vaa/agent`).
+  reference agent stub (`src/vaa_reference_agent`).
 - The offline unit tests reaching the network.
 - The web demo (`web/`) sending a user's API key anywhere other than the model provider they chose.
 

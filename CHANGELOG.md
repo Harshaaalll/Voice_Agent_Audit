@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Layout
+- The reference agent stub moved from `src/vaa/agent` to its own package `src/vaa_reference_agent` (D-019); run it with
+  `python -m vaa_reference_agent`. No behaviour change. A unit test keeps the two packages from importing
+  each other.
+
 ### Web demo: production basics
 - Not found: an unknown `#/path` shows a "Page not found" view with links back (in-page anchors such as `#how` still
   stay on the home page). Unknown server paths get a static `404.html`; no `vercel.json` is needed (no SPA rewrite).
