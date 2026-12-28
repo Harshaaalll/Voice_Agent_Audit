@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Docs
+- Shorter README with a recorded demo. Details of the older toolkit moved to `docs/LEGACY.md`.
+
 ### Web demo: eight real pages
 - Home, How it works, AI callers, Rules, Test Studio, Bot Studio, Monitor and Connect each have their own address, title and
   description. Old `#/studio`-style links still work. Edits and results survive moving between pages.

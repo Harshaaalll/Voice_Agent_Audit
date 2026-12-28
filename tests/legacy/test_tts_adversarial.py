@@ -223,7 +223,7 @@ def test_readme_numbers_match_real_report():
     rep = json.loads((ROOT / "results" / "tts_report.json").read_text(encoding="utf-8"))
     if rep.get("is_mock"):
         pytest.skip("results/tts_report.json is a mock run")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "docs" / "LEGACY.md").read_text(encoding="utf-8")
     sec = readme[readme.index("## Optional: text-to-speech"):]
     rtfs = ", ".join("%.1f" % x["rtf"] for x in rep["lines"])
     assert rtfs in sec

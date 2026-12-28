@@ -28,7 +28,7 @@ def _vars(paths):
 
 
 CODE = _files(["src/**/*.py", "promptfoo/*.py"])
-DOCS = _files(["README.md", "deploy/*.md", "Dockerfile", "docker-compose.yml", ".github/workflows/eval.yml",
+DOCS = _files(["README.md", "docs/LEGACY.md", "deploy/*.md", "Dockerfile", "docker-compose.yml", ".github/workflows/eval.yml",
                "deploy/docker-compose.yml", "deploy/Dockerfile*", "deploy/.env.example", ".github/workflows/ci.yml"])
 
 
@@ -67,9 +67,9 @@ def test_old_name_only_in_formerly_line():
             continue
         for i, line in enumerate(lines, 1):
             if OLD in line.lower():
-                hits.append(f"{p.relative_to(ROOT)}:{i}")
-    assert hits == ["README.md:3"], hits
-    assert (ROOT / "README.md").read_text(encoding="utf-8").count("Formerly named `hveval`") == 1
+                hits.append(f"{p.relative_to(ROOT).as_posix()}:{i}")
+    assert hits == ["docs/LEGACY.md:3"], hits
+    assert (ROOT / "docs" / "LEGACY.md").read_text(encoding="utf-8").count("Formerly named `hveval`") == 1
 
 
 def test_entry_points_resolve():

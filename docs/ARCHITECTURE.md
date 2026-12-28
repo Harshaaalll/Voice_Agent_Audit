@@ -22,7 +22,7 @@ run store, no `vaa compare`, no `reports/`; the package is not `src/vaa`; the RE
 | `stats.py` kappa + bootstrap | `vaa/judges/calibration.py` |
 | `labeling.py` | `vaa label` (new rubric set) |
 | `service/tracing.py` | `vaa/observability/` |
-| RAG, translation, metamorphic, noise, service/worker, dashboard.py, tts.py | `src/vaa_legacy/` — still tested, not in README |
+| RAG, translation, metamorphic, noise, service/worker, dashboard.py, tts.py | `src/vaa_legacy/` — still tested, described in `docs/LEGACY.md` |
 | `data/human_labels.jsonl` | frozen as legacy, not used by v1 calibration |
 
 **recall@3 = 0.53 investigation (legacy RAG):** the number came from 49 assistant-drafted gold queries with 0 human
@@ -34,14 +34,14 @@ Until then the number is "unverified" and stays out of the README. RAG is not pa
 ## 1. Context, goals, non-goals
 Goal: simulate, check and score Hinglish collections voice agents on a laptop. Deterministic checks first, calibrated
 judges second, a go-live verdict last.
-Non-goals: telephony, audio-native judges, accent or voice simulation, production dialer, real borrower data, any employer
-Capital artefact.
+Non-goals: telephony, audio-native judges, accent or voice simulation, production dialer, real borrower data, any
+employer artefact.
 
 | | Voice Agent Audit | EVA-Bench | τ-Voice | TestMu AI |
 |---|---|---|---|---|
 | Hinglish / Indian collections rules | yes | no | no | not published |
 | Runs on an 8 GB laptop, INR 0 | yes | ? | ? | no (cloud) |
-| Judge calibration published (kappa + CI) | yes | ? | ? | no |
+| Judge calibration published (kappa + CI) | planned (0 labels) | ? | ? | no |
 | Audio-native judges, accents, full duplex | no | yes | yes | yes |
 | Real phone calls | no | no | ? | yes |
 "?" = not verified yet; to be filled from each project's own docs before v1.0. TestMu details: `docs/COMPETITOR_TESTMU.md`.

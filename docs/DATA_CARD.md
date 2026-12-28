@@ -48,7 +48,7 @@ Indian grouping (1,50,000) and words ("15 hazaar", "1.2 lakh") in the web demo.
   results on real calls.
 - Noise is simulated text noise, not audio. There is no accent, voice or line-quality coverage.
 - The human labels and ratings come from one person (the repo owner). No inter-annotator agreement is measured.
-- Retrieval gold queries are drafts: 0 of 49 are human-reviewed (README).
+- Retrieval gold queries are drafts: 0 of 49 are human-reviewed ([LEGACY.md](LEGACY.md)).
 - Personas use common Indian names and do not try to balance region, gender or age.
 
 ## Privacy and provenance
