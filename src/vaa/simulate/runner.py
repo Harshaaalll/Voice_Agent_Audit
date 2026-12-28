@@ -18,9 +18,16 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+)
 
 from vaa.adapter.client import AgentClient, BadBodyError, Exchange, FailureKind, decode_body
 from vaa.adapter.conformance import read_turn, why_no_reply
@@ -48,6 +55,7 @@ class CallState(StrEnum):
 FINISHED = frozenset({CallState.OK, CallState.AGENT_ERROR})
 """These count, and are not made again."""
 
+MadeBy = Literal["vaa test-agent", "vaa test-readback"]
 StopReason = Literal["end_call", "hangup", "turn_limit", "agent_errors", "caller_failed", "no_connection", "stopped"]
 
 
@@ -61,17 +69,26 @@ class _Saved(BaseModel):
 class SavedTurn(_Saved):
     speaker: Literal["bot", "caller"]
     text: str = ""
-    """What was heard. In a turn with a problem: what could still be read of it."""
+    """What was said. In a turn of the bot with a problem: what could still be read of it."""
     latency_ms: float = 0
     """Measured by us, from sending the message to the last byte of the answer."""
     tool_calls: list[ToolCall] = Field(default_factory=list)
     """Exactly as the bot reported them."""
     problem: str | None = None
     """Why this turn of the bot had no usable answer. Our words, never the bot's."""
+    heard: str | None = None
+    """What reached the bot, when we changed the caller's words on the way. Not in the file when nothing was changed."""
+
+    @model_serializer(mode="wrap")
+    def _only_when_changed(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.heard is None:
+            data.pop("heard", None)
+        return data
 
 
 class SavedCall(_Saved):
-    made_by: Literal["vaa test-agent"] = "vaa test-agent"
+    made_by: MadeBy = "vaa test-agent"
     synthetic: Literal[True] = True
     scenario_id: str
     scenario_version: int
@@ -105,7 +122,7 @@ _SETTING_NAMES = {
 
 
 class RunInfo(_Saved):
-    made_by: Literal["vaa test-agent"] = "vaa test-agent"
+    made_by: MadeBy = "vaa test-agent"
     synthetic: Literal[True]
     started_at: str
     settings: RunSettings
@@ -130,9 +147,17 @@ class Run:
         return call is not None and call.state in FINISHED
 
 
+@dataclass(frozen=True, slots=True)
+class Changed:
+    """A line that reaches the bot with other words than the caller said."""
+
+    said: str
+    heard: str
+
+
 class Talker(Protocol):
-    def answer(self, bot_text: str) -> str | None:
-        """The next line after what the bot just said, or None to hang up."""
+    def answer(self, bot_text: str) -> str | Changed | None:
+        """The next line after what the bot just said, or None to hang up. Only `Changed.heard` reaches the bot."""
         ...
 
 
@@ -149,6 +174,8 @@ class Play:
     """Only whole calls count. A call ends at the first turn without a usable answer and is made again."""
     max_calls: int | None = None
     """Calls to make in this start, tries included."""
+    made_by: MadeBy = "vaa test-agent"
+    """The command. A folder of one command is never used by another one."""
 
     def finished(self, run: Run, scenario: CallScenario) -> bool:
         call = run.calls.get(scenario.id)
@@ -239,14 +266,19 @@ def _read_info(folder: Path) -> RunInfo | None:
         return None
 
 
-def check_folder(folder: Path, scenarios: Sequence[CallScenario]) -> RunInfo | None:
+def check_folder(
+    folder: Path,
+    scenarios: Sequence[CallScenario],
+    made_by: MadeBy = "vaa test-agent",
+    reports: Sequence[str] = REPORT_FILES,
+) -> RunInfo | None:
     """The saved run in the folder, or None when all our file names are free. Changes nothing.
 
     Only our own run.json makes the other files ours to write over. Raises FolderError when there is none but there are
     files with our names, and OSError when one of the names is a folder.
     """
     calls = [path for s in scenarios for path in (_call_file(folder, s), *_earlier_files(folder, s).values())]
-    names = [folder / RUN_FILE, *(folder / name for name in REPORT_FILES), *calls]
+    names = [folder / RUN_FILE, *(folder / name for name in reports), *calls]
     blocked = next((path for path in names if path.is_dir()), None)
     if blocked is not None:
         raise IsADirectoryError(blocked)
@@ -257,6 +289,8 @@ def check_folder(folder: Path, scenarios: Sequence[CallScenario]) -> RunInfo | N
             raise FolderError(f"{RUN_FILE} there is broken or not from this command")
         if taken is not None:
             raise FolderError(f"{taken.name} is there, but no {RUN_FILE} that says it is from this command")
+    elif info.made_by != made_by:
+        raise FolderError(f"the calls there are from `{info.made_by}`")
     return info
 
 
@@ -295,6 +329,7 @@ def make_call(
 
     def done(state: CallState, stop_reason: StopReason, note: str = "") -> SavedCall:
         return SavedCall(
+            made_by=play.made_by,
             scenario_id=scenario.id,
             scenario_version=scenario.version,
             state=state,
@@ -343,8 +378,12 @@ def make_call(
         said = caller.answer(text)
         if said is None:
             return done(CallState.OK, "hangup")
-        line = said
-        turns.append(SavedTurn(speaker="caller", text=line))
+        if isinstance(said, Changed):
+            line = said.heard
+            turns.append(SavedTurn(speaker="caller", text=said.said, heard=said.heard))
+        else:
+            line = said
+            turns.append(SavedTurn(speaker="caller", text=line))
     return done(CallState.OK, "turn_limit")
 
 
@@ -381,7 +420,7 @@ def _print_of(scenarios: Sequence[CallScenario]) -> str:
 def saved_run(folder: Path, scenarios: Sequence[CallScenario], play: Play) -> Run | None:
     """The saved calls, without asking a bot; None when there is no run. Raises SettingsChangedError when they were
     made with another model, other scenarios or other lines, and FolderError or OSError as `check_folder` does."""
-    info = check_folder(folder, scenarios)
+    info = check_folder(folder, scenarios, play.made_by)
     if info is None:
         return None
     new = {"model": play.model, "scenarios": _print_of(scenarios), "caller": play.caller_version}
@@ -419,7 +458,7 @@ def run_calls(
 
     Raises SettingsChangedError, FolderError, or OSError when the folder cannot be used, and WrongModelError.
     """
-    found = check_folder(folder, scenarios)
+    found = check_folder(folder, scenarios, play.made_by)
     (folder / CALLS_DIR).mkdir(parents=True, exist_ok=True)
     info = None if fresh else found
     saved = None if info is None else _read_run(folder, info, scenarios)
@@ -443,7 +482,8 @@ def run_calls(
             raise SettingsChangedError(changed)
     else:
         _clear(folder, scenarios)
-        run = Run(RunInfo(synthetic=True, started_at=now().isoformat(timespec="seconds"), settings=settings), {})
+        started = now().isoformat(timespec="seconds")
+        run = Run(RunInfo(made_by=play.made_by, synthetic=True, started_at=started, settings=settings), {})
         _write(folder / RUN_FILE, run.info)
     other = bot.other_customers[0].customer_name if bot.other_customers else ""
     todo = list(enumerate(scenarios, start=1))

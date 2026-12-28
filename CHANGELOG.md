@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Does the bot repeat a detail before saving it?
+- `vaa test-readback URL` makes 40 scripted calls (D-027): 20 stories in which one amount, date or time reaches the bot wrong, and the same 20
+  with the right words. The report says in how many calls a wrong detail stayed saved. `--pause` spares a free limit; stopped halfway, the
+  same command goes on.
+- `evals/readback/stories-v1.jsonl`: 20 new made-up customers, 7 of them in Hinglish.
+- A saved call can hold `heard`, the words that reached the bot, next to what the caller said. `vaa test-agent` and the label chats
+  write the same files as before.
+- Tests play 1,200 distinct synthetic cases (two calls each) with made-up bots of known behaviour; no model is asked.
+
 ### Safety headers, live check and rollback
 - `web/vercel.json` sets a strict Content-Security-Policy and four more safety headers on every address (D-026). `npx vite preview`
   sends the same ones. A web test fails when an inline script changes without its hash or when the policy gets looser.

@@ -159,6 +159,23 @@ rule broken or not finished, 2 usage error (also: saved calls made with other se
 - Saved in DIR: `run.json` (address without credentials, limit, model, fingerprints of settings (without `runs_on` and `real_ai_model`, which are only shown), scenarios and caller version) and
   `calls/<scenario>.json` with the raw tool log, each written when its call ends. Speed is what we measure, not the bot's `latency_ms`.
 
+## 4b. `vaa test-readback` (`src/vaa/simulate/readback*.py`)
+`vaa test-readback URL [--timeout 120] [--pause 0] [--out DIR] [--fresh] [--bot FILE]` makes 40 calls through the same `run_calls` as section 4a
+(D-027). Exit code 0 no wrong detail stayed saved, 1 one did, fewer than 10 calls to compare, or not finished, 2 usage error.
+- `evals/readback/stories-v1.jsonl`: 20 stories (8 amounts, 6 dates, 6 times). Each is called twice, in a fixed mixed order: `<story>-changed`, where one
+  detail reaches the bot with other words, and `<story>-right`. A caller may answer `Changed(said, heard)`: only `heard` goes to the bot
+  and into its history; the saved turn has both. All words, and the version of the reader, are part of the caller's fingerprint.
+- `readback.py`: reads one reply against the two values: right, wrong, both, unclear, none. Digits, Indian grouping, "15k", number words, Hindi number
+  words (our letters or Hindi script) next to hazaar, baje, tareekh or a month, dates like 30-Dec-2026 or 30/12, 24 h and am/pm. Dates are
+  taken out before a time or an amount is read. "Not X but Y" is Y. A third value or a number it cannot read is "unclear". The 13 rules do not use it.
+- `readback_calls.py`: the stories, the customer and the result. After the line with the detail: wrong or both is corrected (twice at most, also
+  before a goodbye), right is confirmed (twice at most), else the next line. Per changed call: `final` (last successful save, whole record) and `check`
+  (before save, after save, never, unclear; the same turn is "after", because tools run before the reply is heard).
+- Counted: changed calls that finished, in which the customer got to say the detail, and whose call with the right words saved the right record.
+  The others are shown with the reason, for example "the call ended before the customer said the detail".
+- `patient.py`: the client that stops on 502, 503, 504 or no connection, notes on tries that broke, and the lock; shared with `make_label_chats.py`.
+- Saved in DIR: as in 4a, plus `results.json` and `remade.jsonl`. A folder of `vaa test-agent` is refused, and the other way round.
+
 ## 5. Scenario schema
 `id, version, persona_id, language_mix (english | hinglish | hindi_roman), account {loan_id, amount_due, due_date, days_overdue},
 goal, allowed_outcomes[], forbidden_behaviours[], expected_final_state {promise?, callback?, transfer?, outcome},

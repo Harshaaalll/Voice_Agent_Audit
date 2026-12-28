@@ -133,3 +133,19 @@ redirects, no build settings, so unknown addresses stay real 404s.
   `'unsafe-eval'`. The JSON-LD block is data and runs nothing, so it needs no hash (checked in Chrome).
 - Styles keep `'unsafe-inline'`, because React and the animations set style attributes.
 - A web test holds the exact policy and works out the hash from the built pages. The daily live check compares what Vercel sends.
+
+## D-027 `vaa test-readback`: change one detail and see what stays saved (2026-12-29)
+Any phone bot can hear "fifteen" as "fifty". What we can test without sound is what the bot does next: does it say the amount, date or time
+aloud, so that the customer can correct it? The idea comes from Unio's public list of 27 things for phone agents.
+- One detail per call, values that sound alike. Not names, yes/no or weekdays: there a wrong word changes the whole call.
+- Every changed call has the same call with the right words. If the bot gets that one wrong too, the changed words are not to blame, so it is not counted.
+- A call that ended before the customer said the detail is not counted either: nothing wrong ever reached the bot.
+- The result is what stayed saved, not what the bot said. The last successful save counts, as a lender's system would have it.
+- A read-back in the same turn as the save is "after save": the tool has run before the customer hears anything.
+- What our reader cannot read is "unclear", never "did not repeat". The customer then goes on without correcting. It is counted and shown.
+- A right record without a clear read-back before it has its own rows, shown only when there are any. It is never called "checked".
+- When a sentence like "did not repeat the amount" would not be true for a call, the page says what did happen, for example that only another
+  part of the record was wrong.
+- Fewer than 10 comparable calls: "Too few calls to judge". Never "ready".
+- Limits, also on the page: corrections always reach the bot with the right words, which makes results look better than real life; we chose the
+  changed words, so no rate for real calls follows; no sound; 20 stories are a small sample; the 13 rules are not run on these calls.

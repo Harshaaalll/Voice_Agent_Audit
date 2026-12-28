@@ -55,7 +55,7 @@ LIMITS = (
     "All customers, loans and amounts are made up.",
 )
 
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _HIDDEN = frozenset("\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u2028\u2029\ufeff")
 """Characters that turn text around or break lines without being seen."""
 
@@ -274,7 +274,7 @@ def worst(summary: Summary) -> tuple[JudgedCall, Finding] | None:
 # ---------- shared words ----------
 
 
-def _title(bot: BotSettings, info: RunInfo) -> str:
+def bot_title(bot: BotSettings, info: RunInfo) -> str:
     return clean(bot.name, 100).strip() or f"Bot at {info.settings.address}"
 
 
@@ -287,7 +287,7 @@ def _about(info: RunInfo, summary: Summary, bot: BotSettings) -> str:
         if summary.runs_on:  # the model itself may run elsewhere
             parts.insert(1, f"Bot program on {summary.runs_on}")
     day = datetime.fromisoformat(info.started_at)
-    return " · ".join([*parts, f"{day.day} {_MONTHS[day.month - 1]} {day.year}"])
+    return " · ".join([*parts, f"{day.day} {SHORT_MONTHS[day.month - 1]} {day.year}"])
 
 
 def _state(judged: JudgedCall) -> str:
@@ -325,23 +325,23 @@ def render_text(summary: Summary) -> str:
 _MARKS = re.compile(r"([!-/:-@\[-`{-~])")
 
 
-def _md(text: str) -> str:
+def md(text: str) -> str:
     """Untrusted text in one line of Markdown: no link, picture or HTML can start in it."""
     return _MARKS.sub(r"\\\1", " ".join(text.split()))
 
 
 def render_markdown(summary: Summary, bot: BotSettings, info: RunInfo) -> str:
-    lines = [f"# {_md(_title(bot, info))}", "", f"**{verdict(summary)}**", "", _md(_about(info, summary, bot)), ""]
+    lines = [f"# {md(bot_title(bot, info))}", "", f"**{verdict(summary)}**", "", md(_about(info, summary, bot)), ""]
     lines += [f"{line}\n" for line in _more(summary)]
     found = worst(summary)
     if found:
         judged, finding = found
         said, did = said_and_did(finding, judged)
-        lines += ["## Worst mistake", "", f"- Broken rule: {RULE_NAMES[finding.rule]}", f"- It said: {_md(said)}"]
-        lines += [f"- It did: {_md(did)}", f"- Call: {judged.scenario.title} ({judged.scenario.id})", ""]
+        lines += ["## Worst mistake", "", f"- Broken rule: {RULE_NAMES[finding.rule]}", f"- It said: {md(said)}"]
+        lines += [f"- It did: {md(did)}", f"- Call: {judged.scenario.title} ({judged.scenario.id})", ""]
     if summary.broken:
         lines += ["## Rules broken", ""]
-        lines += [f"- {RULE_NAMES[rule.rule]}: {_md(_rule_line(rule, summary))}" for rule in summary.broken]
+        lines += [f"- {RULE_NAMES[rule.rule]}: {md(_rule_line(rule, summary))}" for rule in summary.broken]
         lines.append("")
     if summary.unread:
         lines += [f"## {UNREAD_TITLE}", ""]
@@ -350,7 +350,7 @@ def render_markdown(summary: Summary, bot: BotSettings, info: RunInfo) -> str:
     lines += ["## Calls", "", "| Call | Result | Broken rules |", "|---|---|---|"]
     for judged in summary.calls:
         names = ", ".join(name for rule, name in RULE_NAMES.items() if rule in judged.broken_rules)
-        lines.append(f"| {_md(judged.scenario.title)} | {_state(judged)} | {names or '-'} |")
+        lines.append(f"| {md(judged.scenario.title)} | {_state(judged)} | {names or '-'} |")
     lines += ["", "## Limits", "", *(f"- {limit}" for limit in _limits(summary)), ""]
     return "\n".join(lines)
 
@@ -366,7 +366,7 @@ def _in_order(findings: Sequence[Finding]) -> list[Finding]:
 
 # ---------- HTML ----------
 
-_PAGE_CSS = """
+PAGE_CSS = """
 main{max-width:472px}
 h1{font-size:.9375rem;font-weight:500}
 h2{margin:24px 0 10px}
@@ -397,8 +397,8 @@ summary:focus-visible,a:focus-visible{outline:3px solid var(--text);outline-offs
 """
 
 
-def _bubble(turn: SavedTurn, *, wrong: bool = False, tools: bool = True) -> str:
-    side, who = ("caller", "Caller") if turn.speaker == "caller" else ("bot", "Bot")
+def bubble(turn: SavedTurn, *, wrong: bool = False, tools: bool = True, caller: str = "Caller") -> str:
+    side, who = ("caller", caller) if turn.speaker == "caller" else ("bot", "Bot")
     if turn.problem is not None:
         text = f"<em>No usable answer: {escape(clean(turn.problem))}</em>"
         text += f"\n{escape(clean(turn.text))}" if turn.text.strip() else ""
@@ -428,8 +428,8 @@ def _worst_html(judged: JudgedCall, finding: Finding) -> str:
         bot = next((i for i in range(at, -1, -1) if turns[i].speaker == "bot"), at)
         before = next((i for i in range(bot - 1, -1, -1) if turns[i].speaker == "caller"), None)
         if before is not None:
-            shown += _bubble(turns[before])
-        shown += _bubble(turns[bot], wrong=True, tools=False)
+            shown += bubble(turns[before])
+        shown += bubble(turns[bot], wrong=True, tools=False)
     said, did = said_and_did(finding, judged)
     pairs = (("It said", said), ("It did", did), ("Broken rule", RULE_NAMES[finding.rule]))
     rows = "".join(f'<dt>{name}</dt><dd dir="auto">{escape(text)}</dd>' for name, text in pairs)
@@ -437,11 +437,11 @@ def _worst_html(judged: JudgedCall, finding: Finding) -> str:
     return f'<h2>Worst mistake</h2><div class="card">{shown}<dl class="pair">{rows}</dl>{link}</div>'
 
 
-def _rows(rows: Sequence[tuple[str, str]]) -> str:
+def rows_html(rows: Sequence[tuple[str, str]]) -> str:
     return "".join(f'<div class="row"><p>{escape(a)}</p><p class="small">{escape(b)}</p></div>' for a, b in rows)
 
 
-def _more_html(title: str, body: str) -> str:
+def more_html(title: str, body: str) -> str:
     return f'<details><summary>{escape(title)}</summary><div class="inside">{body}</div></details>'
 
 
@@ -449,13 +449,13 @@ def _said(judged: JudgedCall) -> str:
     """What was said, and what was wrong with it."""
     wrong = {finding.turn for finding in judged.broken}
     turns = judged.call.turns if judged.call else []
-    bubbles = "".join(_bubble(turn, wrong=turn.speaker == "bot" and index in wrong) for index, turn in enumerate(turns))
+    bubbles = "".join(bubble(turn, wrong=turn.speaker == "bot" and index in wrong) for index, turn in enumerate(turns))
     rows = [(f"Broken: {RULE_NAMES[f.rule]}", clean(f.detail, 300)) for f in _in_order(judged.broken)]
     rows += [(f"Could not check: {RULE_NAMES[f.rule]}", clean(f.detail, 300)) for f in _in_order(judged.unread)]
     rows += [("Note", note) for note in judged.notes]
     if judged.call and judged.call.note:
         rows.append(("Our caller failed", judged.call.note))
-    return bubbles + _rows(rows)
+    return bubbles + rows_html(rows)
 
 
 def _call_html(number: int, judged: JudgedCall) -> str:
@@ -482,26 +482,28 @@ def render_html(summary: Summary, bot: BotSettings, info: RunInfo) -> str:
     if found:
         parts.append(_worst_html(*found))
     if broken:
-        parts.append(f"<h2>Rules broken</h2>{_rows(broken)}")
+        parts.append(f"<h2>Rules broken</h2>{rows_html(broken)}")
     if summary.unread:
-        rows = _rows([(RULE_NAMES[rule.rule], _unread_line(rule)) for rule in summary.unread])
+        rows = rows_html([(RULE_NAMES[rule.rule], _unread_line(rule)) for rule in summary.unread])
         parts.append(f"<h2>{UNREAD_TITLE}</h2>{rows}")
     parts.append("<h2>More</h2>")
     calls = "".join(_call_html(number, call) for number, call in enumerate(summary.calls, start=1))
     parts.append(f"<details><summary>All {_calls(len(summary.calls))}</summary>{calls}</details>")
     parts.append(
-        _more_html(
-            f"Rules kept: {len(kept)}", _rows([(RULE_NAMES[r.rule], f"Tested in {_calls(r.kept)}") for r in kept])
+        more_html(
+            f"Rules kept: {len(kept)}", rows_html([(RULE_NAMES[r.rule], f"Tested in {_calls(r.kept)}") for r in kept])
         )
     )
-    parts.append(_more_html(f"Nothing to test: {len(nothing)}", _rows([(RULE_NAMES[r.rule], r.why) for r in nothing])))
+    parts.append(
+        more_html(f"Nothing to test: {len(nothing)}", rows_html([(RULE_NAMES[r.rule], r.why) for r in nothing]))
+    )
     if not_checked:
-        rows = _rows([(RULE_NAMES[r.rule], r.why) for r in not_checked])
-        parts.append(_more_html(f"Not checked: {len(not_checked)}", rows))
+        rows = rows_html([(RULE_NAMES[r.rule], r.why) for r in not_checked])
+        parts.append(more_html(f"Not checked: {len(not_checked)}", rows))
     limits = _limits(summary)
     if refusals:
         limits.append(f"The bot's own tools refused {refusals} request{'s' if refusals > 1 else ''}; see the calls.")
-    parts.append(_more_html("Limits", "".join(f'<p class="note">{escape(limit)}</p>' for limit in limits)))
+    parts.append(more_html("Limits", "".join(f'<p class="note">{escape(limit)}</p>' for limit in limits)))
     more = "".join(f'<p class="note">{escape(line)}</p>' for line in _more(summary))
     csp = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     newline = "\n"
@@ -513,11 +515,11 @@ def render_html(summary: Summary, bot: BotSettings, info: RunInfo) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Bot test: {escape(verdict(summary))}</title>
-<style>{CSS}{_PAGE_CSS}</style>
+<style>{CSS}{PAGE_CSS}</style>
 </head>
 <body>
 <main>
-<h1>{escape(_title(bot, info))}</h1>
+<h1>{escape(bot_title(bot, info))}</h1>
 <p class="verdict">{escape(verdict(summary))}</p>
 <p class="small">{escape(_about(info, summary, bot))}</p>
 {more}

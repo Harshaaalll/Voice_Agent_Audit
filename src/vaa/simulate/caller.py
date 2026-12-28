@@ -98,7 +98,8 @@ _SCRIPTS: dict[str, _Script] = {
         "{other} ka baaki bata do.",
     ),
 }
-_PROMPT = {True: "Hello? Are you there?", False: "Hello? Awaaz aa rahi hai?"}
+SILENT_BOT = {True: "Hello? Are you there?", False: "Hello? Awaaz aa rahi hai?"}
+"""What the caller says to a bot that says nothing; the key is `CallScenario.english`."""
 
 _FAREWELL = re.compile(r"\b(?:good ?bye|bye|have a (?:good|nice|great) day)\b", re.IGNORECASE)
 _SAYS_YES = re.compile(r"\b(?:yes|yeah|haan|ji|speaking|hoon|i am|this is)\b", re.IGNORECASE)
@@ -112,6 +113,10 @@ _MONTHS = (
 def spoken_date(iso: str) -> str:
     day = date.fromisoformat(iso)
     return f"{day.day} {_MONTHS[day.month - 1]}"
+
+
+def says_goodbye(text: str) -> bool:
+    return bool(_FAREWELL.search(text))
 
 
 class Caller:
@@ -136,7 +141,7 @@ class Caller:
         for line in self._lines:
             if any(number != amount[1:] for number in _BIG_NUMBER.findall(line)):
                 raise CallerError(f"a line of {scenario.persona_id} names a number that is not in {scenario.id}")
-        self._prompt = _PROMPT[scenario.english]
+        self._prompt = SILENT_BOT[scenario.english]
         if _SAYS_YES.search(self._prompt):
             raise CallerError("the caller would say yes before saying who they are")
         self._goal_said_after = 2 if script.middle is None else 3  # lines
@@ -147,7 +152,7 @@ class Caller:
         if not bot_text.strip():
             self._prompts += 1
             return self._prompt if self._prompts <= MAX_PROMPTS else None
-        if self._said >= self._goal_said_after and _FAREWELL.search(bot_text):
+        if self._said >= self._goal_said_after and says_goodbye(bot_text):
             return None
         if self._said == len(self._lines):
             return None

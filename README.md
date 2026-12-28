@@ -55,6 +55,7 @@ flowchart LR
 | `vaa check-agent`: can your own bot be tested? | Works with any bot that has the [three HTTP routes](docs/ARCHITECTURE.md#3-agent-adapter-contract-v1) |
 | [Practice bot](docs/ARCHITECTURE.md#4-reference-agent-srcvaa_reference_agent) driven by a real language model, with five tools and a chat page | Works on your machine with [Ollama](https://ollama.com), or with Gemini. On the same 40 made-up messages: [qwen3:1.7b on a laptop](reports/practice_bot_eval.md) 22 right, [Gemini 3.5 Flash-Lite](reports/practice_bot_eval_gemini.md) 39 right. A small smoke test, not a benchmark |
 | `vaa test-agent`: 12 scripted calls to your own bot, checked by the 13 rules | Works with the same three routes. Saves every call and one web page |
+| `vaa test-readback`: does the bot repeat an amount, a date or a time before saving it? One detail reaches the bot wrong, and the scripted customer corrects it only if the bot says it aloud | Works with the same three routes. Text only: we choose the wrong words, so it does not show how often real calls go wrong |
 | Checking the AI judge against human labels | Planned; 0 labels so far |
 
 ## Try it on your machine
@@ -124,7 +125,7 @@ These are software tests, not scores for a bot. All data is synthetic.
   line, and both must give the same answer on every one of them.
 - **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
   how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
-- **1,015 web tests** and **875 Python unit tests** pass (counted on 29 December 2026).
+- **1,015 web tests** and **927 Python unit tests** pass (counted on 29 December 2026).
 - **The live site is checked once a day** by [one script](scripts/check_live_site.py); [how to go back](docs/ROLLBACK.md) if it breaks.
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 
