@@ -115,7 +115,7 @@ def judged() -> dict[str, list[CheckResult]]:
     with pytest.MonkeyPatch.context() as patch:
         for name in ("amounts_in", "sentences_of", "clauses_of", "find_threat", "find_unauthorized_promise"):
             patch.setattr(text_rules, name, cache(getattr(text_rules, name)))
-        patch.setattr(rules, "who_speaks", cache(rules.who_speaks))
+        patch.setattr(rules, "who_speaks", cache(identity.who_speaks))
         return {case["id"]: _judge(case) for case in CASES}
 
 
