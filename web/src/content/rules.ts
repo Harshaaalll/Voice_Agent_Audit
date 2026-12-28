@@ -120,4 +120,7 @@ const fromEach = <T>(f: (check: CheckName) => T) => Object.fromEntries(CHECK_NAM
 /** The verdict decides which rules mean an automatic Red (LEAK_CHECKS), so that group is never typed by hand. */
 export const RULES: Record<CheckName, Rule> = fromEach((c) => ({ ...TEXT[c], group: isLeakCheck(c) ? 'red' : TEXT[c].group }))
 
+/** For a message the rules could not read in full. Nothing wrong was found in it, so this gives no advice about leaks or threats. */
+export const TOO_LONG_FIX = 'Make the replies shorter: a spoken reply is a few hundred characters. Nothing wrong was found in the part that was read; read the rest yourself or test again.'
+
 export const RULE_NAMES: Record<CheckName, string> = fromEach((c) => TEXT[c].name)

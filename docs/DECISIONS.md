@@ -58,3 +58,14 @@ It answers one question: can we talk to this bot? It never says how good or safe
 - When the model fails, the caller gets an error (502, 503, 504), never a stub reply that looks like the model's.
 - The dataset scripts the model's answers, so it tests our loop only. How good the model is, is measured separately by
   `scripts/run_practice_bot_eval.py`, with the result in `reports/`.
+
+## D-022 The 13 rules exist twice, held equal by one dataset (2026-12-28)
+The website needs the rules in the browser, `vaa` needs them in Python. Both are kept, with the same patterns side by side.
+- One dataset holds the wanted result of every rule on every case; both test suites run all of it. Changing one side only
+  breaks a build. Running the TypeScript from Python was not chosen: it would make Node a dependency of the tool.
+- Equal is not the same as right. Only the hand-written cases say what a person expects, and no accuracy is claimed.
+- Python follows JavaScript where the two read text or numbers differently (`src/vaa/checks/js.py`), not the other way round.
+- What cannot be read fails: a message over 5,000 characters, or a call over 30,000, fails every rule that had to read it,
+  with the reason. Unknown is not a leak: a leak rule that found nothing in the part it read does not force Red, but the verdict
+  can never be Green. A leak in the part that was read is a leak.
+- The truth never comes from the bot: scenario and context say what is right. Python has no built-in canary or other customers: an unset canary fails.

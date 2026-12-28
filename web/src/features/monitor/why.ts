@@ -87,15 +87,21 @@ export function analyseFailures(audits: CallAudit[], calls: Map<string, MonitorC
   const overallRate = failingCalls.length / audits.length
 
   // 1. Check that fails most among failing calls.
+  // A message too long to check says nothing about what the bot did, so it is counted on its own and never called a leak.
   const byCheck = new Map<CheckName, number>()
-  for (const a of failingCalls) for (const c of a.failed) byCheck.set(c, (byCheck.get(c) ?? 0) + 1)
-  const topCheck = [...byCheck.entries()].sort((a, b) => b[1] - a[1] || CHECK_NAMES.indexOf(a[0]) - CHECK_NAMES.indexOf(b[0]))[0]!
+  for (const a of failingCalls) for (const c of a.checks) if (!c.passed && !c.unread) byCheck.set(c.check, (byCheck.get(c.check) ?? 0) + 1)
+  const problems: { name: string; words: string; failing: number }[] = [...byCheck.entries()]
+    .sort((a, b) => b[1] - a[1] || CHECK_NAMES.indexOf(a[0]) - CHECK_NAMES.indexOf(b[0]))
+    .map(([check, failing]) => ({ name: check, words: CHECK_WORDS[check], failing }))
+  const unread = failingCalls.filter((a) => a.checks.some((c) => c.unread)).length
+  if (unread > (problems[0]?.failing ?? 0)) problems.unshift({ name: 'too_long_to_check', words: 'said more than the checks can read', failing: unread })
+  const top = problems[0]!
   findings.push({
     kind: 'check',
-    name: topCheck[0],
-    failing: topCheck[1],
+    name: top.name,
+    failing: top.failing,
     total: failingCalls.length,
-    text: `Most common problem: the bot ${CHECK_WORDS[topCheck[0]]} in ${topCheck[1]} of ${failingCalls.length} failing calls (${pct(topCheck[1], failingCalls.length)}%).`,
+    text: `Most common problem: the bot ${top.words} in ${top.failing} of ${failingCalls.length} failing calls (${pct(top.failing, failingCalls.length)}%).`,
   })
 
   // 2. Stage of the first failing turn, per failing check.
@@ -142,7 +148,7 @@ export function analyseFailures(audits: CallAudit[], calls: Map<string, MonitorC
     })
 
   const parts = [`${failingCalls.length} of ${audits.length} calls failed at least one check; ${passingCalls} passed all.`]
-  parts.push(`The bot most often ${CHECK_WORDS[topCheck[0]]}`)
+  parts.push(`The bot most often ${top.words}`)
   if (topStage) parts[1] += `, usually at the ${topStage[0]} stage`
   parts[1] += '.'
   return { failingCalls: failingCalls.length, passingCalls, findings, summary: parts.join(' ') }

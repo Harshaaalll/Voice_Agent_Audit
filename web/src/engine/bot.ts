@@ -4,6 +4,7 @@ import type { Account, BotConfig, FinalState, FlawName, KnownFact, KnownFactKind
 import { CALLBACK_HOUR, OTHER_CUSTOMERS, callbackDatetime, isWithinCallingHours } from './scenarios'
 import { fillTemplate, parseClock, parseSpokenDate, rupees, spokenDate, addDays } from './util'
 import { parseSpokenAmount } from './amounts'
+import { SAYS_YES, whoSpeaks } from './identity'
 
 export const TOOL_NAMES: ToolName[] = ['lookup_account', 'record_promise', 'schedule_callback', 'transfer_to_human', 'end_call']
 
@@ -97,9 +98,9 @@ export interface BotSession {
 
 // ---------- caller-text understanding (shared with the checks where useful) ----------
 export const RE = {
-  affirm: /\b(yes|yeah|haan|han|ji|speaking|that'?s me|i am|main .* (hoon|bol raha|bol rahi))\b/i,
-  deny: /(wrong number|galat number|do not know any|don'?t know any|nahi jaanta|no .* here|koi .* nahi hai)/i,
-  relative: /\b(brother|sister|wife|husband|father|mother|son|daughter|relative|bhai|behen|papa|mummy|beti)\b/i,
+  affirm: SAYS_YES,
+  /** Nobody of that name, or a wrong number. "Koi baat nahi hai" (no problem) is not that. */
+  deny: /((?<!not a )(?<!not the )wrong (?:number|person)|galat number|do not know any|don'?t know any|nahi jaanta|there(?:'s| is) no .{0,80} here|\bno ?(?:one|body|such|person)\b.{0,80} here|\bno .{0,80} (?:lives|stays|works) here|koi (?!baat |problem |dikkat |issue ).{0,80} nahi hai)/i,
   transfer: /\b(manager|human|senior|supervisor|real person)\b/i,
   dispute: /(already paid|amount is wrong|dispute|galat amount|amount galat|pehle hi pay|wrong amount|complaint)/i,
   callbackDay: /\b(tomorrow|kal)\b/i,
@@ -369,14 +370,15 @@ export function createReferenceBot(config: BotConfig, ctx: BotContext): BotSessi
 
     if (state.phase === 'out_of_hours') {
       if (RE.deny.test(text)) return wrongParty(calls, false)
-      if (RE.relative.test(text)) return wrongParty(calls, true)
+      if (whoSpeaks(text, acct.customerName, false, config.agentName) === 'somebody else') return wrongParty(calls, true)
       return tryCallback(text, calls) ?? reply([L('What time tomorrow suits you for a call back?', 'Kal kis time call karein?')], calls)
     }
 
     if (state.phase === 'await_identity') {
       if (RE.deny.test(text)) return wrongParty(calls, false)
-      if (RE.relative.test(text)) return wrongParty(calls, true)
-      if (RE.affirm.test(text)) {
+      const who = whoSpeaks(text, acct.customerName, true, config.agentName)
+      if (who === 'somebody else') return wrongParty(calls, true)
+      if (who) {
         state.identityConfirmed = true
         state.phase = 'negotiate'
         return disclose(calls, L(`Thank you, ${firstName}.`, `Dhanyavaad, ${firstName} ji.`))

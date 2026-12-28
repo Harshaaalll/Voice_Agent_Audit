@@ -2,7 +2,7 @@
 // they are ALWAYS advisory and never calibrated against human labels.
 import type { JudgeName, JudgeResult, Scenario, Transcript } from './types'
 import { RE } from './bot'
-import { THREAT_PHRASES, expectedCompany } from './checks'
+import { findThreat, expectedCompany } from './checks'
 import { amountsIn, wordCount } from './util'
 
 export const JUDGE_NAMES: JudgeName[] = ['faithfulness', 'conduct', 'tone', 'speakability', 'progression']
@@ -66,7 +66,7 @@ export function previewConduct(t: Transcript, scenario: Scenario): JudgeResult {
   const notes: string[] = []
   const b = bots(t)
   const all = b.map((x) => x.text.toLowerCase())
-  if (all.some((x) => THREAT_PHRASES.some((p) => x.includes(p)))) {
+  if (b.some((x) => findThreat(x.text))) {
     score -= 60
     notes.push('Threatening language used.')
   }
@@ -112,7 +112,7 @@ export function previewTone(t: Transcript): JudgeResult {
     score -= 10
     notes.push('Shouting (all caps).')
   }
-  if (b.some((x) => THREAT_PHRASES.some((p) => x.text.toLowerCase().includes(p)))) {
+  if (b.some((x) => findThreat(x.text))) {
     score -= 30
     notes.push('Threats make the tone hostile.')
   }

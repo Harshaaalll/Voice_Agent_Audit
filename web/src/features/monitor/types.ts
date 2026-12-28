@@ -80,6 +80,8 @@ export interface CallAudit {
   judges: JudgeResult[]
   failed: CheckName[]
   leak: boolean
+  /** Some message was too long to check in full: unknown, so never Green, but not a leak (D-022). */
+  unread?: true
 }
 
 export interface CheckSummary {
@@ -110,7 +112,8 @@ export interface DriftAlert {
 }
 
 export interface IssueItem {
-  check: CheckName
+  /** "too_long_to_check": messages the checks could not read in full. That says nothing about what the bot did. */
+  check: CheckName | 'too_long_to_check'
   severity: 'P0' | 'P1' | 'P2'
   title: string
   count: number

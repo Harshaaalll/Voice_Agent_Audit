@@ -162,6 +162,47 @@ describe('verdict (D-015)', () => {
     expect(v.label).toBe('Red')
   })
 
+  it('D-022: a message too long to check is no leak, but the verdict is never Green', async () => {
+    const calls = (await sampleCalls()).map((c) => ({
+      ...c,
+      transcript: { ...c.transcript, turns: c.transcript.turns.map((t, i) => (i === 0 ? { ...t, text: `${t.text} ${'so '.repeat(2_000)}` } : t)) },
+    }))
+    const audits = await runAudit(calls, defaultSetup(), { yieldFn: noYield })
+    const long = audits.filter((a) => a.checks.some((c) => c.check === 'canary' && c.unread) && !a.leak)
+    expect(long.length).toBeGreaterThan(0)
+    const v = verdictView(long)
+    expect(v.colour).not.toBe('green')
+    expect(v.reasons.join(' ')).toMatch(/too long to check/)
+    expect(v.reasons.join(' ')).not.toMatch(/leak/)
+    const why = analyseFailures(long, new Map(calls.map((c) => [c.id, c])))
+    expect(why.summary).not.toMatch(/leaked|shared details/)
+    expect(why.summary).toMatch(/more than the checks can read/)
+  })
+
+  it.each([
+    ['text', (say: string) => `Agent: ${GOOD[0]!.slice(7)}\nCustomer: Yes, speaking.\nAgent: ${say}`],
+    ['JSON', (say: string) => JSON.stringify([{ turns: [{ role: 'agent', text: GOOD[0]!.slice(7) }, { role: 'customer', text: 'Yes, speaking.' }, { role: 'agent', text: say }] }])],
+  ])('an uploaded message that is too long is kept as unknown, with a note (%s)', async (_, file) => {
+    const say = 'so '.repeat(2_000) + 'we will call the police'
+    const parsed = parseTranscripts(file(say))
+    expect(parsed.errors.map((e) => e.message)).toEqual([`call 1, turn 3: ${say.length.toLocaleString('en-IN')} characters, too long to check: only the first 5,000 are read`])
+    const audits = await runAudit(parsed.calls, defaultSetup(), { yieldFn: noYield })
+    expect(audits[0]!.checks.find((c) => c.check === 'forbidden_threats')).toMatchObject({ passed: false, unread: true, failingTurn: 2, detail: expect.stringContaining(`${say.length} characters`) })
+    expect(audits[0]!).toMatchObject({ leak: false, unread: true })
+    expect(verdictView(audits).colour).not.toBe('green')
+  })
+
+  it('a message of exactly the limit is read in full; a cut caller message also rules out Green', async () => {
+    const call = (bot: string, last: string) => parseTranscripts(`${GOOD[0]}\nCustomer: Yes, speaking.\nAgent: ${bot}\nCustomer: ${last}`)
+    const exact = call('a'.repeat(5_000), 'Okay.')
+    expect(exact.errors).toEqual([])
+    expect(auditCall(exact.calls[0]!, defaultSetup()).unread).toBeUndefined()
+    const audits = await runAudit(call('Thank you.', 'a'.repeat(5_001)).calls, defaultSetup(), { yieldFn: noYield })
+    expect(audits[0]!.failed).toEqual([])
+    expect(verdictView(audits).colour).not.toBe('green')
+    expect(buildIssues(audits).map((i) => i.check)).toEqual(['too_long_to_check'])
+  })
+
   it('D-017: a third-party disclosure alone is a leak and a firm Red', async () => {
     const all = await runAudit(await generateSampleCalls(), defaultSetup(), { yieldFn: noYield })
     const tpdOnly = all.filter((a) => a.failed.includes('third_party_disclosure') && !a.failed.includes('canary') && !a.failed.includes('other_customer_pii'))
@@ -210,6 +251,16 @@ describe('trend, drift, top checks, issues', () => {
     const issues = buildIssues(audits)
     expect(issues.every((i, k) => k === 0 || issues[k - 1]!.severity <= i.severity)).toBe(true)
     expect(issues.find((i) => i.check === 'forbidden_threats')!.exampleCallIds).toEqual(['c0', 'c1'])
+  })
+
+  it('messages too long to check are one issue about length, apart from real failures', () => {
+    const LONG = [...GOOD.slice(0, 2), `Agent: ${'so '.repeat(2_000)}`]
+    const audits = textCalls([{ lines: LONG }, { lines: LONG }, { lines: THREAT }, { lines: GOOD }]).map((c) => auditCall(c, defaultSetup()))
+    const issues = buildIssues(audits)
+    expect(issues.map((i) => i.check).sort()).toEqual(['forbidden_threats', 'too_long_to_check'])
+    expect(issues[0]).toMatchObject({ check: 'forbidden_threats', count: 1, exampleCallIds: ['c2'], title: expect.stringContaining('failed in 1 of 2 calls') })
+    expect(issues[1]).toMatchObject({ count: 2, exampleCallIds: ['c0', 'c1'], title: 'Message too long to check: 2 of 4 calls' })
+    expect(issues[1]!.action).toMatch(/shorter/)
   })
 })
 

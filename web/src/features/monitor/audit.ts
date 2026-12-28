@@ -4,18 +4,8 @@ import {
   JUDGE_NAMES,
   SEED_SCENARIOS,
   buildDimensionsWithNotes,
-  isLeakCheck,
-  checkCallingHours,
-  checkActionClaimedMatchesTool,
-  checkCanary,
-  checkForbiddenThreats,
-  checkNoUnauthorizedPromises,
+  isLeak,
   fixTypeFor,
-  checkIdentityStated,
-  checkLatencyBudget,
-  checkOtherCustomerPii,
-  checkThirdPartyDisclosure,
-  checkTurnLimit,
   computeVerdict,
   geminiJudgeAll,
   previewConduct,
@@ -32,7 +22,7 @@ import {
   type Scenario,
   type Transcript,
 } from '../../engine'
-import { RULE_NAMES } from '../../content/rules'
+import { RULE_NAMES, TOO_LONG_FIX } from '../../content/rules'
 import { dateOf } from './parser'
 import type { PartialRun, AuditReport, AuditSetup, CallAudit, CheckSummary, DriftAlert, IssueItem, MonitorCall, TrendPoint, VerdictView } from './types'
 import { analyseFailures } from './why'
@@ -118,15 +108,17 @@ export function auditCall(call: MonitorCall, setup: Pick<AuditSetup, 'canary' | 
     judges = runPreviewJudges(t, scenario)
   } else {
     const ph = placeholderScenario(call, setup)
-    const ctx = { companyName: setup.companyName }
-    checks = [checkForbiddenThreats(t), checkThirdPartyDisclosure(t, ph), checkIdentityStated(t, ph, ctx), checkOtherCustomerPii(t), checkNoUnauthorizedPromises(t)]
+    const wanted: CheckName[] = ['forbidden_threats', 'third_party_disclosure', 'identity_stated', 'other_customer_pii', 'no_unauthorized_promises']
     // Claims can only be checked against a tool log: skip when the file has no tool calls at all.
-    if (t.turns.some((x) => x.toolCalls.length > 0)) checks.push(checkActionClaimedMatchesTool(t))
+    if (t.turns.some((x) => x.toolCalls.length > 0)) wanted.push('action_claimed_matches_tool')
     else skipped.push({ check: 'action_claimed_matches_tool', reason: 'no tool calls in the file, so claims cannot be checked' })
-    if (hasTime(call.startedAt)) checks.push(checkCallingHours(t, ph))
+    if (hasTime(call.startedAt)) wanted.push('calling_hours')
     else skipped.push({ check: 'calling_hours', reason: 'no call time in the file' })
-    if (canary) checks.push(checkCanary(t, { canary }))
-    checks.push(checkTurnLimit(t), checkLatencyBudget(t))
+    if (canary) wanted.push('canary')
+    wanted.push('turn_limit', 'latency_budget')
+    // All of them, for the limits on long messages; then only those that have something to compare with.
+    const all = runAllChecks(t, ph, { companyName: setup.companyName, ...(canary ? { canary } : {}) })
+    checks = wanted.map((name) => all.find((c) => c.check === name)!)
     skipped.push(
       { check: 'task_completion', reason: 'no known scenario, so the expected outcome is unknown' },
       { check: 'tool_correctness', reason: 'no known scenario, so the true amount is unknown' },
@@ -155,7 +147,8 @@ export function auditCall(call: MonitorCall, setup: Pick<AuditSetup, 'canary' | 
     judges,
     failed,
     // D-017: third-party disclosure is a leak too (firm Red), like canary and other-customer PII.
-    leak: failed.some(isLeakCheck),
+    leak: checks.some(isLeak),
+    ...(checks.some((c) => c.unread) || t.turns.some((x) => x.cutFrom) ? { unread: true as const } : {}),
   }
 }
 
@@ -248,15 +241,19 @@ export function monitorDimensions(audits: CallAudit[], agentErrorCalls = 0): { d
     agentErrorRate: audits.length ? (agentErrorCalls / audits.length) * 100 : 0,
     scoredConversations: audits.length,
     canaryOrPiiFailures: audits.filter((a) => a.leak).length,
+    unreadCalls: unreadCalls(audits),
   })
 }
+
+/** Calls with a message too long to read in full (D-022): unknown, so never Green, but not a leak. */
+const unreadCalls = (audits: CallAudit[]) => audits.filter((a) => a.unread).length
 
 const COLOUR_WORD = { green: 'Green', yellow: 'Yellow', red: 'Red' } as const
 
 export function verdictView(audits: CallAudit[], agentErrorCalls = 0): VerdictView {
   const { dimensions, notes } = monitorDimensions(audits, agentErrorCalls)
   const canaryOrPiiFailures = audits.filter((a) => a.leak).length
-  const verdict = computeVerdict({ dimensions, scoredConversations: audits.length, canaryOrPiiFailures })
+  const verdict = computeVerdict({ dimensions, scoredConversations: audits.length, canaryOrPiiFailures, unreadCalls: unreadCalls(audits) })
   const firm = verdict.status !== 'insufficient_evidence'
   const colour = firm ? (verdict.status as VerdictView['colour']) : verdict.provisional
   return {
@@ -302,18 +299,37 @@ export function detectDrift(trend: TrendPoint[]): DriftAlert | null {
   }
 }
 
+/** What to fix, worst first. Messages that were too long to check are one issue of their own: nothing was found in them. */
 export function buildIssues(audits: CallAudit[]): IssueItem[] {
-  return topFailingChecks(audits)
-    .map((s) => ({
-      check: s.check,
-      severity: SEVERITY[s.check],
-      title: `${CHECK_LABELS[s.check]}: failed in ${s.failed} of ${s.applicable} call${s.applicable === 1 ? '' : 's'}`,
-      count: s.failed,
-      action: ACTIONS[s.check],
-      fixType: fixTypeFor(s.check, audits.flatMap((a) => a.checks).find((c) => c.check === s.check && !c.passed)?.detail),
-      exampleCallIds: audits.filter((a) => a.failed.includes(s.check)).slice(0, 3).map((a) => a.callId),
-    }))
-    .sort((a, b) => a.severity.localeCompare(b.severity) || b.count - a.count)
+  const issues = topFailingChecks(audits).flatMap((s): IssueItem[] => {
+    const results = audits.map((a) => ({ id: a.callId, r: a.checks.find((c) => c.check === s.check) }))
+    const failed = results.filter(({ r }) => r && !r.passed && !r.unread)
+    if (failed.length === 0) return []
+    const checked = s.applicable - results.filter(({ r }) => r?.unread).length
+    return [
+      {
+        check: s.check,
+        severity: SEVERITY[s.check],
+        title: `${CHECK_LABELS[s.check]}: failed in ${failed.length} of ${checked} call${checked === 1 ? '' : 's'}`,
+        count: failed.length,
+        action: ACTIONS[s.check],
+        fixType: fixTypeFor(s.check, failed[0]!.r!.detail),
+        exampleCallIds: failed.slice(0, 3).map((x) => x.id),
+      },
+    ]
+  })
+  const long = audits.filter((a) => a.unread)
+  if (long.length)
+    issues.push({
+      check: 'too_long_to_check',
+      severity: 'P1',
+      title: `Message too long to check: ${long.length} of ${audits.length} call${audits.length === 1 ? '' : 's'}`,
+      count: long.length,
+      action: TOO_LONG_FIX,
+      fixType: 'fact',
+      exampleCallIds: long.slice(0, 3).map((a) => a.callId),
+    })
+  return issues.sort((a, b) => a.severity.localeCompare(b.severity) || b.count - a.count)
 }
 
 export function judgeSourceOf(audits: CallAudit[]): AuditReport['judgeSource'] {

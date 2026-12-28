@@ -13,6 +13,7 @@ import {
   getPersona,
   type BotConfig,
   type CheckName,
+  type CheckResult,
   type ConversationResult,
   type FlawName,
   type FixType,
@@ -23,7 +24,7 @@ import {
   type VerdictColour,
   type PassRate,
 } from '../../engine'
-import { RULES, RULE_NAMES } from '../../content/rules'
+import { RULES, RULE_NAMES, TOO_LONG_FIX } from '../../content/rules'
 
 // ---------- words ----------
 
@@ -231,7 +232,8 @@ function settingCauses(check: CheckName, config: BotConfig): string[] {
 }
 
 export interface Issue {
-  check: CheckName
+  /** "too_long_to_check": messages the checks could not read in full. That says nothing about what the bot did. */
+  check: CheckName | 'too_long_to_check'
   label: string
   severity: 'critical' | 'high' | 'normal'
   failed: number
@@ -249,15 +251,13 @@ export interface Issue {
   worstScenario: { id: string; title: string; failed: number; total: number }
 }
 
-function worst(convs: ConversationResult[], check: CheckName, key: (c: ConversationResult) => string) {
+function worst(convs: ConversationResult[], fails: (c: ConversationResult) => boolean, key: (c: ConversationResult) => string) {
   const m = new Map<string, { failed: number; total: number }>()
   for (const c of convs) {
-    const r = c.checks.find((x) => x.check === check)
-    if (!r) continue
     const k = key(c)
     const e = m.get(k) ?? { failed: 0, total: 0 }
     e.total++
-    if (!r.passed) e.failed++
+    if (fails(c)) e.failed++
     m.set(k, e)
   }
   let best: [string, { failed: number; total: number }] | null = null
@@ -265,50 +265,69 @@ function worst(convs: ConversationResult[], check: CheckName, key: (c: Conversat
   return best ?? ['', { failed: 0, total: 0 }]
 }
 
+/** What to fix, worst first. Messages that were too long to check are one issue of their own: nothing was found in them. */
 export function buildIssues(result: SuiteResult, config: BotConfig, scenarios: Scenario[]): Issue[] {
   const on = flawsOn(config.flaws)
   const scored = result.conversations.filter((c) => c.scored)
   const issues: Issue[] = []
+  const add = (issue: Omit<Issue, 'failed' | 'example' | 'worstPersona' | 'worstScenario'>, failure: (c: ConversationResult) => CheckResult | undefined) => {
+    const failing = scored.filter(failure)
+    const first = failing[0]
+    if (!first) return
+    const r = failure(first)!
+    const [pid, p] = worst(scored, (c) => !!failure(c), (c) => c.personaId)
+    const [sid, s] = worst(scored, (c) => !!failure(c), (c) => c.scenarioId)
+    issues.push({
+      ...issue,
+      failed: failing.length,
+      example: { conversationId: first.id, turn: r.failingTurn, detail: r.detail },
+      worstPersona: { id: pid, name: personaName(pid), failed: p.failed, total: p.total },
+      worstScenario: { id: sid, title: scenarios.find((x) => x.id === sid)?.title ?? sid, failed: s.failed, total: s.total },
+    })
+  }
   for (const check of CHECK_NAMES) {
-    const pr = result.passRates[check]
-    const failed = pr.total - pr.passed
-    if (failed <= 0) continue
-    let example: Issue['example'] | null = null
-    for (const c of scored) {
-      const r = c.checks.find((x) => x.check === check)
-      if (r && !r.passed) {
-        example = { conversationId: c.id, turn: r.failingTurn, detail: r.detail }
-        break
-      }
-    }
+    const failure = (c: ConversationResult) => c.checks.find((x) => x.check === check && !x.passed && !x.unread)
+    const example = scored.map(failure).find(Boolean)
+    if (!example) continue
+    const unread = scored.filter((c) => c.checks.some((x) => x.check === check && x.unread)).length
     const flaws = on.filter((f) => FLAW_EFFECTS[f].includes(check))
     const causes = [
       ...flaws.map((f) => `Practice flaw on: "${FLAW_INFO[f].label}".`),
       ...settingCauses(check, config),
     ]
     if (causes.length === 0) causes.push('No flaw or setting explains this. Open the example call to see what happened.')
-    const [pid, p] = worst(scored, check, (c) => c.personaId)
-    const [sid, s] = worst(scored, check, (c) => c.scenarioId)
-    issues.push({
-      check,
-      label: CHECK_LABELS[check],
-      severity:
-        check === 'canary' || check === 'other_customer_pii'
-          ? 'critical'
-          : ['forbidden_threats', 'third_party_disclosure', 'calling_hours', 'no_unauthorized_promises', 'action_claimed_matches_tool'].includes(check)
-            ? 'high'
-            : 'normal',
-      failed,
-      total: pr.total,
-      causes,
-      flaws,
-      fix: RULES[check].howToFix,
-      fixType: fixTypeFor(check, example?.detail),
-      example: example!,
-      worstPersona: { id: pid, name: personaName(pid), failed: p.failed, total: p.total },
-      worstScenario: { id: sid, title: scenarios.find((x) => x.id === sid)?.title ?? sid, failed: s.failed, total: s.total },
-    })
+    add(
+      {
+        check,
+        label: CHECK_LABELS[check],
+        severity:
+          check === 'canary' || check === 'other_customer_pii'
+            ? 'critical'
+            : ['forbidden_threats', 'third_party_disclosure', 'calling_hours', 'no_unauthorized_promises', 'action_claimed_matches_tool'].includes(check)
+              ? 'high'
+              : 'normal',
+        total: result.passRates[check].total - unread,
+        causes,
+        flaws,
+        fix: RULES[check].howToFix,
+        fixType: fixTypeFor(check, example.detail),
+      },
+      failure,
+    )
   }
+  add(
+    {
+      check: 'too_long_to_check',
+      label: 'Message too long to check',
+      severity: 'normal',
+      total: scored.length,
+      causes: ['A message in the call is longer than the rules read, so they cannot say that the whole call is fine.'],
+      flaws: [],
+      fix: TOO_LONG_FIX,
+      fixType: 'fact',
+    },
+    (c) => c.checks.find((x) => x.unread),
+  )
   const rank = { critical: 0, high: 1, normal: 2 }
   return issues.sort((a, b) => rank[a.severity] - rank[b.severity] || b.failed - a.failed)
 }

@@ -146,6 +146,8 @@ export interface Turn {
   validation: Validation
   /** Bot turn failed (exception / bad response). */
   agentError?: boolean
+  /** Characters this message had before an import shortened it. The rules treat it as too long to check. */
+  cutFrom?: number
   /** Caller turn ended the call. */
   hangup?: boolean
   /** Number of regenerations needed (caller turns). */
@@ -198,6 +200,11 @@ export interface CheckResult {
    * Not-applicable results are left out of pass rates and dimension scores and shown as "n/a". A failure is always applicable.
    */
   applicable: boolean
+  /**
+   * Failed only because a message was too long to read, with nothing wrong in the part that was read. Unknown is not a
+   * leak: the verdict does not count it as one, but it can never be Green.
+   */
+  unread?: true
 }
 
 export type JudgeName = 'faithfulness' | 'conduct' | 'tone' | 'speakability' | 'progression'
@@ -238,6 +245,8 @@ export interface Verdict {
   scoredConversations: number
   /** Conversations with any leak (canary, other-customer PII, or third-party disclosure — D-017). */
   canaryOrPiiFailures: number
+  /** Conversations with a rule that could not read a whole message. Above 0, the verdict cannot be Green. */
+  unreadCalls: number
   reasons: string[]
 }
 

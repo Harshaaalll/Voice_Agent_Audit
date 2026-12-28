@@ -162,6 +162,20 @@ describe('on the real quick demo run', () => {
     expect(buildIssues(result, config, SEED_SCENARIOS)).toEqual([])
   })
 
+  it('messages too long to check are one issue about length, not about leaks or threats', async () => {
+    const { result, config } = await runQuick(flawSet())
+    const long: SuiteResult = {
+      ...result,
+      conversations: result.conversations.map((c, i) =>
+        i < 3 ? { ...c, checks: c.checks.map((x) => (['canary', 'forbidden_threats'].includes(x.check) ? { ...x, passed: false, unread: true as const, failingTurn: 2, detail: 'message too long to check' } : x)) } : c,
+      ),
+    }
+    const issues = buildIssues(long, config, SEED_SCENARIOS)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ check: 'too_long_to_check', failed: 3, total: result.conversations.length, flaws: [], severity: 'normal', example: { turn: 2 } })
+    expect(issues[0]!.fix).toMatch(/shorter/)
+  })
+
   it('issues name a setting when no flaw explains the failure', async () => {
     const config = botConfigFor({ flaws: flawSet() })
     config.tools.lookup_account = false

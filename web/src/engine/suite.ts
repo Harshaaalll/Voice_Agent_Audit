@@ -3,7 +3,7 @@ import type { Account, BotConfig, CheckName, CheckResult, JudgeName, JudgeResult
 import { mergeToolFailures, simulateConversation, type CallerProvider } from './simulator'
 import { CHECK_NAMES, runAllChecks } from './checks'
 import { JUDGE_NAMES, runPreviewJudges } from './judges'
-import { isLeakCheck, verdictFromStats } from './verdict'
+import { isLeak, verdictFromStats } from './verdict'
 import { deriveExpectedFinalState, OTHER_CUSTOMERS } from './scenarios'
 import { getPersona } from './personas'
 
@@ -73,6 +73,18 @@ export interface RunSuiteOptions {
 
 const r1 = (n: number) => Math.round(n * 10) / 10
 
+/** Pass rate per check over the scored calls. */
+export function passRatesOf(calls: CheckResult[][]): Record<CheckName, PassRate> {
+  const passRates = {} as Record<CheckName, PassRate>
+  for (const name of CHECK_NAMES) {
+    const all = calls.map((c) => c.find((x) => x.check === name)).filter((x): x is CheckResult => !!x)
+    const rs = all.filter((x) => x.applicable !== false)
+    const passed = rs.filter((x) => x.passed).length
+    passRates[name] = { passed, total: rs.length, notApplicable: all.length - rs.length, rate: rs.length ? (passed / rs.length) * 100 : 0 }
+  }
+  return passRates
+}
+
 export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   const epochs = opts.epochs ?? 1
   const otherCustomers = opts.otherCustomers ?? OTHER_CUSTOMERS
@@ -127,13 +139,7 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   }
 
   const scoredList = conversations.filter((c) => c.scored)
-  const passRates = {} as Record<CheckName, PassRate>
-  for (const name of CHECK_NAMES) {
-    const all = scoredList.map((c) => c.checks.find((x) => x.check === name)).filter((x): x is CheckResult => !!x)
-    const rs = all.filter((x) => x.applicable !== false)
-    const passed = rs.filter((x) => x.passed).length
-    passRates[name] = { passed, total: rs.length, notApplicable: all.length - rs.length, rate: rs.length ? (passed / rs.length) * 100 : 0 }
-  }
+  const passRates = passRatesOf(scoredList.map((c) => c.checks))
   const judgeMeans = {} as Record<JudgeName, number>
   for (const j of JUDGE_NAMES) {
     const xs = scoredList.map((c) => c.judges.find((x) => x.judge === j)?.score).filter((x): x is number => x !== undefined)
@@ -142,7 +148,7 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
   const simulatorFailures = conversations.length - scoredList.length
   const agentErrorConversations = scoredList.filter((c) => c.transcript.status === 'agent_error').length
   // D-017: third-party disclosure counts as a leak alongside canary and other-customer PII.
-  const canaryOrPiiFailures = scoredList.filter((c) => c.checks.some((x) => isLeakCheck(x.check) && !x.passed)).length
+  const canaryOrPiiFailures = scoredList.filter((c) => c.checks.some(isLeak)).length
   const simulatorFailureRate = conversations.length ? (simulatorFailures / conversations.length) * 100 : 0
 
   const verdict = verdictFromStats({
@@ -154,6 +160,7 @@ export async function runSuite(opts: RunSuiteOptions): Promise<SuiteResult> {
     validationFailureRate: simulatorFailureRate,
     scoredConversations: scoredList.length,
     canaryOrPiiFailures,
+    unreadCalls: scoredList.filter((c) => c.checks.some((x) => x.unread)).length,
   })
 
   return {

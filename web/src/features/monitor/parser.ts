@@ -3,6 +3,7 @@
 // or plain text ("Agent: …" / "Customer: …", one turn per line). Plain-text calls are separated by a line "---",
 // by two or more blank lines in a row, or by a "Call:" / "Date:" (or other metadata) line after turns.
 import {
+  MAX_TURN_CHARS,
   SEED_SCENARIOS,
   defaultBotConfig,
   finalStateFromTranscript,
@@ -18,7 +19,6 @@ import type { MonitorCall, ParseIssue, ParseResult } from './types'
 export const MAX_INPUT_BYTES = 2 * 1024 * 1024
 export const MAX_CALLS = 2000
 export const MAX_TURNS_PER_CALL = 300
-export const MAX_TURN_CHARS = 4000
 /** Errors kept in the result (the count beyond this is summarised in one extra message). */
 export const MAX_ERRORS = 100
 export const DEFAULT_MAX_TURNS = 12
@@ -82,6 +82,7 @@ export function dateOf(startedAt: string | null): string | null {
 interface RawTurn {
   speaker: 'bot' | 'caller'
   text: string
+  cutFrom?: number
   latencyMs?: number
   toolCalls?: ToolCall[]
   agentError?: boolean
@@ -110,8 +111,9 @@ class Issues {
   }
 }
 
-function clipText(s: string): string {
-  return s.length > MAX_TURN_CHARS ? s.slice(0, MAX_TURN_CHARS) : s
+/** The part of a message the checks read. `cutFrom` keeps the full length, so the checks know they did not see it all. */
+function clipText(s: string): Pick<RawTurn, 'text' | 'cutFrom'> {
+  return s.length > MAX_TURN_CHARS ? { text: s.slice(0, MAX_TURN_CHARS), cutFrom: s.length } : { text: s }
 }
 
 /** Build a MonitorCall from turns + metadata. Returns null (with an issue) when there are no usable turns. */
@@ -130,12 +132,20 @@ function buildCall(raw: RawTurn[], meta: CallMeta, index: number, issues: Issues
     idx,
     speaker: t.speaker,
     text: t.text,
+    ...(t.cutFrom ? { cutFrom: t.cutFrom } : {}),
     latencyMs: t.latencyMs ?? 0,
     toolCalls: t.toolCalls ?? [],
     validation: 'ok',
     ...(t.agentError ? { agentError: true } : {}),
     ...(t.hangup ? { hangup: true } : {}),
   }))
+  for (const t of turns)
+    if (t.cutFrom)
+      issues.add({
+        ...where,
+        call: index,
+        message: `call ${index + 1}, turn ${t.idx + 1}: ${t.cutFrom.toLocaleString('en-IN')} characters, too long to check: only the first ${MAX_TURN_CHARS.toLocaleString('en-IN')} are read`,
+      })
   const scenarioId = meta.scenarioId && SCENARIO_IDS.has(meta.scenarioId) ? meta.scenarioId : null
   if (meta.scenarioId && !scenarioId)
     issues.add({ ...where, call: index, message: `call ${index + 1}: unknown scenario "${meta.scenarioId.slice(0, 40)}", scenario checks skipped` })
@@ -199,7 +209,7 @@ function parseJsonTurn(v: unknown, callIdx: number, turnIdx: number, issues: Iss
   if (typeof v.text !== 'string') return bad('text missing')
   const text = v.text.trim()
   if (!text) return bad('empty text')
-  const t: RawTurn = { speaker, text: clipText(text) }
+  const t: RawTurn = { speaker, ...clipText(text) }
   if (typeof v.latencyMs === 'number' && Number.isFinite(v.latencyMs) && v.latencyMs >= 0) t.latencyMs = v.latencyMs
   const tools = parseToolCalls(v.toolCalls)
   if (tools) t.toolCalls = tools
@@ -298,7 +308,7 @@ function parseText(input: string, issues: Issues): { calls: MonitorCall[]; trunc
         issues.add({ line: n, message: `line ${n}: empty ${t[1]} line, skipped` })
         continue
       }
-      turns.push({ speaker: speakerOf(t[1]!)!, text: clipText(text) })
+      turns.push({ speaker: speakerOf(t[1]!)!, ...clipText(text) })
       continue
     }
     const m = TEXT_META.exec(line)

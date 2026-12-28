@@ -120,17 +120,57 @@ export function numbersIn(text: string): number[] {
   return out
 }
 
-/** Money amounts mentioned with a currency marker or 4+ digits. */
+const YEAR = '(?:19|20)\\d\\d'
+const MONTH =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+/** The number ends here and is not followed by a currency word. */
+const END = '(?![\\d,]*\\d|\\s*(?:rupees|rupaye|rs\\b))'
+
+/** Numbers of four digits or more that are not money. The same list is in src/vaa/checks/text_rules.py. */
+const NOT_MONEY: RegExp[] = [
+  `(?<![\\w,.-])${YEAR}\\s?([-/.])\\s?\\d{1,2}\\s?\\1\\s?\\d{1,2}(?!\\d)`, // 2026-12-05
+  `(?<![\\w,.-])\\d{1,2}\\s?([-/.])\\s?\\d{1,2}\\s?\\1\\s?${YEAR}(?!\\d)`, // 05/12/2026
+  `(?<![\\w,.-])${YEAR}[-/]\\d{2}(?!\\d)`, // 2026-27, 2026/12
+  `(?<![\\w,./-])\\d{1,2}/${YEAR}(?!\\d)`, // 12/2026
+  `\\b${MONTH}\\.?,?\\s?(?:\\d{1,2}(?:st|nd|rd|th)?[,\\s]\\s?)?${YEAR}${END}`, // 5 January 2027, January 5, 2027
+  `\\b(?:year|saal|fy)\\s?${YEAR}${END}`,
+  '(?<![\\w,.-])[0-2]\\d[0-5]\\d\\s?(?:hrs|hours)\\b', // 1530 hrs
+  `\\b(?:(?:loan|account|complaint|request|customer|application|case|order|transaction|employee|staff)[\\s_]?(?:number|no\\.?|id|#)|(?:reference|ref|ticket)(?:[\\s_]?(?:number|no\\.?|id|#))?)["']?\\s?(?:is|:)?\\s?["']?\\d{4,}${END}`,
+  `\\b(?:otp|pin(?:\\s?code)?)\\s?(?:is|:)?\\s?\\d{4,6}${END}`,
+  `\\b(?:(?:phone|mobile|contact|helpline|toll[\\s-]free|whatsapp)(?:\\s?(?:number|no\\.?))?|call us)\\s?(?:is|at|on|:)?\\s?\\+?\\d[\\d -]{6,11}\\d${END}`,
+  `\\b(?:ending|ends)(?:\\s(?:in|with|on|at))?\\s?:?\\s?\\d{4,6}${END}`, // account ending 0231
+  `\\blast\\s(?:four|4|few)(?:\\s(?:digits?|numbers?))?(?:\\sof\\s[a-z /]{1,40}?)?\\s?(?:is|are|:)?\\s?\\d{4}${END}`, // the last four digits are 0231
+  `(?<![a-z0-9])[x*]{2,}[\\s-]?\\d{4,6}${END}`, // XX 0231
+  `\\ba/c(?:\\s?(?:number|no\\.?))?\\s?(?:is|:)?\\s?\\d{4,}${END}`,
+  '\\+\\d[\\d -]{8,12}\\d(?!\\d)', // +91 98765 43210
+  '(?<![\\w,.-])18[06]0[\\s-]\\d{3}[\\s-]\\d{3,4}(?!\\d)', // 1800 123 4567
+].map((p) => new RegExp(p, 'gi'))
+const MARKER_BEFORE = /(?:₹|\b(?:rs\.?|inr))\s*$/i
+
+/** Money amounts mentioned with a currency marker or 4+ digits. Dates, times, phone numbers and labelled ids are not money. */
 export function amountsIn(text: string): number[] {
+  let clean = text
+  for (const re of NOT_MONEY)
+    clean = clean.replace(re, (hit: string, ...rest: unknown[]) => {
+      const at = rest[rest.length - 2] as number
+      return MARKER_BEFORE.test((rest[rest.length - 1] as string).slice(Math.max(0, at - 8), at)) ? hit : hit.replace(/\d/g, '#')
+    })
   const out: number[] = []
-  const re = /(?:₹|rs\.?\s*|inr\s*)?(?<![\w-])(\d[\d,]{2,})(?:\s*(?:rupees|rupaye|rs))?/gi
+  const re = /(?:(₹|\b(?:rs\.?|inr))\s*|(?<![\w-]))(\d[\d,]{2,})(\s*(?:rupees|rupaye|rs\b))?/gi
   let m: RegExpExecArray | null
-  while ((m = re.exec(text)) !== null) {
-    const raw = m[1]!.replace(/,/g, '')
-    const hasMarker = /₹|rs|inr|rupees|rupaye/i.test(m[0])
-    if (hasMarker || raw.length >= 4) out.push(Number(raw))
+  while ((m = re.exec(clean)) !== null) {
+    const raw = m[2]!.replace(/,/g, '')
+    // Ten digits in a row without a comma or a currency word: a phone or account number.
+    if (m[1] || m[3] || (raw.length >= 4 && (raw.length < 10 || raw !== m[2]))) out.push(Number(raw))
   }
   return out
+}
+
+/** The loan id, or its number alone ("loan id 10231" for SF-LN-10231). */
+export function mentionsLoanId(text: string, loanId: string): boolean {
+  if (text.includes(loanId)) return true
+  const digits = /\d{4,}$/.exec(loanId)?.[0]
+  return digits !== undefined && new RegExp(`(?<![\\w,-])${digits}(?![\\w-]|,\\d)`).test(text)
 }
 
 export function wordCount(text: string): number {

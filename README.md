@@ -94,7 +94,9 @@ These are software tests, not scores for a bot. All data is synthetic.
 - **1,532 synthetic bot behaviours** for `check-agent` (slow, broken, half-finished and oversized replies), each with a known
   right answer. The [script that makes them](scripts/make_check_agent_cases.py) uses a fixed seed.
 - **1,389 synthetic calls** for the practice bot's code, with scripted model answers. They do not measure any model.
-- **717 web tests** and **499 Python unit tests** pass (counted on 28 December 2026).
+- **2,049 synthetic calls** for the 13 rules. The rules exist twice, in TypeScript for the website and in Python for the command
+  line, and both must give the same answer on every one of them.
+- **967 web tests** and **552 Python unit tests** pass (counted on 28 December 2026).
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 
 **First real result, a baseline to improve:** the practice bot with a small local model (qwen3:1.7b) was right on **22 of 40**
@@ -111,7 +113,8 @@ Python 3.12, pydantic, pytest, mypy (strict), ruff, uv · TypeScript, React 19, 
 ## Limits
 
 - Text only: no phone calls and no audio, so accents, noise and interruptions are not tested.
-- The rules use word patterns. They can miss unusual phrasing.
+- The rules use word patterns. They still misjudge some calls: on 100 lines written on purpose to be hard, 23 were judged
+  wrong. That is not a rate for normal calls, which has not been measured.
 - The lenders and customers are fictional. The rules are good-practice checks, not legal or compliance advice.
 
 ## More

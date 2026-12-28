@@ -7,7 +7,8 @@ Targets:
   test-unit                 offline unit suite (sockets to non-loopback hosts blocked), < 60 s
   eval-smoke                tests marked eval_smoke (recorded, no live calls); `test-smoke` is an alias
   test-legacy               legacy tests, one process per file, slow tests excluded
-  test-slow                 tests marked slow (the ~2-4 min legacy fuzz test), one process per file
+  test-slow                 tests marked slow: big hostile texts in tests/unit, and the ~2-4 min legacy fuzz test
+                            (legacy: one process per file)
   test                      test-unit + test-legacy
   test-full                 test-unit + test-legacy + test-slow
   rerecord                  re-record cassettes: unit tests with the network guard OFF and VCR_RECORD_MODE=all.
@@ -47,6 +48,10 @@ def _legacy(marker: str = "not slow") -> list[list[str]]:
     return [[PY, "-m", "pytest", f.relative_to(ROOT).as_posix(), "-q", "-m", marker] for f in files]
 
 
+def _slow() -> list[list[str]]:
+    return [[PY, "-m", "pytest", "tests/unit", "-m", "unit and slow", "-q"], *_legacy("slow")]
+
+
 def _env(target: str) -> dict[str, str] | None:
     if target != "rerecord":
         return None
@@ -57,11 +62,11 @@ def run(target: str) -> int:
     if target == "test-legacy":
         cmds = _legacy()
     elif target == "test-slow":
-        cmds = _legacy("slow")
+        cmds = _slow()
     elif target == "test":
         cmds = TARGETS["test-unit"] + _legacy()
     elif target == "test-full":
-        cmds = TARGETS["test-unit"] + _legacy() + _legacy("slow")
+        cmds = TARGETS["test-unit"] + _legacy() + _slow()
     elif target == "rerecord":
         cmds = [[PY, "-m", "pytest", "tests/unit", "-m", "unit", "-q"]]
     elif target in TARGETS:
