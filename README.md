@@ -62,6 +62,14 @@ The default `mock` backend is a keyword rule engine for plumbing tests. It ignor
 its quality numbers are meaningless; only prompt-size numbers (token counts) are real, and those are
 chars/4 estimates unless the provider reports usage.
 
+## Check that a bot is ready to be tested
+    vaa check-agent http://localhost:8080 [--timeout 30] [--out reports/check-agent.html]
+    python -m vaa_reference_agent     # in another terminal: our own practice bot on :8080, if you have none yet
+
+Checks that the bot is awake, can start a fresh call and answers 3 sample messages in the right format and in time, and
+says how to fix what is not. Exit code 0 ready, 1 not ready, 2 usage error. This only checks that we can talk to the bot,
+not how good or safe its answers are. The bot needs three routes: [contract](docs/ARCHITECTURE.md#3-agent-adapter-contract-v1).
+
 ## Environment variables
 
 - `VAA_BACKEND`: agent backend, `mock` (default, plumbing only), `ollama` or `gemini`.

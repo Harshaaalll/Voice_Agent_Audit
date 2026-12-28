@@ -5,7 +5,7 @@ description = "Evaluation kit for a synthetic Hinglish payment-reminder voice ag
 requires-python = ">=3.12"
 license = {text = "MIT"}
 keywords = ["llm-evaluation", "voice-agent", "hinglish", "rag", "llm-as-judge"]
-dependencies = ["requests>=2.31", "pyyaml>=6.0"]
+dependencies = ["requests>=2.31", "pyyaml>=6.0", "pydantic>=2"]
 
 [project.optional-dependencies]
 dev = [

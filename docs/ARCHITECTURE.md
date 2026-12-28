@@ -73,8 +73,23 @@ flowchart LR
 - `POST /turn` request `{schema_version: "1", conversation_id, history: [{role, text}], user_utterance, scenario_context}` → response `{agent_utterance, tool_calls: [{name, args, result?}], end_call: bool, latency_ms}`.
 - `POST /reset {conversation_id}` → `{ok: true}`. `GET /healthz`.
 - Errors: non-2xx or invalid JSON = agent error on that turn (counted against the agent, recorded separately from simulator failures).
-- `vaa check-agent URL`: conformance check (health, reset, 3 scripted turns, schema validation, timeout 30 s per turn).
+- Replies are read strictly: `"true"` is not a bool, `"12"` is not a number, a bool is not a number, `latency_ms` is
+  required and 0 or more, tool-call `name` is not empty, no NaN/Infinity. Unknown extra fields are ignored. A reply may
+  be up to 1 MB (1,048,576 bytes) and 100 levels deep.
 - Schemas are pydantic models in `vaa/adapter/schema.py`; `schema_version` bumps on any breaking change.
+- **Exists:** `vaa check-agent URL [--timeout SECONDS] [--out PATH]` (`src/vaa/adapter/`) checks the connection only
+  (D-020). Five rows, each pass, fix or not checked: health (status 200), reset (`{"ok": true}`), answers (3 scripted
+  `/turn` messages get a 2xx reply), format (replies match the contract), time (each reply within the limit, default
+  30 s). Ready only when all five pass. Exit code 0 ready, 1 not ready, 2 usage error. It writes one self-contained
+  page, by default `reports/check-agent.html`.
+  - The first message is an opening turn: empty `user_utterance` and `history`. Later turns carry the real history. When
+    a reply sets `end_call` early, the remaining messages go out under a fresh `conversation_id`.
+  - Cannot connect (refused, no such host, TLS failure, or no connection within the limit): the other four rows are not
+    checked. Any other health failure does not stop the rest. After a message times out, no more messages are sent.
+  - The limit is a total per request, from name lookup to the last byte: each request runs in its own thread, and at the
+    deadline the caller stops waiting and shuts the socket down. All bytes of a reply are counted and reading stops at
+    2 MB (headers and chunk sizes included), whatever the framing claims. No proxies, redirects, cookies or retries.
+  - Credentials and a query in the URL are sent to the bot but never shown.
 
 ## 4. Reference agent (`src/vaa_reference_agent/`)
 - Fictional lender "Sunrise Finance" (synthetic; listed in `docs/DATA_CARD.md`). In-memory account state per conversation.

@@ -17,6 +17,13 @@ real collections calls.
 | `data/transcripts.jsonl` | 160 | `vaa transcripts` (`src/vaa_legacy/transcripts.py`, seed 11; templates with planted note defects) | planted defects; the agent's tool call and note are in each row |
 | `data/translations.jsonl` | 60 | `vaa tgen` (English source, Hinglish reference and candidate) | `facts` list (amounts, dates) the candidate must keep |
 | `data/human_labels.jsonl` | - | written by the repo owner with `vaa label` over the transcripts | human labels; frozen as legacy, not used by v1 calibration (ARCHITECTURE.md) |
+| `evals/datasets/check_agent_cases.jsonl` | 1,532 | `scripts/make_check_agent_cases.py` (fixed seed 21) | expected state of each `vaa check-agent` row, known from the fault put in |
+
+Each check-agent case is a made-up **bot behaviour** (a wrong status, a missing or wrong field, broken or endless HTTP, a
+slow or stalled reply, or a mix), not a conversation. It tests our checker; it says nothing about real bots. There are
+1,532 cases in total, and 1,126 when the message number is ignored (the same fault on message 1, 2 and 3 is three cases
+in the first count and one in the second). By family: 175 healthy variants, 47 health, 85 reset, 339 one format fault,
+230 two wrong fields in one reply, 96 no usable answer, 30 too slow, 530 faults in several steps.
 
 Each scenario row holds a persona (name, intent, language style, fictional account), a clean borrower line, the same
 line with simulated speech-to-text noise (`borrower_noisy`: each word has a 15 % chance of being corrupted) and the expected decision.

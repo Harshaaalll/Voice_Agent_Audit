@@ -15,3 +15,4 @@ results/*.db
 *.mp3
 results/tts/
 
+reports/check-agent.html

@@ -38,3 +38,10 @@ were added. The n < 30 evidence rule still counts conversations.
 The agent stub moves from `src/vaa/agent` to `src/vaa_reference_agent`, with no alias for the old path. The tool
 (`vaa`) and the bot it tests stay separate: neither package imports the other (enforced by a unit test), so the harness
 only sees the agent over HTTP, like any other agent. Matches `docs/ARCHITECTURE.md` section 4.
+
+## D-020 `vaa check-agent` checks the connection only (2026-12-28)
+It answers one question: can we talk to this bot? It never says how good or safe the answers are, and the report says so.
+- Three states: pass, fix, not checked. What we could not see is "not checked", never a pass and never the bot's fault.
+  The total is always 5, and a bot is ready only when all five pass.
+- No raw bot text in the terminal or the report: only our own field names, types and status codes. Bot replies can hold
+  personal data or hostile text, and a report gets shared. Credentials and the query in the address are not shown either.

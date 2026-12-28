@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Check any bot
+- `vaa check-agent URL [--timeout SECONDS] [--out PATH]`: is this bot ready to be tested? Five checks over HTTP (health,
+  reset, 3 sample messages, reply format, reply time), each pass, fix or not checked, with how to fix it. Prints the
+  result and writes one HTML page (`reports/check-agent.html`). Exit code 0 ready, 1 not ready, 2 usage error. It checks
+  the connection only, not how good or safe the answers are (D-020).
+- Adapter contract v1 as strict pydantic models in `src/vaa/adapter/`; `pydantic>=2` is now a core dependency.
+- Synthetic dataset of 1,532 bot behaviours, `evals/datasets/check_agent_cases.jsonl`, written by
+  `scripts/make_check_agent_cases.py`; the unit suite runs all of them.
+
 ### Layout
 - The reference agent stub moved from `src/vaa/agent` to its own package `src/vaa_reference_agent` (D-019); run it with
   `python -m vaa_reference_agent`. No behaviour change. A unit test keeps the two packages from importing

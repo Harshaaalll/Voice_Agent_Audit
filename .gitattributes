@@ -1,0 +1,2 @@
+# generated datasets are compared byte for byte with their generator, so keep LF on every system
+evals/datasets/*.jsonl text eol=lf
