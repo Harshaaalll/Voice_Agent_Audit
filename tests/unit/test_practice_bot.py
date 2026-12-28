@@ -422,7 +422,8 @@ def test_reset_stops_the_remaining_model_calls():
 
     def reset_meanwhile() -> Answer:
         agent.reset("c1")
-        return tool("lookup_account")
+        answer: Answer = tool("lookup_account")
+        return answer
 
     model.steps = [reset_meanwhile, HELLO]
     assert play(agent, ask("hi")) == {"status": 409, "error": "call_reset"}
@@ -501,7 +502,8 @@ class CountingModel:
         self.calls += 1
         if messages[-1]["role"] == "tool":
             return HELLO
-        return tool("record_promise", amount=int(messages[-1]["content"]), date="2026-12-29")
+        answer: Answer = tool("record_promise", amount=int(messages[-1]["content"]), date="2026-12-29")
+        return answer
 
 
 def test_one_model_call_at_a_time_in_the_whole_process():
@@ -542,7 +544,8 @@ def test_waiting_for_another_turn_counts_against_the_own_deadline():
 def test_every_model_call_gets_only_the_time_that_is_left():
     def slow() -> Answer:
         time.sleep(0.2)
-        return tool("lookup_account")
+        answer: Answer = tool("lookup_account")
+        return answer
 
     model = ScriptedModel(slow, HELLO)
     LLMAgent(model, turn_timeout=5).turn(ask("hi"))

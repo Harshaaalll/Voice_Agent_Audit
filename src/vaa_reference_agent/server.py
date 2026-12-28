@@ -114,7 +114,8 @@ class _Handler(BaseHTTPRequestHandler):
         that was pointed at this computer (DNS rebinding). Raises _HTTPError(403)."""
         hosts = self.headers.get_all("Host") or []
         host = _authority(hosts[0].strip(), "http") if len(hosts) == 1 else None
-        if hosts and is_loopback(str(self.server.server_address[0])) and (host is None or not is_loopback(host[0])):
+        bound = cast(str, cast(_Server, self.server).server_address[0])
+        if hosts and is_loopback(bound) and (host is None or not is_loopback(host[0])):
             raise _HTTPError(HTTPStatus.FORBIDDEN, "this address is not allowed")
         if self.command != "POST":
             return
