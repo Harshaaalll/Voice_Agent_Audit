@@ -95,7 +95,7 @@ def test_total_deadline_holds_for_a_silent_or_dripping_bot(mode: str):
 
 
 def test_a_reset_before_the_limit_is_not_a_timeout_but_one_after_it_is():
-    class Resets(FakeBot):
+    class Resets(FakeBot):  # type: ignore[misc]  # mypy sees the helper module as Any
         takes = 0.0
 
         def send(self, method: str, url: str, body: bytes | None, timeout: float) -> RawReply:
@@ -148,7 +148,7 @@ def test_nobody_listening_and_tls_to_a_plain_port_count_as_not_connected():
 def test_localhost_does_not_pay_for_the_wrong_ip_version(monkeypatch: pytest.MonkeyPatch):
     """Windows needs 2 s to give up on ::1; that must not be counted as the bot's reply time."""
     tried: list[tuple[str, float]] = []
-    connect = client_module.create_connection
+    connect = urllib3.util.connection.create_connection
 
     def spy(address: tuple[str, int], timeout: float, **kwargs: Any) -> Any:
         tried.append((address[0], timeout))

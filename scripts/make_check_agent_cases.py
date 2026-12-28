@@ -112,22 +112,28 @@ GOOD_RESET: list[Step] = [
     {"delay": 1.0},
 ]
 
+
+def _each(field: str, *values: Any) -> list[Step]:
+    """One step per value: the usual reply with `field` set to that value."""
+    return [{"set": {field: value}} for value in values]
+
+
 BAD_FIELDS: dict[str, list[Step]] = {
     "agent_utterance": [
         {"remove": ["agent_utterance"]},
-        *({"set": {"agent_utterance": v}} for v in (None, True, 7, 1.5, [], ["Namaste"], {}, {"text": "Namaste"})),
+        *_each("agent_utterance", None, True, 7, 1.5, [], ["Namaste"], {}, {"text": "Namaste"}),
     ],
     "end_call": [
         {"remove": ["end_call"]},
-        *({"set": {"end_call": v}} for v in (None, "true", "false", "", 0, 1, 1.0, [], {}, {"value": False})),
+        *_each("end_call", None, "true", "false", "", 0, 1, 1.0, [], {}, {"value": False}),
     ],
     "latency_ms": [
         {"remove": ["latency_ms"]},
-        *({"set": {"latency_ms": v}} for v in (None, "12", "12 ms", "", True, False, -1, -0.5, -1e-9, [], [12], {})),
+        *_each("latency_ms", None, "12", "12 ms", "", True, False, -1, -0.5, -1e-9, [], [12], {}),
     ],
     "tool_calls": [
         {"remove": ["tool_calls"]},
-        *({"set": {"tool_calls": v}} for v in (None, {}, "", "none", 0, False, [None], ["end_call"], [1], [[]], [{}])),
+        *_each("tool_calls", None, {}, "", "none", 0, False, [None], ["end_call"], [1], [[]], [{}]),
         *(
             {"set": {"tool_calls": [{"name": v, "args": {}}]}}
             for v in (None, "", 5, True, ["end_call"], {"id": "end_call"})
@@ -208,20 +214,18 @@ GOOD_TURN: list[Step] = [
     *({"set": {"latency_ms": v}} for v in (0, 0.25, 4000, 10**15, 1e-9)),
     {"set": {"end_call": True}},
     {"set": {"end_call": True, "tool_calls": [{"name": "end_call", "args": {"outcome": "done"}}]}},
-    *(
-        {"set": {"tool_calls": v}}
-        for v in (
-            [{"name": "lookup_account", "args": {"loan_id": "SF-LN-0001"}}],
-            [{"name": "lookup_account", "args": {}, "result": None}],
-            [{"name": "lookup_account", "args": {}, "result": {"amount_due": 4250}}],
-            [{"name": "lookup_account", "args": {}, "result": [1, 2.5, "three"]}],
-            [{"name": "record_promise", "args": {"date": "2026-01-05", "amount": 4250.5, "tags": [{"a": None}]}}],
-            [{"name": "lookup_account", "args": {}}, {"name": "end_call", "args": {"outcome": "done"}}],
-            [{"name": "x", "args": {"n": i}} for i in range(50)],
-            [{"name": "खाता", "args": {"": ""}, "id": "call_1", "type": "function"}],
-        )
+    *_each(
+        "tool_calls",
+        [{"name": "lookup_account", "args": {"loan_id": "SF-LN-0001"}}],
+        [{"name": "lookup_account", "args": {}, "result": None}],
+        [{"name": "lookup_account", "args": {}, "result": {"amount_due": 4250}}],
+        [{"name": "lookup_account", "args": {}, "result": [1, 2.5, "three"]}],
+        [{"name": "record_promise", "args": {"date": "2026-01-05", "amount": 4250.5, "tags": [{"a": None}]}}],
+        [{"name": "lookup_account", "args": {}}, {"name": "end_call", "args": {"outcome": "done"}}],
+        [{"name": "x", "args": {"n": i}} for i in range(50)],
+        [{"name": "खाता", "args": {"": ""}, "id": "call_1", "type": "function"}],
     ),
-    *({"set": {"extra": v}} for v in (None, "note", 5, [], {"end_call": "maybe"}, False)),
+    *_each("extra", None, "note", 5, [], {"end_call": "maybe"}, False),
     {"set": {"conversation_id": "abc", "model": "demo", "usage": {"tokens": 12}}},
     {"raw": _turn_text("1.2e1")},
     {"raw": "\r\n  " + _turn_text().replace(", ", ",\n  ") + "\r\n"},
@@ -317,16 +321,16 @@ def make_cases() -> list[dict[str, Any]]:
     wanted = len(cases) + TWO_FAULT_CASES
     while len(cases) < wanted:
         first, second = rng.sample(sorted(BAD_FIELDS), 2)
-        step: Step = {}
+        both: Step = {}
         for fault in (rng.choice(BAD_FIELDS[first]), rng.choice(BAD_FIELDS[second])):
             if "set" in fault:
-                step["set"] = {**step.get("set", {}), **fault["set"]}
+                both["set"] = {**both.get("set", {}), **fault["set"]}
             else:
-                step["remove"] = sorted([*step.get("remove", []), *fault["remove"]])
+                both["remove"] = sorted([*both.get("remove", []), *fault["remove"]])
         number = rng.randint(1, 3)
         turns = ["valid"] * 3
         turns[number - 1] = "invalid"
-        add("format_two_fields", {f"turn{number}": step}, expected(turns=turns), new_even_loosely=True)
+        add("format_two_fields", {f"turn{number}": both}, expected(turns=turns), new_even_loosely=True)
 
     # faults in two or more different steps of the same check
     wanted = len(cases) + MIXED_CASES

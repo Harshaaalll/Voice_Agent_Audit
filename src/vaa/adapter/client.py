@@ -375,7 +375,7 @@ def _finite_float(text: str) -> float:
 
 
 def _too_deep(value: object) -> bool:
-    level = [value]
+    level: list[Any] = [value]
     for _ in range(MAX_DEPTH + 1):  # one pass per level of dicts and lists
         level = [item for item in level if isinstance(item, dict | list)]
         if not level:
