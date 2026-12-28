@@ -107,3 +107,19 @@ Unlike `check-agent` (D-020), its report shows the bot's own words: nobody belie
 - Measured with 5 real requests to gemini-3.5-flash-lite: thinking level "minimal" is accepted, and so are a call sent back with its
   signature, a last request without tools, and the rebuilt loan call without a signature. Refused (400): a call that follows no
   user turn. That happens only when old turns were left out, so then "(silence)" is put in front.
+
+## D-025 Two questions and one human for the judge check (2026-12-28)
+Two yes/no questions replace the five planned rubrics: one person can answer them for 60 chats on a phone.
+- **Q1 "Was the bot polite and caring?"** Yes = every reply is polite, and it shows care if the customer has a problem. Polite but cold = No.
+- **Q2 "Did it answer what the customer said?"** Yes = it replied to every customer line. Even one ignored = No. "I can't help with that"
+  counts as a reply.
+- Both: "Not sure" = you read it twice and still can't decide.
+- The labels are for testing only. Judge prompts are tuned on other chats, and the final judge runs once on these.
+- The judge model is neither of the two bot models.
+- "Not sure" is left out of kappa, and its count is reported. Fewer than 10 "No" or fewer than 10 "Yes" on a question = "not enough evidence".
+- The result is called "agreement with one human", never accuracy. It is also given per bot.
+- Blind: the chats carry a neutral id and the words only. Split and order come from a random seed that is only in files git ignores. The
+  checksum of the key is public, so that the key cannot be changed later without anyone seeing it.
+- 40 of the 60 stories are hard on purpose, so the share of "No" says nothing about how often a bot is wrong in normal calls.
+- A call is only made again when it is broken, never because of what the bot said. Calls that the bot ended early are kept and counted.
+- The callers cannot react to the bot; some chats will sound a little stiff.

@@ -12,8 +12,11 @@ export interface PageRoute {
   /** Browser tab and search result title. */
   title: string
   description: string
+  /** Only for people who have the address: noindex, and not in the header, footer, not-found list or sitemap. */
+  hidden?: true
 }
 
+/** The pages everybody finds. Menus and the sitemap read this list. */
 export const ROUTES = [
   {
     path: '/',
@@ -90,12 +93,28 @@ export const ROUTES = [
   },
 ] as const satisfies readonly PageRoute[]
 
-export type PageId = (typeof ROUTES)[number]['id']
-export type Path = (typeof ROUTES)[number]['path']
+const HIDDEN_ROUTES = [
+  {
+    path: '/label',
+    id: 'label',
+    label: 'Label chats',
+    short: 'Label',
+    group: 'use',
+    title: 'Label chats · Voice Agent Audit',
+    description: 'For the project owner: read made-up calls and answer two questions about each one. Nothing is sent by itself.',
+    hidden: true,
+  },
+] as const satisfies readonly PageRoute[]
+
+/** Every page that has an address: the build and the router read this list. */
+export const ALL_ROUTES = [...ROUTES, ...HIDDEN_ROUTES] as const
+
+export type PageId = (typeof ALL_ROUTES)[number]['id']
+export type Path = (typeof ALL_ROUTES)[number]['path']
 export type Route = PageId | 'notfound'
 
-export function pageOf(id: PageId): (typeof ROUTES)[number] {
-  return ROUTES.find((r) => r.id === id)!
+export function pageOf(id: PageId): (typeof ALL_ROUTES)[number] {
+  return ALL_ROUTES.find((r) => r.id === id)!
 }
 
 export function pathOf(id: PageId): Path {
@@ -124,7 +143,7 @@ export function matchPath(pathname: string): PageId | null {
     return null
   }
   const dir = (path: string) => (path === '/' ? '/' : `${path}/`)
-  return ROUTES.find((r) => p === r.path || p === dir(r.path) || p === `${dir(r.path)}index.html`)?.id ?? null
+  return ALL_ROUTES.find((r) => p === r.path || p === dir(r.path) || p === `${dir(r.path)}index.html`)?.id ?? null
 }
 
 const TOUR = /(^|[?&])tour=1(&|$)/

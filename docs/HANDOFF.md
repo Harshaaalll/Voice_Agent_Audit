@@ -23,7 +23,10 @@ Read this first when starting a new coding-agent session on this repo.
 2. V4.1 and V2.3 are done: 13 rules in Python (equal to the web rules) and `vaa test-agent` with a real report in
    `reports/practice-bot-12-calls/`. V2.2b is done: Gemini as a
    second model, 39 of 40 right on the same messages. That approved run is used up; ask before any other Gemini run.
-3. A phone page where the user labels about 60 chats, then judge vs human agreement. Agents never fill in labels.
+3. V5a is built: 60 real bot chats (30 per model, blind) in `evals/judges/chats-v1.jsonl` and the hidden page `/label`. Now the user labels
+   them on a phone and sends the file; the main session runs `scripts/import_labels.py FILE`. Then the AI judge (D-025: not one of the
+   two bot models) and the agreement numbers. Agents never fill in labels and never tell the user which bot made a chat. The key
+   (`evals/judges/key-v1.json`) is not in git; a copy is in the backup folder next to the main checkout.
 4. A results page on the live site that uses only numbers from `reports/`.
 5. User action: delete the old Vercel project `voice-agent-audit` (not the `-y1g9` one).
 

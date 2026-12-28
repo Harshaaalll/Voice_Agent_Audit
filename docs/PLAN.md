@@ -34,7 +34,7 @@ Target INR 0 on the free tier; if the free quota runs out the run aborts with a 
 | V4.3 | Per-turn results + failures-by-check report for 60 runs | src/vaa/report/** | `vaa report <run>` → `reports/<date>-<run>.md` with a failures-by-check table | 2 | V4.1, V3.4 | - |
 | **V5** | **Judges + calibration** → v0.5.0 | | | | | |
 | V5.1 | 5 judges, rubric files, structured output | src/vaa/judges/**, evals/judges/*.md | cassette tests: each judge returns valid schema on 3 recorded transcripts | 4 | V4 | Gemini quota |
-| V5.2 | `vaa label` for 60 transcripts × 5 rubrics (**Harshal labels**) | src/vaa/judges/label.py | `evals/judges/labels-v1.jsonl` has 60 rows (Harshal's work, ~3-4 h of labelling) | 2 + Harshal | V5.1 | Labelling time |
+| V5.2 | `vaa label` for 60 transcripts × 5 rubrics (**Harshal labels**). Changed by D-025: 60 blind chats (`scripts/make_label_chats.py`) × 2 questions; page and import are the next slice | src/vaa/judges/label.py | `evals/judges/labels-v1.jsonl` has 60 rows (Harshal's work, ~3-4 h of labelling) | 2 + Harshal | V5.1 | Labelling time |
 | V5.3 | Agreement report, kappa + CI, advisory marking | src/vaa/judges/calibration.py | `vaa calibrate` → `reports/calibration-v1.md` with 5 rows | 2 | V5.2 | Low kappa → judges advisory (allowed) |
 | **V6** | Hinglish module | - | **skipped (8 GB tier)** | 0 | - | - |
 | **V7** | **Run store, compare, dashboard, verdict** → v0.6.0 | | | | | |

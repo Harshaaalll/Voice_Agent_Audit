@@ -1,0 +1,9 @@
+{
+ "what": "SYNTHETIC TEST DATA. Not calls of a bot. Must never be labelled or published.",
+ "synthetic": true,
+ "test_fixture": true,
+ "chats_sha256": "7aa57f382a876ace0a2fccb1d6955821975f112ffd9c9c16655f70f8ccbeb3ae",
+ "counts": {
+  "chats": 60
+ }
+}

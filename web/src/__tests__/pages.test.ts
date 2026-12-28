@@ -4,6 +4,7 @@ import { createElement as h, type ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { SITE, fileFor, renderPage, sitemap } from '../../build/pages'
 import { ROUTES, type PageId } from '../app/routes'
+import { Label } from '../features/label/Label'
 import { Footer, Header } from '../app/Header'
 import { NotFound } from '../app/NotFound'
 import { Landing } from '../features/landing/Landing'
@@ -46,6 +47,7 @@ const PAGES: Record<PageId, () => ReactElement> = {
   bot: () => h(BotStudio),
   monitor: () => h(Monitor),
   connect: () => h(Connect),
+  label: () => h(Label, { chats: [{ id: 'c01', turns: [{ speaker: 'bot', text: 'TEST' }] }], hash: '0'.repeat(64) }),
 }
 
 describe('generated files', () => {

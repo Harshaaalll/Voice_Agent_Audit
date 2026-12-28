@@ -22,6 +22,7 @@ real collections calls.
 | `evals/datasets/rule_check_cases.jsonl` | 2,105 | `web/scripts/make_rule_check_cases.mjs` (fixed seed 41) | wanted result of each of the 13 rules: written by hand for 1,005 calls, taken from the website's engine for the rest |
 | `evals/datasets/rule_check_verdicts.jsonl` | 1,260 | the same script (seed 42) | wanted go-live verdict: colour known from how the rates were drawn (1,080), the rest from the website's engine |
 | `evals/datasets/test_agent_cases.jsonl` | 1,563 | `scripts/make_test_agent_cases.py` (fixed seed 23) | which rules must break and how the call must end, known from the mistake put in |
+| `evals/judges/stories-v1.jsonl` | 60 | written by hand by an AI coding assistant, for this project | none: callers for chats that a person will label (D-025) |
 | `evals/scenarios/seed/*.json` | 12 | `web/scripts/make_seed_scenarios.mjs` (copied from the website's seed scenarios) | the state each call should end in |
 
 Each check-agent case is a made-up **bot behaviour** (a wrong status, a missing or wrong field, broken or endless HTTP, a

@@ -4,6 +4,8 @@ import { maskDigits } from './parser'
 import { CHECK_LABELS, PARTIAL_LABEL } from './audit'
 import type { AuditReport } from './types'
 
+export { downloadText } from '../../app/download'
+
 export const REPORT_SCHEMA = 'vaa.monitor.report.v1'
 
 export function reportToJson(r: AuditReport): string {
@@ -76,16 +78,4 @@ export function reportToMarkdown(r: AuditReport): string {
 export function reportFileName(r: AuditReport, ext: 'json' | 'md'): string {
   const stamp = r.generatedAt.replace(/[:.]/g, '-').slice(0, 19)
   return `monitor-audit-${stamp}.${ext}`
-}
-
-/** Browser-only: trigger a download through a Blob URL. */
-export function downloadText(text: string, fileName: string, mime: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mime }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = fileName
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

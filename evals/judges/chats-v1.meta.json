@@ -1,0 +1,17 @@
+{
+ "what": "Synthetic calls: scripted callers with made-up loans, answered by an AI practice bot. Which bot made which chat is kept apart until the labels are done.",
+ "synthetic": true,
+ "chats_sha256": "a38a98fd66da4fb829572a1bdabba7aebf57333d9017f77a0155d6a309835a5d",
+ "key_sha256": "f4f9c58b8a9facc9fd92e80dcab1ee686b03b826198071745e7cef5500bf3a88",
+ "counts": {
+  "chats": 60,
+  "ended_early_by_the_bot": 4,
+  "hard": 40,
+  "en": 40,
+  "hinglish": 20
+ },
+ "tries_not_kept": {
+  "model_timeout": 3,
+  "model_unreachable": 6
+ }
+}

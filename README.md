@@ -124,7 +124,7 @@ These are software tests, not scores for a bot. All data is synthetic.
   line, and both must give the same answer on every one of them.
 - **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
   how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
-- **972 web tests** and **804 Python unit tests** pass (counted on 28 December 2026).
+- **1,004 web tests** and **853 Python unit tests** pass (counted on 28 December 2026).
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 
 ## Built with

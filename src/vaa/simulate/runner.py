@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -31,6 +31,8 @@ from vaa.simulate.scenarios import BotSettings, CallScenario, fingerprint
 MAX_ERRORS = 3
 """Turns in a row without a usable answer, after which we give up on a call."""
 MAX_BOT_TURNS = 16
+MAX_TRIES = 3
+"""With `whole_only`: how often one start makes a call that breaks for its own reason, before it goes on."""
 RUN_FILE = "run.json"
 CALLS_DIR = "calls"
 REPORT_FILES = ("report.html", "report.md")
@@ -126,6 +128,40 @@ class Run:
     def finished(self, scenario: CallScenario) -> bool:
         call = self.calls.get(scenario.id)
         return call is not None and call.state in FINISHED
+
+
+class Talker(Protocol):
+    def answer(self, bot_text: str) -> str | None:
+        """The next line after what the bot just said, or None to hang up."""
+        ...
+
+
+@dataclass(frozen=True)
+class Play:
+    """How a run is played. Without any changes: as `vaa test-agent` does it."""
+
+    new_caller: Callable[[CallScenario, str], Talker] = Caller
+    caller_version: str = CALLER_VERSION
+    """Must change with every line the callers say: calls with other lines are not mixed in."""
+    model: str | None = None
+    """The model the bot must name in /healthz, asked before every call."""
+    whole_only: bool = False
+    """Only whole calls count. A call ends at the first turn without a usable answer and is made again."""
+    max_calls: int | None = None
+    """Calls to make in this start, tries included."""
+
+    def finished(self, run: Run, scenario: CallScenario) -> bool:
+        call = run.calls.get(scenario.id)
+        return run.finished(scenario) if not self.whole_only else call is not None and is_whole(call)
+
+
+def is_whole(call: SavedCall) -> bool:
+    """The call came to its end and every turn has a usable answer. What the bot said does not matter."""
+    return call.state is CallState.OK and all(turn.problem is None for turn in call.turns)
+
+
+class WrongModelError(Exception):
+    """The bot runs another model than the one expected. The message is the name it gives, or empty."""
 
 
 class SettingsChangedError(Exception):
@@ -251,6 +287,7 @@ def make_call(
     started_at: str,
     other_customer: str = "",
     so_far: Callable[[SavedCall], None] = lambda call: None,
+    play: Play = Play(),
 ) -> SavedCall:
     """One whole call. Never raises for anything the bot does. `so_far` gets the unfinished call after every answer."""
     history: list[HistoryTurn] = []
@@ -268,7 +305,7 @@ def make_call(
         )
 
     try:
-        caller = Caller(scenario, other_customer)
+        caller = play.new_caller(scenario, other_customer)
     except CallerError as e:
         return done(CallState.CALLER_FAILED, "caller_failed", str(e))
     if _unreachable(client.call("POST", "/reset", {"conversation_id": conversation_id})):
@@ -292,7 +329,7 @@ def make_call(
             late = exchange.failure is FailureKind.TIMEOUT
             if late:  # the bot may still be working on it: tell it to stop, whatever it answers
                 client.call("POST", "/reset", {"conversation_id": conversation_id})
-            if late or errors == MAX_ERRORS:
+            if late or play.whole_only or errors == MAX_ERRORS:
                 return done(CallState.AGENT_ERROR, "agent_errors")
             continue  # the caller says the same line again
         errors = 0
@@ -327,6 +364,34 @@ def _ask_model(client: AgentClient) -> tuple[bool, str | None]:
     return True, model.encode("ascii", "replace").decode()[:80] if isinstance(model, str) and model.strip() else None
 
 
+def _ask_expected(client: AgentClient, expected: str | None) -> tuple[bool, str | None]:
+    """As `_ask_model`. Raises WrongModelError when the bot can be reached and runs another model than expected."""
+    reachable, model = _ask_model(client)
+    if expected is None:
+        return reachable, model
+    if reachable and model != expected:
+        raise WrongModelError(model or "")
+    return reachable, expected
+
+
+def _print_of(scenarios: Sequence[CallScenario]) -> str:
+    return fingerprint([[s.context(), repr(s)] for s in scenarios])
+
+
+def saved_run(folder: Path, scenarios: Sequence[CallScenario], play: Play) -> Run | None:
+    """The saved calls, without asking a bot; None when there is no run. Raises SettingsChangedError when they were
+    made with another model, other scenarios or other lines, and FolderError or OSError as `check_folder` does."""
+    info = check_folder(folder, scenarios)
+    if info is None:
+        return None
+    new = {"model": play.model, "scenarios": _print_of(scenarios), "caller": play.caller_version}
+    old = info.settings.model_dump()
+    changed = [name for key, name in _SETTING_NAMES.items() if key in new and old[key] != new[key]]
+    if changed:
+        raise SettingsChangedError(changed)
+    return _read_run(folder, info, scenarios)
+
+
 def _clear(folder: Path, scenarios: Sequence[CallScenario]) -> None:
     """Remove the calls of an old run: only files that we can read as our own. run.json stays until it is written over,
     so that the folder is still known as ours when we are stopped halfway."""
@@ -347,25 +412,26 @@ def run_calls(
     now: Callable[[], datetime],
     before_call: Callable[[int, CallScenario], None] = lambda number, scenario: None,
     after_call: Callable[[SavedCall], None] = lambda call: None,
+    play: Play = Play(),
 ) -> Run:
     """Make every call that is not finished yet; stop at the first one that cannot reach the bot. When all are finished
     the bot is left alone: it does not even have to run.
 
-    Raises SettingsChangedError, FolderError, or OSError when the folder cannot be used.
+    Raises SettingsChangedError, FolderError, or OSError when the folder cannot be used, and WrongModelError.
     """
     found = check_folder(folder, scenarios)
     (folder / CALLS_DIR).mkdir(parents=True, exist_ok=True)
     info = None if fresh else found
     saved = None if info is None else _read_run(folder, info, scenarios)
-    complete = saved is not None and all(saved.finished(scenario) for scenario in scenarios)
-    reachable, model = (False, None) if complete else _ask_model(client)
+    complete = saved is not None and all(play.finished(saved, scenario) for scenario in scenarios)
+    reachable, model = (False, play.model) if complete else _ask_expected(client, play.model)
     settings = RunSettings(
         address=client.address.shown,
         timeout=client.timeout,
         model=model,
         bot_settings=bot.fingerprint(),
-        scenarios=fingerprint([[s.context(), repr(s)] for s in scenarios]),
-        caller=CALLER_VERSION,
+        scenarios=_print_of(scenarios),
+        caller=play.caller_version,
     )
     if saved is not None and (saved.earlier or any(c.turns or c.state in FINISHED for c in saved.calls.values())):
         run = saved
@@ -380,25 +446,34 @@ def run_calls(
         run = Run(RunInfo(synthetic=True, started_at=now().isoformat(timespec="seconds"), settings=settings), {})
         _write(folder / RUN_FILE, run.info)
     other = bot.other_customers[0].customer_name if bot.other_customers else ""
-    for number, scenario in enumerate(scenarios, start=1):
-        if run.finished(scenario):
-            continue
-        if not reachable:
-            break
-        before_call(number, scenario)
-        kept = False
+    todo = list(enumerate(scenarios, start=1))
+    if play.whole_only:  # a call that broke before goes last: one that always breaks must not keep the others waiting
+        todo.sort(key=lambda one: len(run.earlier.get(one[1].id, ())) + (one[1].id in run.calls))
+    made = 0
+    for number, scenario in todo:
+        for _ in range(MAX_TRIES if play.whole_only else 1):
+            if play.finished(run, scenario) or not reachable or made == play.max_calls:
+                break
+            if made and play.model is not None:  # the bot may have been started again with another model
+                reachable, _model = _ask_expected(client, play.model)
+                if not reachable:
+                    break
+            made += 1
+            before_call(number, scenario)
+            kept = False
 
-        def save(call: SavedCall, scenario: CallScenario = scenario) -> None:
-            nonlocal kept
-            if not kept:
-                _keep_last_try(folder, scenario, run)
-                kept = True
-            run.calls[scenario.id] = call
-            _write(_call_file(folder, scenario), call)
+            def save(call: SavedCall, scenario: CallScenario = scenario) -> None:
+                nonlocal kept
+                if not kept:
+                    _keep_last_try(folder, scenario, run)
+                    kept = True
+                run.calls[scenario.id] = call
+                _write(_call_file(folder, scenario), call)
 
-        call = make_call(client, scenario, new_id(), now().isoformat(timespec="seconds"), other, save)
-        reachable = call.state is not CallState.NOT_RUN
-        if call.turns or scenario.id not in run.calls:  # a try that never got through does not replace a half-made call
-            save(call)
-        after_call(call)
+            call = make_call(client, scenario, new_id(), now().isoformat(timespec="seconds"), other, save, play)
+            reachable = call.state is not CallState.NOT_RUN
+            # a try that never got through does not replace a half-made call
+            if call.turns or scenario.id not in run.calls:
+                save(call)
+            after_call(call)
     return run

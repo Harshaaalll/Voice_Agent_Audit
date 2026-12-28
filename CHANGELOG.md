@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Page to label the chats, and the import
+- Hidden page `/label` for the project owner: 60 chats, two questions each, made for a phone. Answers stay on the phone until the owner
+  sends them (share, download or copy), and can be restored from a sent file. No other page loads the chats.
+- `scripts/import_labels.py FILE` checks the sent file and saves it as `evals/judges/labels-v1.jsonl`, once. Nothing is filled in or changed.
+- The website build now needs `evals/judges/chats-v1.jsonl` and its meta file, and stops with a plain message without them.
+- A double tap on "Next chat" cannot answer the next chat, a wrong clock cannot make answers unreadable, and the page asks before you
+  leave while something is not saved. The build stops for a chat that names a model or its maker.
+- Page and import are tested on the same 1,291 synthetic sessions. No chat has been labelled yet.
+
+### Chats for the judge check
+- `scripts/make_label_chats.py` phones the practice bot with 60 new made-up callers, 30 on each of its two models, and writes blind chats
+  for a person to label (D-025). It stops when the free limit is reached or a model is away; the same command makes only the
+  missing calls. `--max-calls` and `--pause` spare the free limit. No chats are published yet.
+- `evals/judges/stories-v1.jsonl`: the 60 callers. `vaa test-agent` works as before.
+- Tests play 1,000 different synthetic runs with planted faults; no model is asked.
+
 ### Gemini as a second model for the practice bot
 - `python -m vaa_reference_agent --model gemini:gemini-3.5-flash-lite` (or `AGENT_MODEL`) runs the practice bot on a model at
   Google, with the same prompt, tools and limits (D-024). The key comes only from `GEMINI_API_KEY`. The page says that what you

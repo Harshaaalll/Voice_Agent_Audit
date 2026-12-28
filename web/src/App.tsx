@@ -4,7 +4,7 @@ import { Header, Footer } from './app/Header'
 import { useErrors } from './app/errorLog'
 import { useHasKey } from './app/keyStore'
 import { useNavigation } from './app/navigation'
-import { ROUTES, type PageId } from './app/routes'
+import { ALL_ROUTES, type PageId } from './app/routes'
 import {
   clearSavedData,
   initialTheme,
@@ -27,6 +27,8 @@ const HowItWorks = lazy(() => import('./features/guide/HowItWorks').then((m) => 
 const Callers = lazy(() => import('./features/guide/Callers').then((m) => ({ default: m.Callers })))
 const Rules = lazy(() => import('./features/guide/Rules').then((m) => ({ default: m.Rules })))
 const Connect = lazy(() => import('./features/guide/Connect').then((m) => ({ default: m.Connect })))
+// Hidden page for the project owner. Its chats load with it and with no other page.
+const LabelPage = lazy(() => import('./app/LabelPage'))
 const NotFound = lazy(() => import('./app/NotFound').then((m) => ({ default: m.NotFound })))
 const ErrorNotice = lazy(() => import('./app/errorUi').then((m) => ({ default: m.ErrorNotice })))
 const PageLoading = () => (
@@ -41,7 +43,7 @@ const Tour = lazy(() => import('./features/tour/Tour').then((m) => ({ default: m
 import { TOUR_CLOSED, tourReducer, tourView, type TourAction, type TourContext } from './features/tour/tourModel'
 import { ReduceMotionContext } from './ui/motion'
 
-const GUIDE: Partial<Record<PageId, ReactNode>> = { how: <HowItWorks />, callers: <Callers />, rules: <Rules />, connect: <Connect /> }
+const GUIDE: Partial<Record<PageId, ReactNode>> = { how: <HowItWorks />, callers: <Callers />, rules: <Rules />, connect: <Connect />, label: <LabelPage /> }
 
 export function tourContext(ctl: StudioController): TourContext {
   const s = ctl.state
@@ -152,7 +154,7 @@ export default function App() {
         <Header route={route} theme={theme} live={live} onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} onSettings={() => setSettingsOpen(true)} />
         <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
           {/* Pages stay mounted once visited (hidden when not active), so Bot Studio edits and Monitor results survive navigation. */}
-          {ROUTES.map((r) => r.id)
+          {ALL_ROUTES.map((r) => r.id)
             .filter((r) => r === route || visited.includes(r))
             .map((r) => (
               <div key={r} hidden={r !== route} className="page" data-page={r}>

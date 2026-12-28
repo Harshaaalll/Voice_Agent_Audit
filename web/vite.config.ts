@@ -2,7 +2,8 @@ import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileFor, renderPage, sitemap } from './build/pages.ts'
-import { ROUTES, matchPath, pageOf } from './src/app/routes.ts'
+import { labelChats, type ChatFiles } from './build/labelChats.ts'
+import { ALL_ROUTES, matchPath, pageOf } from './src/app/routes.ts'
 
 // The repo has no @types/node (kept dependency-free), so the few node calls below are typed by hand.
 type Fs = { existsSync(p: string): boolean; readFileSync(p: string): Uint8Array }
@@ -40,7 +41,7 @@ function pages(): Plugin {
         const home = bundle['index.html']
         if (home?.type !== 'asset' || typeof home.source !== 'string') throw new Error('index.html is missing from the build')
         const html = home.source
-        for (const r of ROUTES.slice(1)) this.emitFile({ type: 'asset', fileName: fileFor(r), source: renderPage(html, r) })
+        for (const r of ALL_ROUTES.slice(1)) this.emitFile({ type: 'asset', fileName: fileFor(r), source: renderPage(html, r) })
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() })
       },
     },
@@ -79,8 +80,9 @@ function pages(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), pages()],
+/** `chats` is only given by tests, to build with made-up chats. The real build has no switch for it. */
+export const siteConfig = (chats?: ChatFiles) => defineConfig({
+  plugins: [react(), pages(), labelChats(chats)],
   // Unknown paths are real 404s (as on Vercel): no fallback to index.html.
   appType: 'mpa',
   test: {
@@ -88,3 +90,5 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
   },
 })
+
+export default siteConfig()

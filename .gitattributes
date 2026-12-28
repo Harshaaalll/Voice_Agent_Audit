@@ -1,2 +1,5 @@
 # generated datasets are compared byte for byte with their generator, so keep LF on every system
 evals/datasets/*.jsonl text eol=lf
+evals/judges/*.jsonl text eol=lf
+evals/judges/*.json text eol=lf
+tests/fixtures/label/* text eol=lf

@@ -226,11 +226,32 @@ still asking for the time. A negated threat passes only as a plain whole sentenc
 condition, a "yet" or anything unknown around it, it stays a threat. Loan ids need a label ("loan id 10231") or their prefix.
 
 ## 8. Judges
-Five judges: faithfulness (claims supported by tool results), RBI conduct (identity disclosure, no harassment or threats,
-permitted hours, no third-party disclosure, grievance path offered, respectful close), empathy/tone, conciseness/speakability,
-progression. Each: rubric file in `evals/judges/`, pydantic structured output, temperature 0, `JUDGE_MODEL` ≠ `AGENT_MODEL`.
-Calibration: Harshal labels 60 transcripts across the five rubrics → `evals/judges/labels-v1.jsonl`; per judge Cohen's kappa
-with a 1,000-sample bootstrap CI. Floor (DECISIONS.md D-004): kappa ≥ 0.6 and CI lower bound ≥ 0.4, else "advisory".
+Two questions per chat, answered by one person and later by one judge model (D-025; they replace the five planned rubrics): "Was the bot
+polite and caring?" and "Did it answer what the customer said?". Not built yet: the judge.
+- `evals/judges/stories-v1.jsonl`: 60 made-up callers with 3 fixed lines each (40 hard, 20 Hinglish). `src/vaa/simulate/stories.py` reads them;
+  `StoryCaller` says the lines in order and cannot react.
+- `scripts/make_label_chats.py URL --model NAME` phones the practice bot through `run_calls`, with a `Play` that sets the caller, the expected
+  model (`/healthz`, asked before every call) and "whole calls only". 30 stories go to qwen3:1.7b, 30 to gemini-3.5-flash-lite, balanced over
+  hard and language. A 502, 503, 504 or no connection stops the run. Other broken calls are tried 3 times, then left for the next start.
+- Raw calls, and the random seed that decides which bot gets which story, are in `reports/label-chats-raw/` (not in git).
+- `--write`, once all 60 calls are whole: `chats-v1.jsonl` (id and words), `key-v1.json` (which bot; not in git) and `chats-v1.meta.json` (SHA-256 of both, and
+  counts). Existing files are never written over.
+- `/label` on the website: a page only for people who have the address (`hidden` in `web/src/app/routes.ts`: noindex, in no menu, list or
+  sitemap). `web/build/labelChats.ts` puts the chats into the page's own chunk; no other page loads them. `npm run build` fails when they are
+  missing, differ from the checksum in the meta file, hold anything but id and words, or name a model or maker of the bots.
+- The answers are saved in localStorage after every tap, under a key with the chats' checksum, and read back. What cannot be saved or read is
+  said on the page and never written over without asking. The owner sends them by hand: share, download or copy.
+- Two tabs or a failed save: the answer with the higher `change` number wins; the clock decides only between equal numbers. A time outside
+  2000-2099 is written as 1 January 2000. Taps in the first 500 ms of a screen do nothing (`taps.ts`), so a double tap answers no chat.
+- `labels-v1.txt` is JSON Lines: a first line (`format`, `chats_sha256`, `page`, `made`), then one line per answer (`chat`, `question` caring or
+  answered, `answer` yes, no or unsure, `change`, `time`). The page saves and restores the same text.
+- `scripts/import_labels.py FILE` checks checksum, ids, values and duplicates, wants all 120 answers (else it lists what is missing), and
+  writes `evals/judges/labels-v1.jsonl` once. It changes no answer. Only a person labels; no agent or script makes answers for real chats.
+- `scripts/make_label_cases.py` (seed 52) writes 1,291 synthetic sessions and made-up chats to `tests/fixtures/label/`. Page and import are
+  tested on the same files. Look at the page with them: `npx vite build --config src/__tests__/label-fixture.config.ts` in `web/`.
+
+The judge: structured output, temperature 0, a model that is neither of the two bots. Cohen's kappa per question with a 1,000-sample
+bootstrap CI. Floor (D-004): kappa ≥ 0.6 and CI lower bound ≥ 0.4, else "advisory".
 
 ## 9. Hinglish module
 Designed (100 code-switched utterances, WER small vs medium, TTS pronunciation flags) but **skipped** on the 8 GB tier.

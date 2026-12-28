@@ -51,6 +51,25 @@ export const setTourDone = () => write(KEYS.tourDone, '1')
 export const savedReduceMotion = () => read(KEYS.reduceMotion) === '1'
 export const saveReduceMotion = (on: boolean) => write(KEYS.reduceMotion, on ? '1' : null)
 
+// ---------- the answers of the labelling page ----------
+// Not preferences: here the page must know when something could not be read or saved. `clearSavedData` leaves them alone.
+
+/** Null when nothing is saved. Throws when the browser blocks storage. */
+export function readKept(key: string): string | null {
+  return window.localStorage.getItem(key)
+}
+
+/** True only when the text is really there afterwards. */
+export function keep(key: string, text: string): boolean {
+  try {
+    const kept = window.localStorage
+    kept.setItem(key, text)
+    return kept.getItem(key) === text
+  } catch {
+    return false
+  }
+}
+
 export function clearSavedData() {
   for (const k of Object.values(KEYS)) write(k, null)
 }

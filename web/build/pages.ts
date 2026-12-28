@@ -30,6 +30,11 @@ export function renderPage(html: string, route: PageRoute): string {
     })
     if (n !== 1) throw new Error(`${route.path}: expected exactly one ${t.name} tag in index.html, found ${n}`)
   }
+  if (route.hidden) {
+    const robots = '<meta name="robots" content="noindex" />'
+    if (out.split('</title>').length !== 2) throw new Error(`${route.path}: no place for the noindex tag in index.html`)
+    out = out.replace('</title>', () => `</title>\n    ${robots}`)
+  }
   return out
 }
 
