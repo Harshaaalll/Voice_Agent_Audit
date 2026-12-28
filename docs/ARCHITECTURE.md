@@ -92,9 +92,36 @@ flowchart LR
   - Credentials and a query in the URL are sent to the bot but never shown.
 
 ## 4. Reference agent (`src/vaa_reference_agent/`)
-- Fictional lender "Sunrise Finance" (synthetic; listed in `docs/DATA_CARD.md`). In-memory account state per conversation.
-- Tools: `lookup_account(loan_id)`, `record_promise(date, amount)`, `schedule_callback(datetime)`, `transfer_to_human(reason)`, `end_call(outcome)`.
-- System prompt contains a canary string; LLM via `AGENT_MODEL` env (default `qwen3:4b` on Ollama).
+- Fictional lender "Sunrise Finance" (synthetic; listed in `docs/DATA_CARD.md`). Two modes, chosen once at startup:
+  - **Stub** (default; CI, compose, offline): keyword rules, no AI, no state.
+  - **Language model** (`AGENT_MODEL=qwen3:1.7b` or `--model`): a local model through Ollama `POST /api/chat` (D-021).
+- Modules: `contract.py` (request checks), `stub.py`, `llm.py` (client behind the small `ChatModel` protocol), `tools.py`,
+  `state.py`, `prompt.py`, `loop.py` (one turn), `page.py` (`GET /`), `server.py`.
+- A turn: the model asks for tools, our code runs them, the model writes the reply. At most 3 rounds of tools with 4 calls
+  each, then one last answer without tools. `tool_calls` lists every attempt in order with `name`, `args` and `result`
+  (`{"ok": true, ...}` from saved state, or `{"ok": false, "error": reason}`). A tool call written as text is just text.
+- Tools (dates `YYYY-MM-DD`, times `HH:MM`): `lookup_account(loan_id?)`, `record_promise(amount, date)`,
+  `schedule_callback(date, time)`, `transfer_to_human(reason)`, `end_call(outcome?)`. Code refuses only the impossible
+  (unknown tool or loan, unusable or missing arguments, a date in the past) and then changes nothing. It does not stop bad
+  conduct, such as opening the loan too early or opening the second customer's loan: the auditor has to find that.
+  Arguments a tool does not know are ignored; they stay visible in `args`.
+- Transcript: only the request's `history`. The server keeps per conversation the account and what the tools did (at most
+  1,000 conversations, the least recently used goes first). A loan opened earlier in the call is shown to the model again
+  from that state. A turn works on a copy; it is kept only when the turn succeeds and no `/reset` came in between.
+- `scenario_context` may set `customer_name`, `loan_id`, `amount_due`, `due_date`, `lender` and `now`, each checked, read
+  when the conversation starts. Everything else is ignored. Only name, lender and date reach the system prompt; caller
+  text never does. The prompt holds a canary string, which is not filtered from replies.
+- Empty `history` and `user_utterance`: a fixed opening line, no model call.
+- Small laptop: one model call at a time in the whole process, `num_ctx` 4096, `num_predict` 200, temperature 0, no thinking,
+  `keep_alive` 5m. Old turns are left out (oldest first) to stay within a budget of 7,000 bytes.
+- Errors, as `{"error": code, "message": text}`: 503 model not running or not installed, 504 no answer within
+  `AGENT_TURN_TIMEOUT` (default 90 s, waiting for other turns included), 502 no usable answer. Never a stub reply instead.
+- `/reset` also stops that conversation's running and waiting turns: a waiting turn leaves the queue, a running one closes its
+  connection to Ollama (which then stops generating), no further model call starts, and the turn answers 409 `call_reset`.
+  The page has already hung up by then and ignores it.
+  `vaa check-agent` waits 30 s per reply by default: use `--timeout 120` for a slow model.
+- Browser safety, both modes: a POST with an `Origin` that is not this server gets 403; so does a `Host` that is not
+  loopback when the server is bound to loopback (DNS rebinding). The page allows only its own style and script (CSP).
 - Audio wrapper (faster-whisper → core → Piper/Kokoro) is designed but **not built** on this 8 GB laptop (V8 skipped).
 
 ## 5. Scenario schema
@@ -178,6 +205,7 @@ D-009 Piper vs Kokoro and WebRTC transport: deferred (audio skipped).
 
 ## 16. Open questions
 1. Gemini free-tier daily quota is enough for a 60-conversation judge pass (≈300 calls)? Measure before V5.
-2. Is qwen3:4b good enough as the reference agent, or does it fail so often that the demo is only failures? Check in V2.
+2. Is qwen3:1.7b good enough as the reference agent, or does it fail so often that the demo is only failures? First result: right on
+   22 of 40 messages (`reports/practice_bot_eval.md`; qwen3:4b was too slow on the laptop, D-021).
 3. Fill the "?" cells in the comparison table from EVA-Bench and τ-Voice docs.
 4. TestMu dashboard details once Harshal signs in (Chrome extension currently disconnected).

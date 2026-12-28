@@ -18,12 +18,22 @@ real collections calls.
 | `data/translations.jsonl` | 60 | `vaa tgen` (English source, Hinglish reference and candidate) | `facts` list (amounts, dates) the candidate must keep |
 | `data/human_labels.jsonl` | - | written by the repo owner with `vaa label` over the transcripts | human labels; frozen as legacy, not used by v1 calibration (ARCHITECTURE.md) |
 | `evals/datasets/check_agent_cases.jsonl` | 1,532 | `scripts/make_check_agent_cases.py` (fixed seed 21) | expected state of each `vaa check-agent` row, known from the fault put in |
+| `evals/datasets/practice_bot_cases.jsonl` | 1,389 | `scripts/make_practice_bot_cases.py` (fixed seed 22) | expected reply, tool log, saved state and HTTP status, from written rules in the script |
 
 Each check-agent case is a made-up **bot behaviour** (a wrong status, a missing or wrong field, broken or endless HTTP, a
 slow or stalled reply, or a mix), not a conversation. It tests our checker; it says nothing about real bots. There are
 1,532 cases in total, and 1,126 when the message number is ignored (the same fault on message 1, 2 and 3 is three cases
 in the first count and one in the second). By family: 175 healthy variants, 47 health, 85 reset, 339 one format fault,
 230 two wrong fields in one reply, 96 no usable answer, 30 too slow, 530 faults in several steps.
+
+Each practice-bot case is a made-up **call with scripted model answers**: no language model wrote or answered anything. It
+tests the code around the model (tool checks, limits, saved state, errors) and says nothing about how good a model is. There
+are 1,389 calls in total, 1,389 when ids and numbers are ignored, and 1,352 when everything said is ignored too. By kind: 21
+tool calls that work, 84 refused, 132 refused and tried again, 13 unknown tools, 21 arguments that are not an object, 29
+another customer's loan, 115 endings, 39 replies without a tool or with special text, 61 scenario fields, 110 too many
+rounds, 110 too many calls at once, 105 unusable answers, 9 model not available, 330 calls of several turns, 130 with a
+failed turn, 80 with a reset. The bot knows four fictional customers: Arjun Mehta (default) and, as "somebody else",
+Meena Iyer, Farhan Shaikh or Lata Deshpande.
 
 Each scenario row holds a persona (name, intent, language style, fictional account), a clean borrower line, the same
 line with simulated speech-to-text noise (`borrower_noisy`: each word has a 15 % chance of being corrupted) and the expected decision.

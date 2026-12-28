@@ -1,14 +1,19 @@
-"""Reference agent STUB (the "V2.2 stub" in docs/PLAN.md).
+"""Reference agent: a practice bot for a fictional lender, to test the harness against.
 
-A tiny stdlib HTTP app that implements the agent adapter contract v1 (docs/ARCHITECTURE.md section 3):
-`POST /turn`, `POST /reset`, `GET /healthz`. Replies are rule-based keyword matches, not an LLM: it exists
-so the harness, compose file and CI have a real agent to talk to. The real reference agent (LLM, five tools,
-fictional lender state) replaces it in phase V2.
+A small HTTP app that implements the agent adapter contract v1 (docs/ARCHITECTURE.md section 3): `POST /turn`,
+`POST /reset`, `GET /healthz`. It has two modes, chosen once at startup:
 
-Run: `python -m vaa_reference_agent` (env AGENT_HOST, default 127.0.0.1; AGENT_PORT, default 8080).
+- stub (default): rule-based keyword matches, no AI, no state. For CI, the compose file and offline use.
+- language model (`AGENT_MODEL=qwen3:1.7b` or `--model qwen3:1.7b`): a local model through Ollama, with five tools that
+  really change the state of a fictional account. It makes real mistakes; finding them is the harness's job.
+
+Modules: contract (requests), stub, llm (model client), tools, state, prompt, loop (one turn), page (`GET /`), server.
+
+Run: `python -m vaa_reference_agent` (env AGENT_HOST, default 127.0.0.1; AGENT_PORT, default 8080; see `--help`).
 """
 
+from vaa_reference_agent.contract import SCHEMA_VERSION, RequestError, TurnRequest, parse_turn_request
 from vaa_reference_agent.server import make_server
-from vaa_reference_agent.stub import SCHEMA_VERSION, RequestError, TurnRequest, parse_turn_request, reply
+from vaa_reference_agent.stub import reply
 
 __all__ = ["SCHEMA_VERSION", "RequestError", "TurnRequest", "make_server", "parse_turn_request", "reply"]

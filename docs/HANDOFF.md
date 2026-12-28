@@ -11,14 +11,15 @@ Read this first when starting a new coding-agent session on this repo.
   2026-12-28.
 
 ## Just finished
-- Reference agent in its own package `src/vaa_reference_agent` (D-019). Still a rule-based stub.
+- Practice bot in its own package `src/vaa_reference_agent` (D-019, D-021): rule-based stub by default, a local model with
+  five tools and a chat page with `--model`.
 - `vaa check-agent URL` (D-020): connection check with a 1,532-case synthetic dataset.
 - Live site split into 8 real pages, checked on the live address (all 8 return 200, unknown paths 404).
 - Short README with a recorded demo; older details moved to `docs/LEGACY.md`.
 
 ## Next steps
-1. V2.2: reference agent driven by a real language model, with five tools. Debate and a sample screen first. Ask before any
-   run of 1,000+ real-model calls.
+1. V2.2 is done: practice bot on qwen3:1.7b, baseline 22 of 40 right. To improve it, write a separate set of practice
+   messages; do not tune on the 40 in `scripts/run_practice_bot_eval.py`.
 2. V2.3: 12 seed scenarios end to end, then simulator and checks in Python with results saved in `reports/`.
 3. A phone page where the user labels about 60 chats, then judge vs human agreement. Agents never fill in labels.
 4. A results page on the live site that uses only numbers from `reports/`.
@@ -35,7 +36,7 @@ Read this first when starting a new coding-agent session on this repo.
 - The repo is public: no employer names, prompts, numbers or code; only fictional lenders ("Sunrise Finance").
 
 ## Machine notes (Windows laptop)
-- 7.7 GB RAM: run heavy test suites per file. Windows blocks `uv run pytest`; use `uv run python -m pytest` or
+- 7.7 GB RAM, no usable GPU: one model call at a time, agents and suites one after another, unload the model after runs. Run heavy test suites per file. Windows blocks `uv run pytest`; use `uv run python -m pytest` or
   `uv run python scripts/dev.py <target>` (no `make`).
 - Port 5180 belongs to another app of the user's; use other ports for previews.
 - Docker Desktop is usually off; Docker images are verified in CI.

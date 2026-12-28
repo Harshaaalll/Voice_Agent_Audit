@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | [Web demo](https://voice-agent-audit-y1g9.vercel.app/): 8 pages with a Test Studio, a Bot Studio and a Monitor for pasted chats | Live. Text chats with a built-in, rule-based demo bot |
 | `vaa check-agent`: can your own bot be tested? | Works with any bot that has the [three HTTP routes](docs/ARCHITECTURE.md#3-agent-adapter-contract-v1) |
-| Practice bot driven by a real language model, with five tools | Next |
+| [Practice bot](docs/ARCHITECTURE.md#4-reference-agent-srcvaa_reference_agent) driven by a real language model, with five tools and a chat page | Works on your machine with [Ollama](https://ollama.com). First result: right on 22 of 40 test messages |
 | Full simulated calls against your own bot, from the command line | Planned |
 | Checking the AI judge against human labels | Planned; 0 labels so far |
 
@@ -73,16 +73,36 @@ Ready to test · 5 of 5 checks passed
 
 (Output shortened.) If something is wrong, it says how to fix it. To run the web app: `cd web && npm ci && npm run dev`.
 
+**Talk to a real AI bot.** The bot above is scripted. With [Ollama](https://ollama.com) installed, stop it and run this
+instead, then open `http://localhost:8080`. The model is small (1.4 GB) and needs no graphics card, so replies are slow.
+
+```bash
+ollama pull qwen3:1.7b
+uv run python -m vaa_reference_agent --model qwen3:1.7b
+```
+
+To check this one, give it more time than the usual 30 s per reply:
+
+```bash
+uv run vaa check-agent http://localhost:8080 --timeout 120
+```
+
 ## How it is tested
 
 These are software tests, not scores for a bot. All data is synthetic.
 
 - **1,532 synthetic bot behaviours** for `check-agent` (slow, broken, half-finished and oversized replies), each with a known
   right answer. The [script that makes them](scripts/make_check_agent_cases.py) uses a fixed seed.
-- **717 web tests** and **330 Python unit tests** pass (counted on 28 December 2026).
+- **1,389 synthetic calls** for the practice bot's code, with scripted model answers. They do not measure any model.
+- **717 web tests** and **499 Python unit tests** pass (counted on 28 December 2026).
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 
-No bot quality scores are published yet. They will come only from saved reports in this repo.
+**First real result, a baseline to improve:** the practice bot with a small local model (qwen3:1.7b) was right on **22 of 40**
+hand-written caller messages, with a median reply time of 8.2 s on a laptop without a graphics card. Every answer is in the
+[report](reports/practice_bot_eval.md). It is a small smoke test, not a benchmark. The mistakes are real ones: once the bot
+said "I'll schedule a callback" and saved a payment promise instead.
+
+<img src="docs/practice-bot.png" width="300" alt="A real chat with the practice bot: it fails to open the loan, then saves a promise, books a callback nobody asked for and ends the call">
 
 ## Built with
 

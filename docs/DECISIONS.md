@@ -45,3 +45,16 @@ It answers one question: can we talk to this bot? It never says how good or safe
   The total is always 5, and a bot is ready only when all five pass.
 - No raw bot text in the terminal or the report: only our own field names, types and status codes. Bot replies can hold
   personal data or hostile text, and a report gets shared. Credentials and the query in the address are not shown either.
+
+## D-021 The practice bot runs on a small local model and may misbehave (2026-12-28)
+`AGENT_MODEL` switches the reference agent from the scripted stub to a real model in Ollama. The stub stays the default.
+- Recommended model: qwen3:1.7b. In a small probe on the 7.7 GB laptop without a graphics card (8 messages, one run each) it
+  picked the right tool 7 times, median 5.5 s; qwen3:4b needed 26 to 71 s and called no tool. This replaces the agent part
+  of D-005. A probe of 8 is a reason to choose, not a quality score.
+- Ollama's own API, not the OpenAI-style one: only it lets us set the context size, thinking and how long the model stays in
+  memory. Plain http only to this computer. Gemini comes in a later slice.
+- Tools refuse the impossible, never the improper. A bot that cannot do wrong gives the auditor nothing to find; a second
+  fictional customer is in the state so that a leak is possible and visible.
+- When the model fails, the caller gets an error (502, 503, 504), never a stub reply that looks like the model's.
+- The dataset scripts the model's answers, so it tests our loop only. How good the model is, is measured separately by
+  `scripts/run_practice_bot_eval.py`, with the result in `reports/`.

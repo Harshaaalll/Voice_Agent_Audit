@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Practice bot with a real language model
+- `python -m vaa_reference_agent --model qwen3:1.7b` (or `AGENT_MODEL`) runs the reference agent on a local model through
+  Ollama, with five tools that really change the state of a fictional loan (D-021). Without a model name the scripted stub
+  answers as before. `--help` now prints help instead of starting the server.
+- A small chat page at `GET /` shows what the bot said and what its tools really did.
+- `/reset` (New call on the page) stops the old reply at once, so the laptop does not keep working on it.
+- Requests from other websites are refused (403) in both modes: foreign `Origin` on a POST, foreign `Host` on loopback.
+- Synthetic dataset of 1,389 scripted calls, `evals/datasets/practice_bot_cases.jsonl`, written by
+  `scripts/make_practice_bot_cases.py`; the unit suite runs all of them. It tests our code, not a model.
+- `scripts/run_practice_bot_eval.py`: 40 fixed messages to a real model, saved after each one.
+
 ### Docs
 - Shorter README with a recorded demo. Details of the older toolkit moved to `docs/LEGACY.md`.
 

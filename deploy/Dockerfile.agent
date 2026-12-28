@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Reference agent STUB image (adapter contract v1: POST /turn, POST /reset, GET /healthz) on :8080.
-# Rule-based, stdlib-only, no LLM: the real reference agent replaces it in phase V2.
+# Rule-based, no LLM: the image does not set AGENT_MODEL, so the scripted stub answers.
 # Build from the repo root:  docker build -f deploy/Dockerfile.agent -t vaa-agent .
 
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
