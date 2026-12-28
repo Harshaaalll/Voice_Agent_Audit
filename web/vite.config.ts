@@ -1,42 +1,87 @@
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileFor, renderPage, sitemap } from './build/pages.ts'
+import { ROUTES, matchPath, pageOf } from './src/app/routes.ts'
 
-// The repo has no @types/node (kept dependency-free), so the two fs calls below are typed by hand.
+// The repo has no @types/node (kept dependency-free), so the few node calls below are typed by hand.
 type Fs = { existsSync(p: string): boolean; readFileSync(p: string): Uint8Array }
 const loadFs = (): Promise<Fs> => import('node:' + 'fs') as Promise<Fs>
+type Req = { url?: string; method?: string }
+
+const pathOnly = (url = '/') => url.split('?')[0]!
+const isRead = (req: Req) => req.method === 'GET' || req.method === 'HEAD'
+
+/** A file path inside dist for a URL path, or null when it is malformed or tries to leave the folder. */
+function filePath(url: string): string | null {
+  try {
+    const p = decodeURIComponent(url)
+    return /\.\.|\\|\0/.test(p) || !/\.\w+$/.test(p) ? null : p
+  } catch {
+    return null
+  }
+}
 
 /**
- * `vite preview` only: answer unknown paths with dist/404.html and status 404, the way Vercel serves a static
- * Vite build (no SPA rewrite). The app itself uses hash routes, so it never needs a server-side fallback.
+ * The site's pages are real files, one per entry in src/app/routes.ts, plus sitemap.xml. Static hosting (Vercel) then
+ * serves each address, and answers unknown ones with 404.html and status 404; there is no rewrite to the app.
+ * `vite dev` and `vite preview` follow the same mapping.
  */
-function preview404(): Plugin {
+function pages(): Plugin {
   return {
-    name: 'vaa-preview-404',
+    name: 'vaa-pages',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html, ctx) => renderPage(html, pageOf(matchPath(pathOnly(ctx.originalUrl)) ?? 'landing')),
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const home = bundle['index.html']
+        if (home?.type !== 'asset' || typeof home.source !== 'string') throw new Error('index.html is missing from the build')
+        const html = home.source
+        for (const r of ROUTES.slice(1)) this.emitFile({ type: 'asset', fileName: fileFor(r), source: renderPage(html, r) })
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() })
+      },
+    },
+    configureServer(server) {
+      server.middlewares.use((rawReq, res, next) => {
+        const req = rawReq as unknown as Req
+        const path = pathOnly(req.url)
+        if (isRead(req) && path === '/sitemap.xml') {
+          res.setHeader('Content-Type', 'application/xml')
+          return res.end(sitemap())
+        }
+        if (isRead(req) && matchPath(path)) req.url = '/index.html'
+        next()
+      })
+    },
     configurePreviewServer(server) {
       const dist = `${server.config.root}/${server.config.build.outDir}`.replace(/\\/g, '/')
-      return () => {
-        server.middlewares.use((rawReq, res, next) => {
-          const req = rawReq as unknown as { url?: string; method?: string }
-          if (req.method !== 'GET' && req.method !== 'HEAD') return next()
-          const url = (req.url ?? '/').split('?')[0]!
-          void loadFs().then((fs) => {
-            const page = `${dist}/404.html`
-            if (!fs.existsSync(page)) return next()
-            if (url.endsWith('.html') && !url.includes('..') && fs.existsSync(dist + decodeURIComponent(url))) return next()
-            res.statusCode = 404
-            res.setHeader('Content-Type', 'text/html; charset=utf-8')
-            res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(page))
-          }, next)
-        })
-      }
+      server.middlewares.use((rawReq, res, next) => {
+        const req = rawReq as unknown as Req
+        if (!isRead(req)) return next()
+        const path = pathOnly(req.url)
+        const page = matchPath(path)
+        if (page) {
+          req.url = `/${fileFor(pageOf(page))}`
+          return next()
+        }
+        void loadFs().then((fs) => {
+          const file = filePath(path)
+          if (file && fs.existsSync(dist + file)) return next()
+          res.statusCode = 404
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(`${dist}/404.html`))
+        }, next)
+      })
     },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), preview404()],
-  // No SPA fallback: unknown paths are real 404s (as on Vercel). The app is one page with hash routing.
+  plugins: [react(), pages()],
+  // Unknown paths are real 404s (as on Vercel): no fallback to index.html.
   appType: 'mpa',
   test: {
     environment: 'node',

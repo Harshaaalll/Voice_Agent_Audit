@@ -1,9 +1,7 @@
 import { Component, Suspense, lazy, type ErrorInfo, type ReactNode } from 'react'
-import { formatReport, getErrors, logError, type ErrorEntry } from './errorLog'
+import { currentPage, formatReport, getErrors, logError, type ErrorEntry } from './errorLog'
 
 type ScreenProps = { entry: ErrorEntry | null; report: string; onReload: () => void; onHome: () => void }
-
-const currentPage = () => (typeof window !== 'undefined' ? window.location.hash || '/' : '/')
 
 /** Bare-bones error screen: shown while the full one loads, or instead of it if loading fails (e.g. offline). */
 export function PlainErrorScreen(props: ScreenProps) {
@@ -53,8 +51,7 @@ export class ErrorBoundary extends Component<{ children?: ReactNode }, BoundaryS
   }
 
   home = () => {
-    window.location.hash = '#/'
-    window.location.reload()
+    window.location.assign('/')
   }
 
   render() {

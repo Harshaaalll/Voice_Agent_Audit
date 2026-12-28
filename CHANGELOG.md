@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Web demo: eight real pages
+- Home, How it works, AI callers, Rules, Test Studio, Bot Studio, Monitor and Connect each have their own address, title and
+  description. Old `#/studio`-style links still work. Edits and results survive moving between pages.
+- Phone menu that lists every page. One plain name per rule on every screen.
+- Copy says what is true today: fake callers test a built-in demo bot, in text.
+
 ### Check any bot
 - `vaa check-agent URL [--timeout SECONDS] [--out PATH]`: is this bot ready to be tested? Five checks over HTTP (health,
   reset, 3 sample messages, reply format, reply time), each pass, fix or not checked, with how to fix it. Prints the

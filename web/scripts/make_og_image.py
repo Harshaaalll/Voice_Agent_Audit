@@ -63,19 +63,19 @@ def main() -> int:
     d.text((px(left + 32), px(87)), "Voice Agent Audit", font=font(28, 600), fill=TEXT, anchor="lm")
 
     # headline + tagline
-    d.text((px(left), px(196)), "Test your voice bot", font=font(52, 700), fill=TEXT, anchor="ls")
+    d.text((px(left), px(196)), "Test a voice bot", font=font(52, 700), fill=TEXT, anchor="ls")
     d.text((px(left), px(262)), "before your customers do.", font=font(52, 700), fill=ACCENT, anchor="ls")
     tag = font(26, 400)
-    d.text((px(left), px(334)), "AI callers phone your bot. Every broken rule is", font=tag, fill=MUTED, anchor="ls")
-    d.text((px(left), px(372)), "pinned to the exact turn.", font=tag, fill=MUTED, anchor="ls")
+    d.text((px(left), px(334)), "Fake callers test a demo bot, in text. Every", font=tag, fill=MUTED, anchor="ls")
+    d.text((px(left), px(372)), "broken rule is pinned to the exact turn.", font=tag, fill=MUTED, anchor="ls")
 
     # verdict motif: Green / Yellow / Red chips on a card
     cx, cy, cw, ch = 820, 150, 300, 300
     d.rounded_rectangle(
         [px(cx), px(cy), px(cx + cw), px(cy + ch)], radius=px(16), fill=SURFACE, outline=BORDER, width=px(2)
     )
-    d.text((px(cx + 28), px(cy + 46)), "Go-live verdict", font=font(22, 600), fill=MUTED, anchor="ls")
-    chips = [("Green", "go live", OK), ("Yellow", "fix first", WARN), ("Red", "blocked", BAD)]
+    d.text((px(cx + 28), px(cy + 46)), "Verdict", font=font(22, 600), fill=MUTED, anchor="ls")
+    chips = [("Green", "passed", OK), ("Yellow", "fix first", WARN), ("Red", "blocked", BAD)]
     for i, (name, note, colour) in enumerate(chips):
         top = cy + 76 + i * 70
         d.rounded_rectangle(

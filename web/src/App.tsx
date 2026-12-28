@@ -1,21 +1,18 @@
-import { Suspense, lazy, useCallback, useEffect, useReducer, useState } from 'react'
+import { Suspense, lazy, useEffect, useReducer, useState, type ReactNode } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import { Header, Footer } from './app/Header'
 import { useErrors } from './app/errorLog'
 import { useHasKey } from './app/keyStore'
+import { useNavigation } from './app/navigation'
+import { ROUTES, type PageId } from './app/routes'
 import {
   clearSavedData,
-  hashPath,
   initialTheme,
-  parseRoute,
-  routeHash,
   saveReduceMotion,
   saveTheme,
   savedReduceMotion,
   setTourDone,
-  titleFor,
   tourDone,
-  type Route,
   type Theme,
 } from './app/prefs'
 import { Landing } from './features/landing/Landing'
@@ -26,6 +23,10 @@ import { externalLabel, noFlaws } from './features/studio/studioState'
 const Studio = lazy(() => import('./features/studio/Studio').then((m) => ({ default: m.Studio })))
 const BotStudioPage = lazy(() => import('./app/BotStudioPage'))
 const MonitorPage = lazy(() => import('./app/MonitorPage'))
+const HowItWorks = lazy(() => import('./features/guide/HowItWorks').then((m) => ({ default: m.HowItWorks })))
+const Callers = lazy(() => import('./features/guide/Callers').then((m) => ({ default: m.Callers })))
+const Rules = lazy(() => import('./features/guide/Rules').then((m) => ({ default: m.Rules })))
+const Connect = lazy(() => import('./features/guide/Connect').then((m) => ({ default: m.Connect })))
 const NotFound = lazy(() => import('./app/NotFound').then((m) => ({ default: m.NotFound })))
 const ErrorNotice = lazy(() => import('./app/errorUi').then((m) => ({ default: m.ErrorNotice })))
 const PageLoading = () => (
@@ -40,7 +41,7 @@ const Tour = lazy(() => import('./features/tour/Tour').then((m) => ({ default: m
 import { TOUR_CLOSED, tourReducer, tourView, type TourAction, type TourContext } from './features/tour/tourModel'
 import { ReduceMotionContext } from './ui/motion'
 
-const loc = () => (typeof window !== 'undefined' ? parseRoute(window.location.hash, window.location.search) : { route: 'landing' as Route, tour: false })
+const GUIDE: Partial<Record<PageId, ReactNode>> = { how: <HowItWorks />, callers: <Callers />, rules: <Rules />, connect: <Connect /> }
 
 export function tourContext(ctl: StudioController): TourContext {
   const s = ctl.state
@@ -56,52 +57,30 @@ export function tourContext(ctl: StudioController): TourContext {
 }
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(() => loc().route)
-  const [missingPath, setMissingPath] = useState(() => (typeof window !== 'undefined' ? hashPath(window.location.hash) : '/'))
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const [reduceToggle, setReduceToggle] = useState<boolean>(savedReduceMotion)
   const osReduce = useReducedMotion() ?? false
   const reduce = osReduce || reduceToggle
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [tour, tourDispatch] = useReducer(tourReducer, TOUR_CLOSED)
+  const { route, missing, go } = useNavigation(() => tourDispatch({ type: 'start' }))
   const [toast, setToast] = useState<string | null>(null)
   const live = useHasKey()
   const hasErrors = useErrors().length > 0
   const ctl = useStudio()
-  const [visited, setVisited] = useState<Route[]>(() => [loc().route])
+  const [visited, setVisited] = useState<PageId[]>([])
   useEffect(() => {
-    setVisited((v) => (v.includes(route) ? v : [...v, route]))
+    if (route !== 'notfound') setVisited((v) => (v.includes(route) ? v : [...v, route]))
   }, [route])
-  useEffect(() => {
-    document.title = titleFor(route)
-  }, [route])
-
-  const go = useCallback((r: Route) => {
-    if (typeof window !== 'undefined' && window.location.hash !== routeHash(r)) window.location.hash = routeHash(r)
-    setRoute(r)
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0 })
-  }, [])
-
-  useEffect(() => {
-    const onHash = () => {
-      const l = loc()
-      setRoute(l.route)
-      setMissingPath(hashPath(window.location.hash))
-      if (l.route === 'studio' && l.tour) tourDispatch({ type: 'start' })
-    }
-    window.addEventListener('hashchange', onHash)
-    const first = loc()
-    if (first.tour) {
-      setRoute('studio')
-      tourDispatch({ type: 'start' })
-    }
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
 
   // first visit to the studio starts the tour
   useEffect(() => {
     if (route === 'studio' && !tour.open && !tourDone()) tourDispatch({ type: 'start' })
   }, [route]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Seen once it has started, so a refresh in the middle does not start it again.
+  useEffect(() => {
+    if (tour.open) setTourDone()
+  }, [tour.open])
 
   useEffect(() => {
     saveTheme(theme)
@@ -173,11 +152,11 @@ export default function App() {
         <Header route={route} theme={theme} live={live} onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} onSettings={() => setSettingsOpen(true)} />
         <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
           {/* Pages stay mounted once visited (hidden when not active), so Bot Studio edits and Monitor results survive navigation. */}
-          {(['landing', 'studio', 'bot', 'monitor'] as Route[])
+          {ROUTES.map((r) => r.id)
             .filter((r) => r === route || visited.includes(r))
             .map((r) => (
               <div key={r} hidden={r !== route} className="page" data-page={r}>
-                {r === 'landing' && <Landing onStartTour={startTour} onOpenStudio={() => go('studio')} onOpen={go} />}
+                {r === 'landing' && <Landing onStartTour={startTour} />}
                 {r === 'studio' && (
                   <Suspense fallback={<PageLoading />}>
                     <Studio ctl={ctl} />
@@ -198,12 +177,13 @@ export default function App() {
                     <MonitorPage />
                   </Suspense>
                 )}
+                {GUIDE[r] && <Suspense fallback={<PageLoading />}>{GUIDE[r]}</Suspense>}
               </div>
             ))}
           {route === 'notfound' && (
             <div className="page" data-page="notfound">
               <Suspense fallback={<PageLoading />}>
-                <NotFound path={missingPath} />
+                <NotFound path={missing} />
               </Suspense>
             </div>
           )}

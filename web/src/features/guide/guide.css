@@ -1,0 +1,47 @@
+/* Guide pages: How it works, AI callers, Rules, Connect. Rows with thin dividers, not cards. */
+.guide { padding-top: var(--sp-10); }
+.guide-head { max-width: 72ch; margin-bottom: var(--sp-8); }
+.guide-head h1 { font-size: var(--fs-3xl); letter-spacing: -.01em; }
+.guide-lead { color: var(--text-muted); font-size: var(--fs-lg); margin-top: var(--sp-3); }
+.guide-head .banner { margin-top: var(--sp-4); font-size: var(--fs-base); }
+.guide-note { margin-top: var(--sp-4); max-width: 70ch; }
+.guide-group { margin-bottom: var(--sp-10); }
+.guide-group > h2, .guide-group-head h2 { font-size: var(--fs-xl); }
+.guide-group > h2 { margin-bottom: var(--sp-2); }
+.guide-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-4); margin-bottom: var(--sp-3); }
+.guide-group-head a { font-size: var(--fs-sm); padding: 10px 0; }
+
+.guide-rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--border); }
+.guide-row { border-top: 1px solid var(--border); }
+div.guide-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--sp-1) var(--sp-6); padding: var(--sp-4) 0; }
+.guide-row dt { font-weight: 600; }
+.guide-row dd { margin: 0; color: var(--text-muted); max-width: 70ch; }
+
+.guide-steps { list-style: none; margin: 0; padding: 0; }
+.guide-steps h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-2); }
+
+.caller-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.4fr); gap: var(--sp-2) var(--sp-6); padding: var(--sp-4) 0; align-items: baseline; }
+.caller-row h3 { font-size: var(--fs-base); }
+
+.rule-row summary { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem; align-items: baseline; padding: var(--sp-3) 0; cursor: pointer; list-style: none; }
+.rule-row summary::-webkit-details-marker { display: none; }
+.rule-row summary::after { content: "+"; color: var(--text-muted); font-size: var(--fs-lg); text-align: center; }
+.rule-row details[open] > summary::after { content: "\2212"; }
+.rule-row summary:hover strong { color: var(--accent); }
+.rule-n { color: var(--text-muted); }
+.rule-plain { display: block; color: var(--text-muted); max-width: 70ch; }
+.rule-row dl { margin: 0 0 var(--sp-4); padding-left: 2.25rem; max-width: calc(70ch + 2.25rem); }
+.rule-row dt { font-weight: 600; font-size: var(--fs-sm); }
+.rule-row dd { margin: 0 0 var(--sp-3); color: var(--text-muted); }
+
+.guide-code { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-4); margin: var(--sp-2) 0 var(--sp-4);
+  font-size: var(--fs-sm); overflow-x: auto; }
+.guide-code-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-6); margin-top: var(--sp-6); }
+.guide-code-pair h3 { font-size: var(--fs-base); }
+
+@media (max-width: 767px) {
+  .guide { padding-top: var(--sp-8); }
+  .guide-head h1 { font-size: var(--fs-2xl); }
+  div.guide-row, .caller-row, .guide-code-pair { grid-template-columns: minmax(0, 1fr); }
+  .guide-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}

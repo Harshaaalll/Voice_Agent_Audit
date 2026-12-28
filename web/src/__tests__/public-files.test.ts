@@ -1,5 +1,6 @@
 // Static production files: SEO tags, robots/sitemap, privacy page claims, 404 page.
 import { describe, expect, it } from 'vitest'
+import { sitemap } from '../../build/pages'
 
 const files = import.meta.glob(['../../index.html', '../../public/*.{html,txt,xml,svg}'], { query: '?raw', import: 'default', eager: true }) as Record<
   string,
@@ -41,8 +42,9 @@ describe('robots.txt and sitemap.xml', () => {
     expect(r).toContain(`Sitemap: ${SITE}/sitemap.xml`)
   })
   it('sitemap lists only real, crawlable pages (no hash routes)', () => {
-    const locs = [...file('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-    expect(locs).toEqual([`${SITE}/`, `${SITE}/privacy.html`])
+    const locs = [...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    const pages = ['/', '/how-it-works', '/callers', '/rules', '/test-studio', '/bot-studio', '/monitor', '/connect', '/privacy.html']
+    expect(locs).toEqual(pages.map((p) => SITE + p))
     expect(locs.some((l) => l!.includes('#'))).toBe(false)
   })
 })
@@ -63,10 +65,10 @@ describe('privacy.html matches the code', () => {
   it('no cookies, no analytics, and the only network call is Google Gemini', () => {
     expect(all).not.toMatch(/document\.cookie|sendBeacon|XMLHttpRequest|gtag\(|google-analytics|plausible|posthog|sentry/i)
     // Every absolute URL in the app source. Only Google's Gemini API is ever called (gemini.ts is the only fetch);
-    // github.com and the portfolio are plain links in the footer and error screen.
+    // github.com and the portfolio are plain links; localhost is only text, in the command on the Connect page.
     const hosts = new Set([...all.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1]!.toLowerCase()))
     expect(hosts.size).toBeGreaterThan(0)
-    expect([...hosts].sort()).toEqual(['generativelanguage.googleapis.com', 'github.com', 'harshal-portfolio-umber.vercel.app'])
+    expect([...hosts].sort()).toEqual(['generativelanguage.googleapis.com', 'github.com', 'harshal-portfolio-umber.vercel.app', 'localhost'])
     const fetchers = Object.entries(sources).filter(([, src]) => /\bfetch\s*\(|fetchImpl\s*\?\?\s*globalThis\.fetch/.test(src)).map(([f]) => f)
     expect(fetchers.length).toBe(1)
     expect(fetchers[0]).toMatch(/\/engine\/gemini\.ts$/)

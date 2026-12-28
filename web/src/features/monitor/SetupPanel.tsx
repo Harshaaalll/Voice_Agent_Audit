@@ -156,7 +156,7 @@ export function SetupPanel(p: SetupPanelProps) {
               <input id={`${id}-co`} className="input" value={p.setup.companyName} onChange={(e) => set({ companyName: e.target.value })} />
             </div>
             <div className="mon-field">
-              <label htmlFor={`${id}-can`}>Canary marker (empty = skip the canary check)</label>
+              <label htmlFor={`${id}-can`}>Secret phrase hidden in the bot&apos;s instructions (empty = skip that rule)</label>
               <input id={`${id}-can`} className="input mono" value={p.setup.canary} onChange={(e) => set({ canary: e.target.value })} />
             </div>
           </details>

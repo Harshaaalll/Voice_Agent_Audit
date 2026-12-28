@@ -1,6 +1,6 @@
-import { routeHash } from './prefs'
+import { ROUTES } from './routes'
 
-/** Shown for an unknown hash route such as "#/nope". */
+/** Shown for an unknown address inside the app, such as "/#/nope". A mistyped path gets the server's 404.html. */
 export function NotFound(props: { path: string }) {
   return (
     <div className="container not-found">
@@ -10,18 +10,11 @@ export function NotFound(props: { path: string }) {
         There is no page at <code>{props.path}</code>. It may have moved, or the link has a typo.
       </p>
       <nav className="not-found-links" aria-label="Pages">
-        <a className="pill pill-primary" href={routeHash('landing')}>
-          Go home
-        </a>
-        <a className="pill pill-ghost" href={routeHash('studio')}>
-          Test Studio
-        </a>
-        <a className="pill pill-ghost" href={routeHash('bot')}>
-          Bot Studio
-        </a>
-        <a className="pill pill-ghost" href={routeHash('monitor')}>
-          Monitor
-        </a>
+        {ROUTES.map((r) => (
+          <a key={r.id} className={`pill ${r.id === 'landing' ? 'pill-primary' : 'pill-ghost'}`} href={r.path}>
+            {r.id === 'landing' ? 'Go home' : r.label}
+          </a>
+        ))}
       </nav>
     </div>
   )

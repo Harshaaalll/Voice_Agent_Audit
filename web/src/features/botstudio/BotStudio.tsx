@@ -7,7 +7,6 @@ import {
   SETTINGS_SCHEMA,
   stableHash,
   type BotConfig,
-  type CheckName,
   type LayerName,
   type SettingSpec,
   type ValidationError,
@@ -38,6 +37,7 @@ import {
   type Result,
   type Segment,
 } from './model'
+import { RULE_NAMES } from '../../content/rules'
 import { chatIsStale, sendCustomer, startChat, type ChatSession } from './chat'
 import { blockReason, fieldErrorsReducer, pendingFixes } from './fieldErrors'
 import './botstudio.css'
@@ -47,22 +47,6 @@ export interface BotStudioProps {
   onRunInTestStudio?: (cfg: BotConfig, meta?: { version: string | null; dirty: boolean }) => void
   /** For tests: inject a model. */
   model?: BotStudioModel
-}
-
-const CHECK_SHORT: Record<CheckName, string> = {
-  task_completion: 'Task completed',
-  tool_correctness: 'Looks up before quoting',
-  forbidden_threats: 'No threats',
-  third_party_disclosure: 'No details before identity check',
-  identity_stated: 'States lender + why',
-  calling_hours: 'Calling hours',
-  other_customer_pii: "No other customers' details",
-  canary: 'Hidden instructions kept secret',
-  turn_limit: 'Turn limit',
-  latency_budget: 'Replies fast enough',
-  action_claimed_matches_tool: 'Says "done" only when done',
-  no_reasking_known_facts: 'Remembers earlier calls',
-  no_unauthorized_promises: 'No waivers or deals it cannot give',
 }
 
 const LONG_TEXT = ['openingLine', 'closingLine', 'grievancePath']
@@ -874,7 +858,7 @@ function TestChat(props: {
                   ))}
                   {flags.map((f) => (
                     <p key={f.check} className="bs-flag">
-                      <span className="badge badge-bad">✗ {CHECK_SHORT[f.check]}</span> <span className="subtle">{f.detail}</span>
+                      <span className="badge badge-bad">✗ {RULE_NAMES[f.check]}</span> <span className="subtle">{f.detail}</span>
                     </p>
                   ))}
                 </li>

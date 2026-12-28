@@ -1,8 +1,6 @@
 // The error screen and the background-error notice. Loaded on demand (only after an error), to keep the main bundle small.
 import { useState } from 'react'
-import { ISSUES_URL, formatReport, useErrors, type ErrorEntry } from './errorLog'
-
-export const currentPage = () => (typeof window !== 'undefined' ? window.location.hash || '/' : '/')
+import { ISSUES_URL, currentPage, formatReport, useErrors, type ErrorEntry } from './errorLog'
 
 /** Copy text to the clipboard. Resolves false when the browser refuses (the details stay visible to copy by hand). */
 export async function copyText(text: string): Promise<boolean> {

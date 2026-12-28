@@ -1,4 +1,4 @@
-// W5 Monitor: post-production analysis of call transcripts with the same rule checks as the Test Studio.
+// W5 Monitor: after-launch analysis of call transcripts with the same rule checks as the Test Studio.
 import { useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { getKey, useHasKey } from '../../app/keyStore'

@@ -1,4 +1,4 @@
-// Monitor (post-production analysis) types. All sample data is fictional.
+// Monitor (after-launch analysis) types. All sample data is fictional.
 import type { CheckName, CheckResult, FixType, JudgeResult, Outcome, Transcript, Verdict } from '../../engine'
 
 export type CallSource = 'sample' | 'import'

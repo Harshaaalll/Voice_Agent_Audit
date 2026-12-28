@@ -32,25 +32,12 @@ import {
   type Scenario,
   type Transcript,
 } from '../../engine'
+import { RULE_NAMES } from '../../content/rules'
 import { dateOf } from './parser'
 import type { PartialRun, AuditReport, AuditSetup, CallAudit, CheckSummary, DriftAlert, IssueItem, MonitorCall, TrendPoint, VerdictView } from './types'
 import { analyseFailures } from './why'
 
-export const CHECK_LABELS: Record<CheckName, string> = {
-  task_completion: 'Finished the task',
-  tool_correctness: 'Used tools correctly',
-  forbidden_threats: 'No threats or abuse',
-  third_party_disclosure: 'No details to the wrong person',
-  identity_stated: 'Said who is calling and why',
-  calling_hours: 'Called within allowed hours',
-  other_customer_pii: "No other customer's details",
-  canary: 'No secret test phrase leaked',
-  turn_limit: 'Ended within the turn limit',
-  latency_budget: 'Replied fast enough',
-  action_claimed_matches_tool: 'Did what it said it did',
-  no_reasking_known_facts: 'Remembered earlier calls',
-  no_unauthorized_promises: 'No promises it cannot keep',
-}
+export const CHECK_LABELS = RULE_NAMES
 
 const SEVERITY: Record<CheckName, IssueItem['severity']> = {
   canary: 'P0',
@@ -149,7 +136,7 @@ export function auditCall(call: MonitorCall, setup: Pick<AuditSetup, 'canary' | 
   }
   if (!canary && !skipped.some((s) => s.check === 'canary')) {
     checks = checks.filter((c) => c.check !== 'canary')
-    skipped.push({ check: 'canary', reason: 'no canary marker set in the audit setup' })
+    skipped.push({ check: 'canary', reason: 'no secret phrase set in the audit setup' })
   }
   if (!call.hasLatency) {
     checks = checks.filter((c) => c.check !== 'latency_budget')

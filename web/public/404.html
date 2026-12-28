@@ -17,16 +17,17 @@
       p { color: var(--muted); margin: 0 0 24px; }
       .btn { display: inline-block; padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
       .links { margin-top: 20px; font-size: .95rem; }
-      .links a { color: var(--accent); margin: 0 8px; }
+      .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; }
+      .links a { color: var(--accent); padding: 10px 0; }
     </style>
   </head>
   <body>
     <main>
       <div class="code">404</div>
       <h1>Page not found</h1>
-      <p>There is nothing at this address. The app lives on one page; its screens are reached from the home page.</p>
+      <p>There is nothing at this address. It may have moved, or the link has a typo. Try one of these pages.</p>
       <a class="btn" href="/">Go to Voice Agent Audit</a>
-      <div class="links"><a href="/#/studio">Test Studio</a><a href="/#/bot">Bot Studio</a><a href="/#/monitor">Monitor</a><a href="/privacy.html">Privacy</a></div>
+      <div class="links"><a href="/how-it-works">How it works</a> <a href="/callers">AI callers</a> <a href="/rules">Rules</a> <a href="/test-studio">Test Studio</a> <a href="/bot-studio">Bot Studio</a> <a href="/monitor">Monitor</a> <a href="/connect">Connect your bot</a> <a href="/privacy.html">Privacy</a></div>
     </main>
   </body>
 </html>

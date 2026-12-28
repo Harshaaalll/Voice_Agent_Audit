@@ -34,14 +34,14 @@ async function finishedState(flaws = flawSet(QUICK_DEMO.flaw)) {
 describe('smoke render', () => {
   it('App (landing route) renders', () => {
     const html = render(h(App))
-    expect(html).toContain('Test your voice bot')
+    expect(html).toContain('Test a voice bot')
     expect(html).toContain('before your customers do.')
     expect(html).toContain('Start guided demo')
   })
 
   it('Landing renders in both motion modes', () => {
     for (const reduce of [false, true]) {
-      const html = render(h(ReduceMotionContext.Provider, { value: reduce }, h(Landing, { onStartTour: () => {}, onOpenStudio: () => {} })))
+      const html = render(h(ReduceMotionContext.Provider, { value: reduce }, h(Landing, { onStartTour: () => {} })))
       expect(html).toContain('VOICE AI QUALITY · OPEN SOURCE')
       expect(html).toContain('Honest limits')
     }
@@ -118,13 +118,14 @@ describe('smoke render: Bot Studio and Monitor (W-int)', () => {
     const html = render(h(Monitor, { initialCalls: calls, initialReport: report }))
     expect(html).toMatch(/Provisional (Green|Yellow|Red)|Red/)
   })
-  it('Landing shows the three tools as pre- and post-production', () => {
-    const html = render(h(Landing, { onStartTour: () => {}, onOpenStudio: () => {}, onOpen: () => {} }))
-    for (const t of ['Bot Studio', 'Test Studio', 'Monitor', 'Pre-production', 'Post-production']) expect(html).toContain(t)
+  it('Landing shows the three tools as before and after launch', () => {
+    const html = render(h(Landing, { onStartTour: () => {} }))
+    for (const t of ['Bot Studio', 'Test Studio', 'Monitor', 'Before launch', 'After launch']) expect(html).toContain(t)
   })
-  it('App header has all four routes', () => {
+  it('App header links to every page', () => {
     const html = renderToString(h(App))
-    for (const href of ['href="#/"', 'href="#/studio"', 'href="#/bot"', 'href="#/monitor"']) expect(html).toContain(href)
+    for (const path of ['/', '/how-it-works', '/callers', '/rules', '/test-studio', '/bot-studio', '/monitor', '/connect']) expect(html).toContain(`href="${path}"`)
+    expect(html).not.toContain('href="#/')
   })
 })
 
@@ -147,10 +148,10 @@ describe('landing claims match the engine', () => {
   })
 })
 
-describe('landing: who / may / will / did', () => {
+describe('how it works: who / may / will / did', () => {
   it('renders the four questions and the independent-grader line; terminal rule count equals the engine', async () => {
-    const { WHO_MAY_WILL_DID, INDEPENDENT_LINE } = await import('../features/landing/Landing')
-    const html = render(h(Landing, { onStartTour: () => {}, onOpenStudio: () => {} }))
+    const { HowItWorks, WHO_MAY_WILL_DID, INDEPENDENT_LINE } = await import('../features/guide/HowItWorks')
+    const html = render(h(HowItWorks))
     expect(WHO_MAY_WILL_DID.map((q) => q.key)).toEqual(['WHO', 'MAY', 'WILL', 'DID'])
     for (const q of WHO_MAY_WILL_DID) expect(html).toContain(q.title)
     expect(html).toContain(INDEPENDENT_LINE)

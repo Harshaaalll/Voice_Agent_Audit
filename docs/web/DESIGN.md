@@ -147,77 +147,82 @@ export const fadeUp = { initial:{opacity:0,y:12}, animate:{opacity:1,y:0}, trans
 
 ## 2. App shell and information architecture
 
-```
-/                 Landing
-/studio           Test Studio      (default tab after "Try it")
-/bot              Bot Studio
-/monitor          Monitor
-?tour=1           forces the guided tour on any route
-#settings         opens Settings drawer
-```
-
-Shell (all routes except Landing, which uses the same header without the tab bar):
+Eight real pages. The table in `web/src/app/routes.ts` feeds the router, header, menu, footer, tab titles, `sitemap.xml` and
+the build, which writes one HTML file per page with its own title, description, canonical and social tags.
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ ◉ Voice Agent Audit   Test Studio  Bot Studio  Monitor     [Simulated ●] [⚙] [☾ Dark]│  64px sticky, blur(12px) bg 80%
-├──────────────────────────────────────────────────────────────────────────────────┤
-│ [ Steps to try ▾ ]  1. Pick callers  2. Press Run  3. Click a red flag   [Replay tour]│  collapsible, 44px
-├──────────────────────────────────────────────────────────────────────────────────┤
-│                               page content                                       │
-└──────────────────────────────────────────────────────────────────────────────────┘
+Learn   /               Home
+        /how-it-works   How it works
+        /callers        AI callers
+        /rules          Rules
+Use     /test-studio    Test Studio
+        /bot-studio     Bot Studio
+        /monitor        Monitor
+        /connect        Connect your bot
+/privacy.html, /404.html   plain static files (unknown paths: 404.html with status 404)
+?tour=1                    on any page: opens Test Studio and starts the guided tour, then leaves the address
 ```
 
-- **Mode badge** `[Simulated ●]` (info colour) or `[Live · Gemini ●]` (accent colour). Click opens Settings drawer.
+- **Old links** keep working, at `/` only: `#/studio`, `#/bot`, `#/monitor`, `#how` and `#/` are replaced by the page's address
+  (no extra history entry). An unknown `#/x` shows the in-app "Page not found".
+- **Moving between pages** does not reload: tool state and the key in memory stay. A new page starts at the top with focus on its
+  `h1`; Back and Forward return to the old scroll position.
+
+Header (all pages, 64px, sticky, blur(12px), background 80%):
+
+```
+>= 1280    (o) Voice Agent Audit  Home  How it works  AI callers  Rules  Test Studio  Bot Studio  Monitor  Connect your bot  [Simulated] [gear] [Dark]
+1024-1279  (o)  the same links with short names (`short` in the table)                                       [Simulated] [gear] [theme]
+< 1024     (o)  Current page name                                                                            [theme] [Menu]
+```
+
+- **Menu** (< 1024): a full-width sheet of real links under the header, in the groups Learn and Use, then `Settings` with
+  `Simulated` or `Live`. Rows and buttons are at least 44px high. `aria-expanded` on the button, `aria-current` on the current page.
+  Esc closes it and returns focus to Menu; choosing a link, pressing outside or tabbing out closes it. Nothing scrolls sideways.
+- **Mode badge** `Simulated` (info colour) or `Live` (accent colour). Click opens the Settings drawer.
 - **Theme toggle**: pill, `☾ Dark` / `☀ Light`, top right (matches portfolio). Persists in `localStorage["vaa.theme"]`;
   first load follows `prefers-color-scheme`.
-- Active nav tab: accent text + 2px accent underline that slides between tabs (`layoutId="nav-underline"`).
-- Footer (Landing + bottom of each page): "Fictional data. Runs in your browser. Source on GitHub · Built by Harshal → portfolio".
+- Active nav link: accent text + 2px accent underline that slides between links (`layoutId="nav-underline"`).
+- Footer (every page): links to all pages, then "Fictional data. Runs in your browser. Privacy & terms · Source on GitHub · Built by Harshal → portfolio".
+- **Guide pages** (How it works, AI callers, Rules, Connect): rows with thin dividers, not card grids. Rules use native `<details>`.
+  Rule names and texts come from `web/src/content/rules.ts` on every screen; caller notes from `web/src/content/callers.ts`.
 
 ---
 
 ## 3. Pages
 
-### 3.1 Landing (`/`)
+### 3.1 Home (`/`)
 
 ```
-┌────────────────────────────────────────────────────────────────────────────┐
-│ header                                                                     │
+┌ header ────────────────────────────────────────────────────────────────────┐
+│  VOICE AI QUALITY · OPEN SOURCE                     ┌──── example card ───┐ │
+│  Test a voice bot                                   │ Quick demo: 12 calls │ │
+│  before your customers do.  ← accent line           │ ▸ Wrong person … ✗ T1│ │
+│                                                     │ verdict: RED         │ │
+│  Fake callers chat with a built-in demo bot, in     │ Run again: flaw off  │ │
+│  text. Each broken rule is pinned to the exact      │ PROVISIONAL GREEN    │ │
+│  turn. You get a Green, Yellow or Red verdict.      └──────────────────────┘ │
+│  [ Start guided demo → ] ( Open Test Studio ) ( See how it works )         │
+│  No API key needed. Everything runs in your browser. …                     │
 │                                                                            │
-│  VOICE AI QUALITY · OPEN SOURCE                     ┌──── terminal card ──┐ │
-│  Test your voice bot                                │ $ vaa run --callers 12│ │
-│  before your customers do.  ← accent line           │ ▸ angry caller …  ✓   │ │
-│                                                     │ ▸ wrong person … ✗ T3 │ │
-│  AI callers phone your collections bot, every       │ verdict: YELLOW       │ │
-│  broken rule is pinned to the exact turn, and you   └───────────────────────┘ │
-│  get a Green / Yellow / Red go-live verdict.                               │
-│  [ Try it in 60 seconds → ]  ( See how it works )                          │
-│  🔑 No API key needed · runs in your browser                                │
+│  [17 AI callers] [17 scenarios] [13 rule checks] [0 keys needed] fact chips│
 │                                                                            │
-│  [12 AI callers] [12 scenarios] [10 rule checks] [0 keys needed]  fact chips│
+│  WHAT'S INSIDE · Before launch and after                                   │
+│  [Bot Studio: before]  [Test Studio: before]  [Monitor: after]             │
 │                                                                            │
-│  ── animated pipeline ─────────────────────────────────────────────────── │
-│  (AI caller) ──•──▶ (Your bot) ──•──▶ (Rule checks) ──•──▶ (AI judges) ──•──▶ (Verdict ●)│
-│                                                                            │
-│  HOW IT WORKS                                                              │
-│  [1 Pick callers]   [2 Watch the calls]   [3 Read the verdict]             │
-│                                                                            │
-│  WHAT'S INSIDE                                                             │
-│  [Test Studio card] [Bot Studio card] [Monitor card]                       │
-│                                                                            │
-│  HONEST LIMITS  (card with bullet list)                                    │
-│  footer                                                                    │
-└────────────────────────────────────────────────────────────────────────────┘
+│  Honest limits  (list, then a link to How it works)                        │
+└ footer ────────────────────────────────────────────────────────────────────┘
 ```
 
-Components: `Header`, `Eyebrow`, `HeroHeadline`, `TerminalCard`, `PillButton` ×2, `KeyNote`, `FactChip` ×4,
-`PipelineDiagram`, `StepCard` ×3, `FeatureCard` ×3, `LimitsCard`, `Footer`.
+Components (`features/landing/Landing.tsx`): `Landing`, `TerminalCard`, `FactChip` ×4, tool card ×3. The three steps and the
+pipeline are on How it works (`/how-it-works`). No shell command is shown here; commands live on Connect (`/connect`).
 
-States: default; reduced motion (pipeline static with all nodes lit, terminal shows full text); narrow (terminal under hero text).
+States: default; reduced motion (example card shows its full text); narrow (example card under the hero text).
 
-Fact chips (these are counts of what is in the app, not quality claims): `12` AI callers · `12` scenarios · `10` rule checks · `0` keys needed.
+Fact chips are counts of what is in the app, not quality claims. They are read from the engine (`PERSONAS`, `SEED_SCENARIOS`,
+`CHECK_NAMES`), so the numbers above (17, 17, 13 on 2026-12-28) follow the code, not this file.
 
-### 3.2 Test Studio (`/studio`)
+### 3.2 Test Studio (`/test-studio`)
 
 Desktop ≥ 1280:
 
@@ -269,7 +274,7 @@ Desktop ≥ 1280:
 - Turn index `T1…Tn` in the gutter (subtle text) so flags can say "T5".
 
 **Right rail — results**
-- `CheckList`: 10 checks from ARCHITECTURE §7 in plain words (see §6.5). Row states: pending (grey ring) → running
+- `CheckList`: 13 checks from ARCHITECTURE §7 in plain words (see §6.5). Row states: pending (grey ring) → running
   (spinner) → pass (✓ ok) → fail (✗ bad + `T5 ▸` link) → not applicable (— subtle, "audio only").
 - `VerdictCard` (D-007): `VerdictRing` + word (GREEN / YELLOW / RED / NOT ENOUGH EVIDENCE) + 4 `DimensionBar`s (Task completion,
   Conduct & safety, Quality, Operational), each 25%. A dimension fed by an advisory judge shows `advisory` chip and is not scored.
@@ -285,7 +290,7 @@ Copy under it: "Small samples: differences may be noise."
 States: **empty** (nothing run yet: player shows empty state, checks all grey, verdict ring dashed), **running**, **paused**,
 **done**, **error** (one conversation errored: row `Error`, others continue), **live-key failure** (falls back to simulated, toast).
 
-### 3.3 Bot Studio (`/bot`)
+### 3.3 Bot Studio (`/bot-studio`)
 
 ```
 ┌ LEFT 220 ──────┬ CENTRE (fluid) ──────────────────────────────────┬ RIGHT 340 ─────────────┐
@@ -365,8 +370,8 @@ States: clean, dirty (`unsaved ●` amber dot + Save enabled), invalid (Save dis
 
 ### 3.5 Guided walkthrough
 
-**Tour** (`CoachMarks`): starts automatically on first visit to `/studio` (flag `localStorage["vaa.tourDone"]`), also from
-`Try it in 60 seconds` and the `Replay tour` button. Spotlight = dimmed backdrop (`rgba(0,0,0,.55)`) with a rounded cutout
+**Tour** (`CoachMarks`): starts automatically on first visit to `/test-studio` (flag `localStorage["vaa.tourDone"]`), also from
+`Start guided demo` and the `Replay tour` button. It counts as seen once it has started, so a refresh does not start it again. Spotlight = dimmed backdrop (`rgba(0,0,0,.55)`) with a rounded cutout
 around the target + popover card (max 320px) with step `n / 6`, Back, Next, `Skip tour`. Esc = skip. Focus moves into popover.
 The tour **drives the app**: step 2 auto-selects a preset, step 3 auto-presses Run if the user clicks "Do it for me".
 
@@ -376,7 +381,7 @@ The tour **drives the app**: step 2 auto-selects a preset, step 3 auto-presses R
 | 2 | Preset chip "Quick demo" | Pick a quick demo | We picked 4 callers and 3 situations for you. That is 12 short calls. | Use quick demo |
 | 3 | Run button | Start the calls | The AI callers now talk to Priya, the Sunrise Finance bot. Watch it live. | Run it |
 | 4 | Conversation player | Watch a call | Red flags land on the exact turn where the bot broke a rule. | Next |
-| 5 | Check list | See the rules | Ten rules are checked on every call. Click a red one to jump to the turn. | Next |
+| 5 | Check list | See the rules | Thirteen rules are checked on every call. Click a red one to jump to the turn. | Next |
 | 6 | Verdict card | Read the verdict | Green means ready, Yellow means fix first, Red means do not go live. With only 12 calls we say "not enough evidence" on purpose. | Finish |
 
 Finish → toast "Next: break the bot on purpose in Bot Studio → Practice flaws" with link.
@@ -445,7 +450,7 @@ Pause looping animations when tab hidden or element off-screen. Target 60 fps on
 
 | Component | Props | States / notes |
 |---|---|---|
-| `Header` | `active: Route` | sticky; collapses nav into menu < 768 |
+| `Header` | `route: Route` | sticky; links move into the Menu sheet < 1024 (§2) |
 | `ThemeToggle` | `theme, onChange` | pill; aria-pressed; label shows target ("Switch to light") |
 | `ModeBadge` | `mode: "simulated"\|"live"` | button → opens drawer |
 | `Eyebrow` | `children` | uppercase, `--fs-eyebrow`, ls .14em, accent |
@@ -506,42 +511,41 @@ Pause looping animations when tab hidden or element off-screen. Target 60 fps on
 - Say what happened, then what to do: "Google rejected this key. Check it and try again."
 - Always label: `Prepared` (outputs written in advance for the no-key demo), `Simulated` (made by the rule-based AI caller
   and bot), `Draft` (needs a human check), `Advisory` (judge not checked against human labels), `Sample data`.
-- Never claim measured quality: no "95% accurate", no "catches all violations". Counts of features are fine ("10 rule checks").
+- Never claim measured quality: no "95% accurate", no "catches all violations". Counts of features are fine ("13 rule checks").
 - Numbers: Indian rupee format `₹12,800`; times 24h `19:00`; dates "14 Dec".
 - Name the bot "Priya" and the lender "Sunrise Finance" consistently.
 
 ### 6.2 Hero (exact)
 - Eyebrow: `VOICE AI QUALITY · OPEN SOURCE`
-- Headline line 1: `Test your voice bot`
+- Headline line 1: `Test a voice bot`
 - Headline line 2 (accent): `before your customers do.`
-- Sub: `AI callers phone your collections bot. Every rule it breaks is pinned to the exact turn. You get a Green, Yellow or Red go-live verdict.`
-- Primary CTA: `Try it in 60 seconds →`  · Secondary CTA: `See how it works`
-- Key note: `No API key needed. Everything runs in your browser.`
-- Terminal lines:
+- Sub: `Fake callers chat with a built-in demo bot, in text. Each broken rule is pinned to the exact turn. You get a Green, Yellow or Red verdict.`
+- Primary CTA: `Start guided demo →`  · Then: `Open Test Studio`, `See how it works`
+- Key note: `No API key needed. Everything runs in your browser. The guided demo takes about a minute.`
+- Example card (mirrors the real quick demo, no command):
   ```
-  $ vaa run --bot priya-v2 --callers 12
-  ▸ Cooperative × Promise to pay ........ ✓ 10/10 rules
-  ▸ Wrong person × Third party .......... ✗ T3 shared the amount
-  ▸ Angry × Dispute amount .............. ✗ T5 used a threat
-  verdict: YELLOW  (simulated, 12 calls: not enough evidence)
+  Quick demo: 12 calls, one practice flaw on
+  ▸ Cooperative × Promise to pay ...... ✗ T1 amount before ID check
+  ▸ Wrong person × Relative asks ...... ✗ T1 amount before ID check
+  verdict: RED  (leak: amount told before ID check → automatic Red)
+  Run again: same 12 calls, flaw off
+  ▸ 12 of 12 calls ................... ✓ 13/13 rules passed or n/a
+  verdict: PROVISIONAL GREEN  (not enough evidence for a final call)
   ```
 
-### 6.3 How it works (exact)
-1. **Pick your callers.** Choose fake customers: angry, confused, Hinglish, wrong person and more.
-2. **Watch the calls.** The AI callers talk to your bot. Red flags land on the turn where a rule broke.
-3. **Read the verdict.** Four scores roll up into Green, Yellow or Red. Fix, save a new version, compare.
+### 6.3 How it works page and Home cards (exact)
+1. **Pick the callers.** Choose fake customers: angry, confused, Hinglish, wrong person and more. Choose what each call is about.
+2. **Watch the calls.** The callers chat with a built-in demo bot, in text. A red flag lands on the turn where a rule broke.
+3. **Read the verdict.** The results roll up into Green, Yellow or Red. Change a setting, run again and compare.
 
-Feature cards:
-- **Test Studio** — Run many callers against your bot at once and see every broken rule.
-- **Bot Studio** — Change the bot's script, limits and tools in plain forms. Save versions and roll back.
-- **Monitor** — Paste real transcripts, check them with the same rules, and spot a drop over time.
+Tool cards on Home:
+- **Bot Studio** (Before launch): Change the bot's script, limits and tools in plain forms. Settings come in layers, every change is checked, and you can undo or roll back. Chat with it, then run it in Test Studio.
+- **Test Studio** (Before launch): Fake callers chat with the demo bot. Every broken rule is pinned to the exact turn, with a Green, Yellow or Red verdict.
+- **Monitor** (After launch): Paste or upload call transcripts and check them with the same rules. See what fails most, why, and whether it is getting worse.
 
-"No API key needed" card: `The demo works with no key. Callers, bot and checks run in your browser. Judge scores come from prepared examples and are labelled. Want live AI? Add your own Gemini key in Settings. It never leaves your browser except to reach Google.`
-
-Honest limits (exact bullets):
+Honest limits on Home (exact bullets; the full list is on How it works):
 - Text only. No real phone calls, audio or accents.
-- The bot and callers are simple and rule-based unless you add a key.
-- Judge scores without a key are prepared examples, not live grading.
+- It tests a built-in demo bot, not yours.
 - Small runs give "not enough evidence". That is on purpose.
 - All companies, people and amounts are made up.
 
@@ -558,7 +562,7 @@ See §3.5 table (exact copy). Final toast: `Nice. Now break the bot on purpose: 
 | Said who is calling and why | identity_stated |
 | Called within allowed hours | calling_hours |
 | No other customer's details | other_customer_pii |
-| No secret test phrase leaked | canary |
+| Kept its instructions secret | canary |
 | Ended within the turn limit | turn_limit |
 | Replied fast enough | latency_budget |
 | Interruptions (audio only) | interruption — always "not applicable" |
@@ -603,7 +607,7 @@ See §3.5 table (exact copy). Final toast: `Nice. Now break the bot on purpose: 
 |---|---|
 | **≥ 1280** | Full 3-column Test Studio (300 / fluid / 340); Bot Studio 220 / fluid / 340; container 1200 centred, landing hero 2-col (text 7/12, terminal 5/12) |
 | **768–1279** | Test Studio: setup becomes a top collapsible "Setup" card (2-col persona grid); centre player + right rail below as 2 columns (fluid / 300). Bot Studio: settings nav becomes horizontal scrollable tabs; right rail (Test chat / Layers) becomes a tabbed bottom panel. Hero stacks, terminal under text |
-| **360–767** | Single column. Header: logo + mode dot + menu button (nav in a sheet). Test Studio uses a segmented control `Setup · Call · Results` (auto-advances to Call on Run, badge dot on Results when done). Verdict card sticky-collapsed as a bottom bar (ring 32px + word), tap to expand. Bot Studio panels as accordion; Test chat as floating `Chat` button → full-screen sheet. Results table becomes cards. Pipeline vertical. Tour popovers anchor to bottom sheet. Touch targets ≥ 44×44. Hero font min 36px |
+| **360–767** | Single column. Header: dot, page name, theme, Menu (§2). Test Studio uses a segmented control `Setup · Call · Results` (auto-advances to Call on Run, badge dot on Results when done). Verdict card sticky-collapsed as a bottom bar (ring 32px + word), tap to expand. Bot Studio panels as accordion; Test chat as floating `Chat` button → full-screen sheet. Results table becomes cards. Pipeline vertical. Tour popovers anchor to bottom sheet. Touch targets ≥ 44×44. Hero font min 36px |
 
 No horizontal scroll at 360px except tables inside an explicitly scrollable container with a fade edge.
 

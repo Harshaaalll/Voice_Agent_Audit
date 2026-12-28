@@ -34,7 +34,8 @@ describe('not-found route', () => {
     expect(parseRoute('#/studio/extra').route).toBe('notfound')
     expect(parseRoute('#/STUDIO').route).toBe('notfound')
     expect(parseRoute('#/not-found').route).toBe('notfound')
-    for (const hash of ['', '#', '#/', '#/?tour=1', '#main', '#how']) expect(parseRoute(hash).route, hash).toBe('landing')
+    for (const hash of ['', '#', '#/', '#/?tour=1', '#main']) expect(parseRoute(hash).route, hash).toBe('landing')
+    expect(parseRoute('#how').route).toBe('how') // moved from Home to its own page
     expect(parseRoute('#/?tour=1').tour).toBe(true)
     expect(parseRoute('#/nope?tour=1')).toEqual({ route: 'notfound', tour: true })
   })
@@ -50,7 +51,7 @@ describe('not-found route', () => {
     const html = renderToString(h(NotFound, { path: '/<img src=x onerror=alert(1)>' }))
     expect(text(html)).toContain('Page not found')
     expect(html).not.toContain('<img')
-    for (const href of ['#/', '#/studio', '#/bot', '#/monitor']) expect(html).toContain(`href="${href}"`)
+    for (const href of ['/', '/test-studio', '/bot-studio', '/monitor']) expect(html).toContain(`href="${href}"`)
   })
 })
 

@@ -163,6 +163,9 @@ export function installGlobalErrorHandlers(target: ErrorTarget = window): () => 
 
 // ---------- bug report text ----------
 
+/** The page named in a bug report: the path only, never the query or hash (they can hold anything). */
+export const currentPage = () => (typeof window !== 'undefined' ? window.location.pathname : '/')
+
 export const ISSUES_URL = 'https://github.com/Harshaaalll/Voice_Agent_Audit/issues/new'
 
 /** Markdown for a GitHub issue. Holds only scrubbed entries, the page route and the time. */

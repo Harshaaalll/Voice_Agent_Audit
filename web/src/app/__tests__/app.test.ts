@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { parseRoute, routeHash } from '../prefs'
+import { parseRoute } from '../prefs'
 import { getKey, hasKey, maskKey, setKey } from '../keyStore'
 import { keyErrorMessage } from '../../features/settings/SettingsDrawer'
 import { GeminiError } from '../../engine'
 
-describe('hash routing', () => {
+describe('old hash addresses', () => {
   it('parses routes and the tour flag', () => {
     expect(parseRoute('')).toEqual({ route: 'landing', tour: false })
     expect(parseRoute('#/')).toEqual({ route: 'landing', tour: false })
@@ -13,17 +13,12 @@ describe('hash routing', () => {
     expect(parseRoute('#/studio?tour=1')).toEqual({ route: 'studio', tour: true })
     expect(parseRoute('#/nope')).toEqual({ route: 'notfound', tour: false })
     expect(parseRoute('', '?tour=1').tour).toBe(true)
-    expect(routeHash('studio')).toBe('#/studio')
-    expect(routeHash('landing')).toBe('#/')
   })
-  it('bot and monitor routes round-trip', () => {
-    for (const r of ['landing', 'studio', 'bot', 'monitor', 'notfound'] as const) expect(parseRoute(routeHash(r)).route).toBe(r)
+  it('bot and monitor', () => {
     expect(parseRoute('#/bot')).toEqual({ route: 'bot', tour: false })
     expect(parseRoute('#/monitor/')).toEqual({ route: 'monitor', tour: false })
     expect(parseRoute('#/monitor?tour=1')).toEqual({ route: 'monitor', tour: true })
     expect(parseRoute('#/bots')).toEqual({ route: 'notfound', tour: false })
-    expect(routeHash('bot')).toBe('#/bot')
-    expect(routeHash('monitor')).toBe('#/monitor')
   })
 })
 
