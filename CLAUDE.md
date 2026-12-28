@@ -16,6 +16,12 @@ If unsure whether something is trivial, use the loop.
 - Never write to or read around the human-label files: `data/human_labels.jsonl`, `data/translation_ratings.jsonl`,
   `data/retrieval_gold_reviewed.jsonl`, `data/injected_defects.jsonl`, `data/translation_hidden.jsonl`.
 - Never print, log or commit secrets. `.env` is gitignored.
-- The user runs all git write commands (`add`, `commit`, `push`). Suggest them; do not run them. Never add Claude as author or co-author.
+- Git (user, 2026-12-28): the main session commits and pushes accepted work itself; subagents never do. Commit messages are short and simple.
+  Never add Claude as author or co-author. When the local checks and GitHub CI pass, update `main` (the live site) without asking.
+- 1,000+ cases (user, 2026-12-28): every feature or check is tested on a dataset of at least 1,000 distinct cases, built by a
+  seeded script, with the expected result known by construction, and labelled synthetic. Report cases run, passed and failed.
+  No padding with near-copies. Runs with a real model at that size cost time or quota: ask first.
+- Show the user a screen for each iteration: a design before building (labelled as sample data), the real result after.
+- Every reply is short, in simple words, readable on a phone. Doubts and build confirmations are multiple-choice questions.
 - Do not start Docker containers unless the user asks. Stop any you started.
 - Disk is tight (a few GB free): avoid heavy new dependencies; check `df -h /` before downloading models.

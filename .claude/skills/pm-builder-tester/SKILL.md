@@ -19,6 +19,14 @@ Three separate agents, one loop. The Product Manager (PM) decides what gets buil
 | **Builder** (agent) | Implement exactly one slice. Run the existing tests. | The slice spec and the relevant file paths | Files changed, commands run, honest test output, open doubts |
 | **Tester** (agent) | Prove the slice wrong. Add unit tests, including edge and adversarial cases, and run the full suite. | The acceptance criteria, the diff or file list, NOT the Builder's reasoning | New tests, full test output, a list of defects with reproduction steps |
 
+## Debate before big slices (user, 2026-12-28)
+Once per new feature, not for fixes, small changes or docs. Seats: `ceo`, `architect`, `designer` (`.claude/agents/`).
+1. The PM writes a draft spec. The three seats read it in parallel and answer alone, without seeing each other.
+2. Where they disagree on something that matters, each seat sees the other two answers and may object once. If they agree, skip this.
+3. The PM decides, writes the final spec and records who objected and why in `docs/loop-log.md`. Ties on product or taste
+   go to the user as a multiple-choice question. Two rounds at most.
+The build then uses the `builder` and `tester` agents.
+
 ## The loop
 
 1. **PM: write the slice spec.** Goal in one sentence; acceptance criteria as testable statements ("`POST /x` with y returns 422"); what is out of scope; which project rules apply (see below). Keep slices small enough that one Builder pass can finish them.
@@ -35,7 +43,7 @@ Three separate agents, one loop. The Product Manager (PM) decides what gets buil
 - **Numbers are measured or labeled.** Anything produced with the mock backend, a drafted gold set, or without human labels is reported as such. Never present a mock result as model quality.
 - **Human labels stay human.** Do not write to `data/human_labels.jsonl`, `data/translation_ratings.jsonl` or `data/retrieval_gold_reviewed.jsonl`. Do not read `data/injected_defects.jsonl` or `data/translation_hidden.jsonl` while building anything the human labels.
 - **No secrets.** Nothing from `.env` in files, logs or output. `.env` stays gitignored.
-- **No git writes.** The user runs `git add`, `commit` and `push`. Suggest commands; do not run them. Never add Claude as author or co-author.
+- **Git.** Only the PM (main session) commits and pushes, after Accept; Builder and Tester never do. Simple messages; never add Claude as author or co-author.
 - **Unit tests gate everything.** A slice with no new test for its new behavior is not accepted. Service changes are also run once in Docker (`docker compose up -d --build`, then call the endpoint) because real Redis, Postgres and file paths have broken things the unit tests could not.
 - **Disk is tight.** Avoid new heavy dependencies; check `df -h /` before downloading models.
 
