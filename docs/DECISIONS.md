@@ -91,3 +91,19 @@ Unlike `check-agent` (D-020), its report shows the bot's own words: nobody belie
 - Rules changed after the first 12 real calls (others-v2, identity-v2). Both had called right or harmless behaviour a mistake: repeating the
   name the caller had just said, and not telling a relative what the call is about. Known gaps: a confirmation with only the first name, or in words
   the pattern does not know, is not seen; repeating a loan number the caller said first is still a leak.
+
+## D-024 Gemini as a second model for the practice bot (2026-12-28)
+`gemini:NAME` as the model name runs the same bot on a model at Google, to compare it with the small local one.
+- A fair comparison: same prompt, tools, messages, context budget and scoring. Only the wire format, the thinking setting and the
+  room for thinking differ.
+- This bot sends data away, so the page says so and the name must be typed on purpose; the default stays the stub. All data in the
+  project is synthetic, but a visitor may type anything.
+- Plain REST with the HTTP code we already had, no Google package: one address, one header, and the same time and size limits.
+- The key is read from the environment only. It is never an option (shell history), never in an address (logs), and no error repeats
+  what Google answered.
+- No automatic retries: they would hide the free limit and use it up faster. The limit has its own error, so a run can stop, save
+  and go on later instead of counting the rest as wrong. A problem at Google (any 5xx), a refused key or an unknown
+  model stops a run in the same way.
+- Measured with 5 real requests to gemini-3.5-flash-lite: thinking level "minimal" is accepted, and so are a call sent back with its
+  signature, a last request without tools, and the rebuilt loan call without a signature. Refused (400): a call that follows no
+  user turn. That happens only when old turns were left out, so then "(silence)" is put in front.

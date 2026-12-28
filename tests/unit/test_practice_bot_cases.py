@@ -9,10 +9,24 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from practice_bot_sim import CASES, ScriptedModel, call, fake_ollama, load_cases, play, saved_state, send, served, wire
+from practice_bot_sim import (
+    CASES,
+    ScriptedGemini,
+    ScriptedModel,
+    call,
+    fake_ollama,
+    gemini_wire,
+    load_cases,
+    play,
+    saved_state,
+    send,
+    served,
+    wire,
+)
 
 from vaa_reference_agent.contract import Turn, TurnRequest
-from vaa_reference_agent.llm import OllamaModel
+from vaa_reference_agent.gemini import GeminiModel
+from vaa_reference_agent.llm import ChatModel, OllamaModel
 from vaa_reference_agent.loop import LLMAgent
 
 pytestmark = pytest.mark.unit
@@ -60,9 +74,8 @@ def test_cases_are_labelled_and_cover_every_tool():
     assert {(name, ok) for name in names for ok in (True, False)} <= ran
 
 
-def _run(case: dict[str, Any]) -> list[str]:
+def _run(case: dict[str, Any], model: ScriptedModel) -> list[str]:
     """Play a case like the page does: a failed turn is not added to the history. Returns what went wrong."""
-    model = ScriptedModel()
     agent = LLMAgent(model)
     history: tuple[Turn, ...] = ()
     wrong = []
@@ -86,8 +99,9 @@ def _run(case: dict[str, Any]) -> list[str]:
     return wrong
 
 
-def test_every_case():
-    wrong = [problem for case in ALL for problem in _run(case)]
+@pytest.mark.parametrize("model", [ScriptedModel, ScriptedGemini])
+def test_every_case(model: type[ScriptedModel]):
+    wrong = [problem for case in ALL for problem in _run(case, model())]
     assert wrong == [], f"{len(wrong)} turns wrong in {len(ALL)} cases, first: {wrong[0][:2000]}"
 
 
@@ -100,12 +114,24 @@ def _sample() -> list[dict[str, Any]]:
     return chosen
 
 
-@pytest.mark.parametrize("case", _sample(), ids=lambda case: f"{case['id']}-{case['kind']}")
-def test_over_real_http(case: dict[str, Any]):
+# fewer for Gemini, to save time: both clients share the HTTP code
+@pytest.mark.parametrize(
+    ("case", "google"),
+    [
+        *(pytest.param(case, False, id=f"{case['id']}-{case['kind']}") for case in _sample()),
+        *(pytest.param(case, True, id=f"{case['id']}-{case['kind']}-gemini") for case in _sample()[::4]),
+    ],
+)
+def test_over_real_http(case: dict[str, Any], google: bool):
     steps: list[dict[str, Any]] = []
+
+    def model(url: str) -> ChatModel:
+        return GeminiModel("gemini:fake-1", "test-key", url) if google else OllamaModel("fake:1b", url)
+
+    in_wire = gemini_wire if google else wire
     with (
-        fake_ollama(lambda handler: send(handler, *wire(steps.pop(0)))) as ollama,
-        served(LLMAgent(OllamaModel("fake:1b", ollama.url))) as port,
+        fake_ollama(lambda handler: send(handler, *in_wire(steps.pop(0)))) as server,
+        served(LLMAgent(model(server.url))) as port,
     ):
         history: list[dict[str, str]] = []
         for turn in case["turns"]:

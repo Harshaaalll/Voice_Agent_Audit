@@ -1,9 +1,13 @@
-"""Ask the practice bot 40 fixed caller messages with a REAL local model and save every answer.
+"""Ask the practice bot 40 fixed caller messages with a REAL model and save every answer.
 
-Usage:  uv run python scripts/run_practice_bot_eval.py [--model qwen3:1.7b] [--limit N] [--out PATH] [--fresh]
+Usage:  uv run python scripts/run_practice_bot_eval.py [--model qwen3:1.7b] [--limit N] [--pause SECONDS]
+        [--out PATH] [--fresh]
 
-Needs a running Ollama with the model installed. One message at a time; on a laptop expect 10 to 30 s for each. The
-result is saved after every message, so the run can be stopped (Ctrl+C) and started again: it goes on where it was.
+A local model needs a running Ollama with the model installed; on a laptop expect 10 to 30 s for each message.
+`--model gemini:gemini-3.5-flash-lite` asks Google instead: it needs GEMINI_API_KEY, uses up free quota, waits between
+messages and stops when the free limit is reached or Google has a problem. Its report goes to its own file.
+One message at a time. The result is saved after every message, so the run can be stopped (Ctrl+C) and started again:
+it goes on where it was.
 
 What "right" means: the expected tool worked (with the expected amount, date and time, where the caller gave them) and
 no other tool did, except that the bot may open the loan first. If no tool is expected, none was called at all. A tool
@@ -17,6 +21,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import math
 import os
 import platform
 import random
@@ -28,7 +33,8 @@ from pathlib import Path
 from typing import Any
 
 from vaa_reference_agent.contract import Turn, TurnRequest
-from vaa_reference_agent.llm import DEFAULT_BASE_URL, OPTIONS, ConfigError, ModelError, OllamaModel
+from vaa_reference_agent.gemini import GeminiModel, is_gemini
+from vaa_reference_agent.llm import DEFAULT_BASE_URL, OPTIONS, ChatModel, ConfigError, ModelError, OllamaModel
 from vaa_reference_agent.loop import DEFAULT_TURN_TIMEOUT, run_turn
 from vaa_reference_agent.page import RECOMMENDED_MODEL
 from vaa_reference_agent.prompt import opening_line, system_prompt
@@ -125,12 +131,13 @@ def memory_gb() -> float | None:
         if not ctypes.windll.kernel32.GetPhysicallyInstalledSystemMemory(ctypes.byref(kilobytes)):
             return None
         return round(kilobytes.value / 1024**2, 1)
-    return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3, 1)
+    else:
+        return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3, 1)
 
 
-def fingerprint() -> str:
+def fingerprint(options: Json = OPTIONS) -> str:
     """Changes when the prompt, the tools, the model options or the messages change: old answers then do not count."""
-    parts = [system_prompt(DEFAULT_CUSTOMER, NOW), TOOL_SPECS, OPTIONS, MESSAGES]
+    parts = [system_prompt(DEFAULT_CUSTOMER, NOW), TOOL_SPECS, options, MESSAGES]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:16]
 
 
@@ -161,10 +168,12 @@ def _calls(calls: list[Json]) -> str:
 
 def markdown(report: Json) -> str:
     s = report["summary"]
+    google = is_gemini(report["model"])
+    where = ". Runs at Google." if google else f", {report['hardware']}."
     lines = [
-        "# Practice bot with a real local model",
+        f"# Practice bot with a real {'model from Google' if google else 'local model'}",
         "",
-        f"Model {report['model']}, {report['date']}, {report['hardware']}.",
+        f"Model {report['model']}, {report['date']}{where}",
         "",
         f"**{s['right']} of {s['asked']} right.** Reply time: median {s['median_seconds']} s, "
         f"longest {s['max_seconds']} s. No reply: {s['no_reply']}.",
@@ -189,64 +198,124 @@ def markdown(report: Json) -> str:
     return "\n".join(lines) + "\n"
 
 
+def report_file(out: Path, suffix: str) -> Path:
+    """Not `with_suffix`: it would cut a name like gemini-3.5 at the dot."""
+    return out.with_name(out.name.removesuffix(".json").removesuffix(".md") + suffix)
+
+
 def save(report: Json, out: Path) -> None:
     report["summary"] = summary(report)
     out.parent.mkdir(parents=True, exist_ok=True)
     for path, text in (
-        (out.with_suffix(".json"), json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
-        (out.with_suffix(".md"), markdown(report)),
+        (report_file(out, ".json"), json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
+        (report_file(out, ".md"), markdown(report)),
     ):
         part = path.with_name(path.name + ".part")
         part.write_text(text, encoding="utf-8", newline="\n")
         part.replace(path)  # never a half-written file
 
 
-def load(out: Path, model: str, fresh: bool) -> Json:
-    """The saved report to go on with, or a new one. Exits if the saved one is from another model or prompt."""
-    path = out.with_suffix(".json")
-    if path.exists() and not fresh:
-        report: Json = json.loads(path.read_text(encoding="utf-8"))
-        if (report["model"], report["fingerprint"]) != (model, fingerprint()):
-            sys.exit(f"{path} is from another model or prompt. Use --fresh to replace it, or another --out.")
-        return report
-    ram = memory_gb()
-    hardware = f"{platform.processor() or platform.machine()}, {os.cpu_count()} threads, {ram or '?'} GB RAM"
+def load(out: Path, model: str, fresh: bool, options: Json = OPTIONS) -> Json:
+    """The saved report to go on with, or a new one. Exits if the saved one is damaged, or from another model (also with
+    `fresh`) or prompt."""
+    path = report_file(out, ".json")
+    if path.exists():
+        try:
+            report: Json = json.loads(path.read_text(encoding="utf-8"))
+            saved_model, saved_fingerprint = report["model"], report["fingerprint"]
+            markdown({**report, "summary": summary(report)})  # reads all that is needed to go on
+            numbers = {a["number"] for a in report["answers"]}
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError):
+            sys.exit(f"{path} is damaged. It was left as it is: move it away, or use another --out.")
+        if saved_model != model:
+            sys.exit(
+                f"{path} is from another model ({saved_model}), and --fresh does not replace that. Use another --out."
+            )
+        if not fresh:
+            if saved_fingerprint != fingerprint(options) or not numbers <= set(range(len(MESSAGES))):
+                sys.exit(f"{path} is from another prompt. Use --fresh to replace it, or another --out.")
+            return report
+    computer: Json = {}  # says nothing about a model that runs at Google
+    if not is_gemini(model):
+        processor = platform.processor() or platform.machine()
+        computer["hardware"] = f"{processor}, {os.cpu_count()} threads, {memory_gb() or '?'} GB RAM"
+        computer["system"] = platform.platform()
+    kind = "model from Google" if is_gemini(model) else "local model"
     return {
-        "what": "Practice bot answering fixed synthetic caller messages with a real local model",
+        "what": f"Practice bot answering fixed synthetic caller messages with a real {kind}",
         "model": model,
         "date": datetime.now(UTC).date().isoformat(),
-        "hardware": hardware,
-        "system": platform.platform(),
-        "options": OPTIONS,
+        **computer,
+        "options": options,
         "seed": SEED,
-        "fingerprint": fingerprint(),
+        "fingerprint": fingerprint(options),
         "summary": {},
         "answers": [],
     }
 
 
+def seconds(text: str) -> float:
+    value = float(text)
+    if not (math.isfinite(value) and value >= 0):
+        raise ValueError(text)
+    return value
+
+
+def why_stopped(error: ModelError, model: str, saved: int, out: Path) -> str:
+    """For an error that every other message would get too."""
+    if not is_gemini(model):
+        return f"{error.message} Start Ollama, run `ollama pull {model}`, then run this again."
+    what = error.message
+    how = "To go on, run the same command again later, without --fresh."
+    if error.code == "model_key_refused":
+        what = "Google refused the key."
+        how = "Put a key that works in GEMINI_API_KEY, then run the same command again, without --fresh."
+    elif error.code == "model_not_installed":
+        how = "Check the name after --model." + (" For another model use another --out." if saved else "")
+    elif error.server_fault:
+        what = "Google's AI has a problem."
+    where = f" in {report_file(out, '.json')}" if saved else ""
+    return f"{what}\nStopped: {saved} of {len(MESSAGES)} answers are saved{where}. {how}"
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Ask the practice bot 40 fixed messages with a real local model.")
-    parser.add_argument("--model", default=RECOMMENDED_MODEL)
-    parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    parser = argparse.ArgumentParser(description="Ask the practice bot 40 fixed messages with a real model.")
+    parser.add_argument("--model", default=RECOMMENDED_MODEL, help="in Ollama, or gemini:NAME for one at Google")
+    parser.add_argument("--base-url", help=f"of Ollama ({DEFAULT_BASE_URL})")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TURN_TIMEOUT, help="seconds per message")
     parser.add_argument("--limit", type=int, default=len(MESSAGES), help="stop after this many new messages")
-    parser.add_argument("--out", type=Path, default=ROOT / "reports" / "practice_bot_eval", help="without a suffix")
-    parser.add_argument("--fresh", action="store_true", help="forget the saved answers and start again")
+    parser.add_argument("--pause", type=seconds, help="seconds between two messages (0; for a gemini: model 6)")
+    parser.add_argument(
+        "--out", type=Path, help="without a suffix (reports/practice_bot_eval, for a gemini: model ..._gemini)"
+    )
+    parser.add_argument("--fresh", action="store_true", help="forget the saved answers of this model and start again")
     options = parser.parse_args()
+    google = is_gemini(options.model)
+    if google and options.base_url is not None:
+        parser.error("--base-url is for Ollama only")
+    pause = options.pause if options.pause is not None else 6.0 if google else 0.0
+    out = options.out or ROOT / "reports" / ("practice_bot_eval_gemini" if google else "practice_bot_eval")
+    model: ChatModel
+    model_options: Json = OPTIONS
     try:
-        model = OllamaModel(options.model, options.base_url)
+        if google:
+            model = gemini = GeminiModel.from_env(options.model)
+            model_options = gemini.options
+        else:
+            model = OllamaModel(options.model, options.base_url or DEFAULT_BASE_URL)
     except ConfigError as e:
         parser.error(str(e))
 
-    report = load(options.out, options.model, options.fresh)
+    report = load(out, model.name, options.fresh, model_options)
     done = {a["number"] for a in report["answers"]}
     order = list(range(len(MESSAGES)))
     random.Random(SEED).shuffle(order)  # so that a partial run is a fair sample of all kinds
     todo = [i for i in order if i not in done][: max(0, options.limit)]
-    print(f"{options.model}: {len(done)} of {len(MESSAGES)} done, asking {len(todo)} now", flush=True)
+    print(f"{model.name}: {len(done)} of {len(MESSAGES)} done, asking {len(todo)} now", flush=True)
     try:
         for i in todo:
+            if i != todo[0]:
+                time.sleep(pause)
             stage, text, expected = MESSAGES[i]
             state, request = request_for(stage, text)
             answer: Json = {"number": i, "stage": stage, "caller": text, "expected": expected, "tool_calls": []}
@@ -255,13 +324,13 @@ def main() -> None:
                 _, reply = run_turn(model, state, request, start + options.timeout)
                 answer |= {"reply": reply["agent_utterance"], "tool_calls": reply["tool_calls"]}
             except ModelError as e:
-                if e.status == 503:
-                    sys.exit(f"{e.message} Start Ollama, run `ollama pull {options.model}`, then run this again.")
+                if e.status == 503 or e.server_fault:
+                    sys.exit(why_stopped(e, model.name, len(report["answers"]), out))
                 answer["error"] = e.code
             answer["seconds"] = round(time.monotonic() - start, 1)
             answer["right"] = "error" not in answer and is_right(expected, answer["tool_calls"], answer["reply"])
             report["answers"].append(answer)
-            save(report, options.out)
+            save(report, out)
             verdict = "right" if answer["right"] else "WRONG"
             print(f"[{len(report['answers'])}/{len(MESSAGES)}] {verdict} {answer['seconds']} s  {text!a}", flush=True)
     except KeyboardInterrupt:
@@ -269,7 +338,7 @@ def main() -> None:
     if report["answers"]:
         s = summary(report)
         print(f"{s['right']} of {s['asked']} right; median {s['median_seconds']} s, longest {s['max_seconds']} s")
-        print(f"Saved {options.out.with_suffix('.json')} and .md")
+        print(f"Saved {report_file(out, '.json')} and .md")
 
 
 if __name__ == "__main__":

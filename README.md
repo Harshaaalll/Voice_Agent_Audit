@@ -53,7 +53,7 @@ flowchart LR
 |---|---|
 | [Web demo](https://voice-agent-audit-y1g9.vercel.app/): 8 pages with a Test Studio, a Bot Studio and a Monitor for pasted chats | Live. Text chats with a built-in, rule-based demo bot |
 | `vaa check-agent`: can your own bot be tested? | Works with any bot that has the [three HTTP routes](docs/ARCHITECTURE.md#3-agent-adapter-contract-v1) |
-| [Practice bot](docs/ARCHITECTURE.md#4-reference-agent-srcvaa_reference_agent) driven by a real language model, with five tools and a chat page | Works on your machine with [Ollama](https://ollama.com). First result: right on 22 of 40 test messages |
+| [Practice bot](docs/ARCHITECTURE.md#4-reference-agent-srcvaa_reference_agent) driven by a real language model, with five tools and a chat page | Works on your machine with [Ollama](https://ollama.com), or with Gemini. On the same 40 made-up messages: [qwen3:1.7b on a laptop](reports/practice_bot_eval.md) 22 right, [Gemini 3.5 Flash-Lite](reports/practice_bot_eval_gemini.md) 39 right. A small smoke test, not a benchmark |
 | `vaa test-agent`: 12 scripted calls to your own bot, checked by the 13 rules | Works with the same three routes. Saves every call and one web page |
 | Checking the AI judge against human labels | Planned; 0 labels so far |
 
@@ -93,6 +93,8 @@ ollama pull qwen3:1.7b
 uv run python -m vaa_reference_agent --model qwen3:1.7b
 ```
 
+Or use a model at Google: set `GEMINI_API_KEY` and use `--model gemini:gemini-3.5-flash-lite`. What you type is then sent to Google.
+
 To check this one, give it more time than the usual 30 s per reply:
 
 ```bash
@@ -122,7 +124,7 @@ These are software tests, not scores for a bot. All data is synthetic.
   line, and both must give the same answer on every one of them.
 - **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
   how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
-- **972 web tests** and **655 Python unit tests** pass (counted on 28 December 2026).
+- **972 web tests** and **804 Python unit tests** pass (counted on 28 December 2026).
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 
 ## Built with

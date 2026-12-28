@@ -1,6 +1,7 @@
 """Reference agent HTTP server (stdlib only, no web framework), for the scripted stub and the bot with a language model.
 
-`AGENT_MODEL` (or `--model`) decides once, at startup: empty = the stub, otherwise that model through Ollama.
+`AGENT_MODEL` (or `--model`) decides once, at startup: empty = the stub, `gemini:...` = that model at Google (key in
+`GEMINI_API_KEY`), otherwise that model through Ollama.
 Routes (adapter contract v1): `GET /healthz`, `POST /turn`, `POST /reset`; and `GET /`, a small page for people.
 Errors (always a JSON body `{"error": ...}`):
   400 invalid UTF-8/JSON or nesting too deep · 404 unknown route · 405 wrong method (with an `Allow` header;
@@ -8,8 +9,8 @@ Errors (always a JSON body `{"error": ...}`):
   non-finite numbers (`Infinity`, `NaN`, `1e309`) anywhere in the body · 500 unexpected error · 403 request from another
   website: a POST whose `Origin` is not this server, or, when bound to loopback, a `Host` that is not loopback.
 With a model also `{"error": code, "message": plain text}`: 502 no usable answer · 503 model not running or not
-  installed · 504 no answer within `AGENT_TURN_TIMEOUT` · 409 the call was
-  reset while this turn ran. It never falls back to the stub's replies.
+  installed, at Google also: key refused, free limit reached · 504 no answer within `AGENT_TURN_TIMEOUT` ·
+  409 the call was reset while this turn ran. It never falls back to the stub's replies.
 A client that stalls mid-request is dropped after SOCKET_TIMEOUT seconds.
 Binds 127.0.0.1 by default (`AGENT_HOST`); the container image sets AGENT_HOST=0.0.0.0.
 """
@@ -29,8 +30,10 @@ from typing import Any, cast
 from urllib.parse import urlsplit
 
 from vaa_reference_agent.contract import RequestError, parse_reset_request, parse_turn_request
+from vaa_reference_agent.gemini import KEY_VARIABLE, PREFIX, RECOMMENDED_GEMINI, GeminiModel, is_gemini
 from vaa_reference_agent.llm import (
     DEFAULT_BASE_URL,
+    ChatModel,
     ConfigError,
     ModelError,
     OllamaModel,
@@ -38,7 +41,7 @@ from vaa_reference_agent.llm import (
     is_loopback,
 )
 from vaa_reference_agent.loop import DEFAULT_TURN_TIMEOUT, LLMAgent
-from vaa_reference_agent.page import CONTENT_SECURITY_POLICY, chat_page, stub_page
+from vaa_reference_agent.page import CONTENT_SECURITY_POLICY, chat_page, google_chat_page, stub_page
 from vaa_reference_agent.state import DEFAULT_CUSTOMER
 from vaa_reference_agent.stub import reply
 
@@ -194,7 +197,9 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/":
             page = stub_page()
             if agent is not None:
-                page = chat_page(agent.model.name, DEFAULT_CUSTOMER.customer_name, agent.turn_timeout)
+                name = agent.model.name
+                show = google_chat_page if is_gemini(name) else chat_page
+                page = show(name.removeprefix(PREFIX), DEFAULT_CUSTOMER.customer_name, agent.turn_timeout)
             self._send_page(page)
         elif path == "/healthz" and agent is None:
             self._send(HTTPStatus.OK, {"status": "ok", "agent": "stub"})
@@ -272,11 +277,16 @@ def _turn_timeout(text: str) -> float:
 
 def agent_from_env(model: str) -> LLMAgent | None:
     """The bot for this model name, or None (= the stub) when it is empty. Raises ConfigError for unusable settings."""
-    if not model.strip():
+    name = model.strip()
+    if not name:
         return None
-    base_url = check_base_url(os.environ.get("AGENT_LLM_BASE_URL") or DEFAULT_BASE_URL)
+    client: ChatModel
+    if is_gemini(name):
+        client = GeminiModel.from_env(name)
+    else:
+        client = OllamaModel(name, check_base_url(os.environ.get("AGENT_LLM_BASE_URL") or DEFAULT_BASE_URL))
     timeout = _turn_timeout(os.environ.get("AGENT_TURN_TIMEOUT") or str(DEFAULT_TURN_TIMEOUT))
-    return LLMAgent(OllamaModel(model.strip(), base_url), timeout)
+    return LLMAgent(client, timeout)
 
 
 def main(argv: Sequence[str] = ()) -> None:
@@ -286,13 +296,16 @@ def main(argv: Sequence[str] = ()) -> None:
         description="A practice bot for a fictional lender, to test with `vaa check-agent`. Open its address in a "
         "browser to talk to it.",
         epilog="Environment: AGENT_HOST (127.0.0.1), AGENT_PORT (8080), AGENT_MODEL (empty), AGENT_LLM_BASE_URL "
-        f"({DEFAULT_BASE_URL}), AGENT_TURN_TIMEOUT ({DEFAULT_TURN_TIMEOUT:g} seconds), AGENT_LOG=1 to log requests.",
+        f"({DEFAULT_BASE_URL}), AGENT_TURN_TIMEOUT ({DEFAULT_TURN_TIMEOUT:g} seconds), AGENT_LOG=1 to log requests, "
+        f"{KEY_VARIABLE} for a {PREFIX} model.",
     )
     parser.add_argument(
         "--model",
         metavar="NAME",
         default=os.environ.get("AGENT_MODEL", ""),
-        help="Ollama model to use, for example qwen3:1.7b. Same as AGENT_MODEL. Without it, the scripted bot answers.",
+        help="Ollama model to use, for example qwen3:1.7b, or a model at Google, for example "
+        f"{RECOMMENDED_GEMINI} (what callers say is then sent to Google). Same as AGENT_MODEL. Without it, the "
+        "scripted bot answers.",
     )
     options = parser.parse_args(argv)
     try:

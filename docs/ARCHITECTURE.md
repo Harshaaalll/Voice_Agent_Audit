@@ -95,7 +95,9 @@ flowchart LR
 - Fictional lender "Sunrise Finance" (synthetic; listed in `docs/DATA_CARD.md`). Two modes, chosen once at startup:
   - **Stub** (default; CI, compose, offline): keyword rules, no AI, no state.
   - **Language model** (`AGENT_MODEL=qwen3:1.7b` or `--model`): a local model through Ollama `POST /api/chat` (D-021).
-- Modules: `contract.py` (request checks), `stub.py`, `llm.py` (client behind the small `ChatModel` protocol), `tools.py`,
+    `gemini:NAME` uses a model at Google instead (D-024).
+- Modules: `contract.py` (request checks), `stub.py`, `llm.py` (Ollama client behind the small `ChatModel` protocol, and the HTTP
+  code with its time and size limits), `gemini.py` (client for Google, same HTTP code), `tools.py`,
   `state.py`, `prompt.py`, `loop.py` (one turn), `page.py` (`GET /`), `server.py`.
 - A turn: the model asks for tools, our code runs them, the model writes the reply. At most 3 rounds of tools with 4 calls
   each, then one last answer without tools. `tool_calls` lists every attempt in order with `name`, `args` and `result`
@@ -120,6 +122,16 @@ flowchart LR
   connection to Ollama (which then stops generating), no further model call starts, and the turn answers 409 `call_reset`.
   The page has already hung up by then and ignores it.
   `vaa check-agent` waits 30 s per reply by default: use `--timeout 120` for a slow model.
+- Gemini (`AGENT_MODEL=gemini:gemini-3.5-flash-lite`): same prompt, tools, messages, budget and queue as the local model.
+  - **Privacy:** the system prompt, everything said in the call and the tool results are sent to Google. Customer and loan are
+    made up; the page tells visitors that what they type is sent. With a local model nothing leaves the computer.
+  - The key comes only from `GEMINI_API_KEY` in the environment (no option, no `.env` loading) and is sent only as the header
+    `x-goog-api-key` to Google's fixed address, with no proxy and no redirects. Without a key the start fails with exit code 2.
+  - `POST /v1beta/models/NAME:generateContent`: calls go back exactly as they came, with their `thoughtSignature`. Thinking is as
+    low as the model allows, decided by its name, with extra room so that it cannot use up the 200 tokens of the reply.
+  - The time limit and `/reset` also cover the name lookup, connecting and the TLS handshake (true for both clients).
+  - No retries. More 503 codes: `model_quota` (free limit reached), `model_key_refused`; `model_not_installed` means that Google
+    does not know the name, `model_unreachable` that Google is too busy or cannot be reached. Blocked or cut-off answers are 502.
 - Browser safety, both modes: a POST with an `Origin` that is not this server gets 403; so does a `Host` that is not
   loopback when the server is bound to loopback (DNS rebinding). The page allows only its own style and script (CSP).
 - Audio wrapper (faster-whisper → core → Piper/Kokoro) is designed but **not built** on this 8 GB laptop (V8 skipped).

@@ -62,18 +62,23 @@ class _ModelQueue:
             self._changed.notify_all()
 
 
-# The laptop can run one model call at a time, so there is one queue for the whole process.
+# The laptop can run one model call at a time, so there is one queue for the whole process. A model at Google waits in
+# it too: that is easier on the free limit.
 _model_queue = _ModelQueue()
 
 
 def _size(messages: list[Message]) -> int:
-    return sum(len(json.dumps(m, ensure_ascii=False).encode("utf-8", "replace")) for m in messages)
+    """In bytes, without `raw`: every model gets the same turns, however much it sends along with its calls."""
+    plain = ({k: v for k, v in m.items() if k != "raw"} if "raw" in m else m for m in messages)
+    return sum(len(json.dumps(m, ensure_ascii=False).encode("utf-8", "replace")) for m in plain)
 
 
-def _assistant(text: str, calls: tuple[ToolRequest, ...] = ()) -> Message:
+def _assistant(text: str, calls: tuple[ToolRequest, ...] = (), raw: Any = None) -> Message:
     message: Message = {"role": "assistant", "content": text}
     if calls:
         message["tool_calls"] = [{"function": {"name": call.name, "arguments": call.args or {}}} for call in calls]
+    if raw is not None:
+        message["raw"] = raw
     return message
 
 
@@ -160,7 +165,7 @@ def run_turn(
         messages = [system, *build_messages(before, request.history, latest, work)]
         answer = _ask(model, messages, tools, deadline, stop)
         if answer.calls:
-            work.append(_assistant(answer.text, answer.calls))
+            work.append(_assistant(answer.text, answer.calls, answer.raw))
         for number, call in enumerate(answer.calls):
             if tools is None:
                 result = refusal("no more tools in this turn")

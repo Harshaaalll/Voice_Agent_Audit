@@ -283,7 +283,9 @@ def _about(info: RunInfo, summary: Summary, bot: BotSettings) -> str:
     if info.settings.model:
         model = clean(info.settings.model, 80)
         kind = f"Real AI model ({model})" if bot.real_ai_model else f"The bot says it uses {model}"
-        parts.insert(0, f"{kind} on {summary.runs_on}" if summary.runs_on else kind)
+        parts.insert(0, kind)
+        if summary.runs_on:  # the model itself may run elsewhere
+            parts.insert(1, f"Bot program on {summary.runs_on}")
     day = datetime.fromisoformat(info.started_at)
     return " · ".join([*parts, f"{day.day} {_MONTHS[day.month - 1]} {day.year}"])
 

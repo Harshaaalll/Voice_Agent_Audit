@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Gemini as a second model for the practice bot
+- `python -m vaa_reference_agent --model gemini:gemini-3.5-flash-lite` (or `AGENT_MODEL`) runs the practice bot on a model at
+  Google, with the same prompt, tools and limits (D-024). The key comes only from `GEMINI_API_KEY`. The page says that what you
+  type is sent to Google. New errors: `model_quota` (free limit reached) and `model_key_refused`, both 503.
+- `scripts/run_practice_bot_eval.py` takes the same model names, waits between messages (`--pause`, 6 s for Gemini), stops when
+  the free limit is reached or Google has a problem, and goes on later. `--fresh` never replaces the report of another model, and a
+  damaged report is left alone. The Gemini report has its own file, `reports/practice_bot_eval_gemini.*`.
+- The time limit of a reply and `/reset` now also cover connecting to the model.
+- The `vaa test-agent` report says "Bot program on a laptop" instead of "Real AI model (X) on a laptop": the model may run elsewhere.
+- The 1,389 synthetic scripted calls now also run through the Gemini client, with the same expected results. No model is asked.
+
 ### Test your own bot with 12 calls
 - `vaa test-agent URL [--timeout 120] [--out DIR] [--fresh] [--bot FILE]`: 12 scripted callers phone the bot one after another, the 13
   rules judge each call, and the result is one web page, a short Markdown file and every call as JSON (`reports/test-agent/`). Exit

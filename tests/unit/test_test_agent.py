@@ -738,7 +738,7 @@ def test_the_page(tmp_path: Path):
     for text in (
         "Practice bot: loan payment reminders",
         "Not ready: it broke 3 of 10 rules tested",
-        "Real AI model (qwen3:1.7b) on a laptop · Scripted callers · Made-up customers · 28 Dec 2026",
+        "Real AI model (qwen3:1.7b) · Bot program on a laptop · Scripted callers · Made-up customers · 28 Dec 2026",
         "It said a callback It did saved a payment promise Broken rule Did what it said it did",
         "Broken in 1 of 12 calls. Measured on a laptop.",
         *("All 12 calls", "Rules kept: 7", "Nothing to test: 3", "Limits", "is not scored"),

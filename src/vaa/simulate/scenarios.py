@@ -152,7 +152,7 @@ class BotSettings(_Settings):
 
     synthetic: bool = False
     runs_on: Annotated[str, Field(max_length=40)] = ""
-    """The computer the bot runs on, for example "a laptop". Only shown, next to the speed."""
+    """The computer the bot program runs on, for example "a laptop"; its model may run elsewhere. Only shown."""
     real_ai_model: bool = False
     """The model the bot names in /healthz is a real AI model. Only the owner can know. Only shown."""
     name: Annotated[str, Field(max_length=100)] = ""

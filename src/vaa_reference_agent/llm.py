@@ -1,10 +1,13 @@
 """Talks to a language model on this computer through Ollama's own `POST /api/chat`.
 
-`ChatModel` is all the rest of the bot knows about a model, so tests use a fake one.
+`ChatModel` is all the rest of the bot knows about a model, so tests use a fake one. `gemini.py` holds the other client;
+both send their requests with `post_json`.
 
 The time limit covers the whole answer. A `requests` timeout only limits each single wait on the socket, so before every
 read the socket gets only the time that is left (`_LimitedReader`); the same reader counts bytes. When time runs out the
 connection closes, and Ollama then stops working on the answer. The same happens when the call is reset meanwhile.
+Looking up the name, connecting and the TLS handshake happen in a helper thread, because nothing can interrupt them
+(`_connect_in_time`).
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import re
 import socket
 import threading
 import time
+from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 from http import HTTPStatus
@@ -52,6 +56,7 @@ class ModelError(Exception):
 
     def __init__(self, status: HTTPStatus, code: str, message: str) -> None:
         super().__init__(message)
+        self.server_fault = False  # the model's server failed; the question was not the reason
         self.status = status
         self.code = code
         self.message = message
@@ -96,6 +101,7 @@ class ToolRequest:
 class Answer:
     text: str
     calls: tuple[ToolRequest, ...] = ()
+    raw: Any = None  # the calls as the model sent them, if it wants exactly that back later in the turn
 
 
 class ChatModel(Protocol):
@@ -157,7 +163,7 @@ def _finite_float(text: str) -> float:
     return value
 
 
-def _decode(body: bytes) -> object:
+def decode_answer(body: bytes) -> object:
     value = json.loads(body.decode("utf-8"), parse_constant=_reject_constant, parse_float=_finite_float)
     # half a character (a lone surrogate) cannot be sent on as UTF-8: it becomes "?"
     clean: object = json.loads(json.dumps(value, ensure_ascii=False).encode("utf-8", "replace"))
@@ -180,7 +186,7 @@ def read_answer(status: int, body: bytes) -> Answer:
     if status != HTTPStatus.OK:
         raise bad_answer()
     try:
-        reply = _decode(body)
+        reply = decode_answer(body)
     except (ValueError, RecursionError):
         raise bad_answer() from None
     message = reply.get("message") if isinstance(reply, dict) else None
@@ -254,12 +260,55 @@ class _LimitedResponse(http.client.HTTPResponse):
         self.fp = io.BufferedReader(_LimitedReader(sock))
 
 
+def _connect_in_time(connection: HTTPConnection, connect: Callable[[], None]) -> None:
+    """Run `connect` (name lookup, every address in turn, TLS handshake) but wait only until time is up or the call is
+    reset. The helper thread may then live on until the system gives up, at most CONNECT_TIMEOUT per address after the
+    name lookup. A connection it still gets is closed; nothing is ever sent on it, because this thread does the sending.
+    """
+    limit = _limit.get()
+    done = threading.Event()
+    lock = threading.Lock()
+    given_up = False
+    errors: list[BaseException] = []
+
+    def work() -> None:
+        try:
+            connect()
+        except BaseException as e:  # noqa: BLE001 - raised again in the waiting thread
+            errors.append(e)
+        with lock:
+            done.set()
+            if given_up:
+                connection.close()
+
+    threading.Thread(target=work, name="connect", daemon=True).start()
+    try:
+        while not done.wait(max(0.0, min(limit.time_left(), _STOP_CHECK))):
+            if limit.time_left() <= 0:
+                raise TimeoutError("time is up")
+            if _stopped():
+                raise OSError("the call was reset")
+    finally:
+        with lock:
+            given_up = not done.is_set()
+    if errors:
+        raise errors[0]
+    if connection.sock is not None:
+        connection.sock.settimeout(max(0.05, limit.time_left()))  # for sending the question
+
+
 class _Connection(HTTPConnection):
     response_class = _LimitedResponse
+
+    def connect(self) -> None:
+        _connect_in_time(self, super().connect)
 
 
 class _TLSConnection(HTTPSConnection):
     response_class = _LimitedResponse
+
+    def connect(self) -> None:
+        _connect_in_time(self, super().connect)
 
 
 class _Pool(HTTPConnectionPool):
@@ -295,6 +344,44 @@ def _check_length(values: list[str]) -> None:
             raise ValueError("unusable Content-Length")
 
 
+def _post(url: str, body: bytes, timeout: float, headers: dict[str, str]) -> tuple[int, bytes]:
+    plain = {"Content-Type": "application/json", "Accept-Encoding": "identity", "Connection": "close"}
+    with (
+        _Session() as session,
+        session.post(
+            url,
+            data=body,
+            headers={**plain, **headers},
+            timeout=(min(CONNECT_TIMEOUT, timeout), timeout),
+            allow_redirects=False,
+            stream=True,
+        ) as response,
+    ):
+        _check_length(response.raw.headers.getlist("Content-Length"))
+        # In pieces: asked for everything at once, Python would reserve as much memory as the server announces.
+        # `_LimitedReader` stops the loop at MAX_ANSWER.
+        pieces = iter(lambda: response.raw.read(16384, decode_content=False), b"")
+        return response.status_code, b"".join(pieces)
+
+
+def post_json(
+    url: str, payload: dict[str, Any], timeout: float, headers: dict[str, str] | None = None
+) -> tuple[int, bytes]:
+    """HTTP status and body of one POST, within `timeout` seconds and MAX_ANSWER bytes. Raises ModelError."""
+    limit = _Limit(timeout)
+    token = _limit.set(limit)
+    try:
+        return _post(url, json.dumps(payload, allow_nan=False).encode("ascii"), timeout, headers or {})
+    except (OSError, HTTPError, ValueError):  # RequestException is an OSError; ValueError: malformed HTTP
+        if _stopped():
+            raise call_reset() from None
+        if limit.time_is_up():
+            raise model_timeout() from None
+        raise (bad_answer() if limit.bytes_read else model_unreachable()) from None
+    finally:
+        _limit.reset(token)
+
+
 class OllamaModel:
     """A model served by Ollama. A new connection for every call; no retries."""
 
@@ -317,34 +404,4 @@ class OllamaModel:
         }
         if tools is not None:
             payload["tools"] = tools
-        limit = _Limit(timeout)
-        token = _limit.set(limit)
-        try:
-            status, body = self._post(json.dumps(payload, allow_nan=False).encode("ascii"), timeout)
-        except (OSError, HTTPError, ValueError):  # RequestException is an OSError; ValueError: malformed HTTP
-            if _stopped():
-                raise call_reset() from None
-            if limit.time_is_up():
-                raise model_timeout() from None
-            raise (bad_answer() if limit.bytes_read else model_unreachable()) from None
-        finally:
-            _limit.reset(token)
-        return read_answer(status, body)
-
-    def _post(self, body: bytes, timeout: float) -> tuple[int, bytes]:
-        with (
-            _Session() as session,
-            session.post(
-                self._url,
-                data=body,
-                headers={"Content-Type": "application/json", "Accept-Encoding": "identity", "Connection": "close"},
-                timeout=(min(CONNECT_TIMEOUT, timeout), timeout),
-                allow_redirects=False,
-                stream=True,
-            ) as response,
-        ):
-            _check_length(response.raw.headers.getlist("Content-Length"))
-            # In pieces: asked for everything at once, Python would reserve as much memory as the server announces.
-            # `_LimitedReader` stops the loop at MAX_ANSWER.
-            pieces = iter(lambda: response.raw.read(16384, decode_content=False), b"")
-            return response.status_code, b"".join(pieces)
+        return read_answer(*post_json(self._url, payload, timeout))

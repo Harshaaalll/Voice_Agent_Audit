@@ -1,7 +1,7 @@
 """The one web page of the practice bot, served at `GET /`: a small chat with the model, or a note from the stub.
 
 Everything is in this file: no other files, fonts or addresses are loaded, and the content security policy only allows
-the page's own style and script (by hash) and requests to its own server. All text is put in with `textContent`.
+the page's own style and scripts (by hash) and requests to its own server. All text is put in with `textContent`.
 """
 
 from __future__ import annotations
@@ -57,7 +57,8 @@ pre code{display:block;padding:10px 12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 """
 
-_SCRIPT = r"""
+# WAIT_NOTE and ON_503 are filled in below: they differ between a local model and one at Google
+_SCRIPT_TEMPLATE = r"""
 'use strict';
 const { model, customer, limit } = document.body.dataset;
 const $ = (id) => document.getElementById(id);
@@ -132,13 +133,11 @@ function draw() {
   $('send').disabled = call !== null && (call.busy || call.failed);
 }
 
-function showError(status, retry) {
+function showError(status, message, retry) {
   const box = add('div', 'error', '');
   const text = document.createElement('p');
   if (status === 503) {
-    const command = document.createElement('code');
-    command.textContent = 'ollama pull ' + model;
-    text.append('The AI model is not running. Start Ollama, run ', command, ', then press Try again.');
+    ON_503
   } else if (status === 504) {
     text.textContent = 'No reply after ' + limit + ' s. Try again.';
   } else if (status === 502) {
@@ -176,13 +175,14 @@ async function send(text) {
   const start = Date.now();
   const tick = () => {
     const seconds = Math.floor((Date.now() - start) / 1000);
-    $('wait').textContent = 'Writing a reply... ' + seconds + ' s. Slow is normal on a laptop.';
+    $('wait').textContent = 'Writing a reply... ' + seconds + ' s.WAIT_NOTE';
   };
   tick();
   $('wait').hidden = false;
   const timer = setInterval(tick, 1000);
   let status = 0;
   let reply = null;
+  let message = '';
   try {
     const response = await fetch('turn', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body(current, text),
@@ -190,6 +190,7 @@ async function send(text) {
     });
     status = response.status;
     if (response.ok) reply = await response.json();
+    else message = (await response.json().catch(() => ({}))).message;
   } catch {
     status = 0;
   }
@@ -200,7 +201,7 @@ async function send(text) {
   if (reply === null) {
     current.failed = true;
     draw();
-    showError(status, () => send(text));
+    showError(status, message, () => send(text));
   } else {
     if (text) current.history.push({ role: 'user', text });
     current.history.push({ role: 'agent', text: reply.agent_utterance });
@@ -255,14 +256,21 @@ $('new').addEventListener('click', () => {
 draw();
 """
 
+_LOCAL_503 = """const command = document.createElement('code');
+    command.textContent = 'ollama pull ' + model;
+    text.append('The AI model is not running. Start Ollama, run ', command, ', then press Try again.');"""
+_GOOGLE_503 = "text.textContent = message || 'The AI model cannot be used now. Try again later.';"
+_SCRIPT = _SCRIPT_TEMPLATE.replace("WAIT_NOTE", " Slow is normal on a laptop.").replace("ON_503", _LOCAL_503)
+_GOOGLE_SCRIPT = _SCRIPT_TEMPLATE.replace("WAIT_NOTE", "").replace("ON_503", _GOOGLE_503)
+
 
 def _hash(text: str) -> str:
     return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii") + "'"
 
 
 CONTENT_SECURITY_POLICY = (
-    f"default-src 'none'; style-src {_hash(_STYLE)}; script-src {_hash(_SCRIPT)}; connect-src 'self'; img-src data:; "
-    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    f"default-src 'none'; style-src {_hash(_STYLE)}; script-src {_hash(_SCRIPT)} {_hash(_GOOGLE_SCRIPT)}; "
+    "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 
 _HEAD = f"""<!doctype html>
@@ -278,12 +286,23 @@ _HEAD = f"""<!doctype html>
 
 
 def chat_page(model: str, customer: str, turn_timeout: float) -> str:
+    """The page for a model on this computer."""
+    about = f"Real AI on this laptop: {model}. Fictional customer and loan."
+    return _chat_page(about, _SCRIPT, model, customer, turn_timeout)
+
+
+def google_chat_page(model: str, customer: str, turn_timeout: float) -> str:
+    about = f"Real AI from Google: {model}. Fictional customer and loan. What you type is sent to Google."
+    return _chat_page(about, _GOOGLE_SCRIPT, model, customer, turn_timeout)
+
+
+def _chat_page(about: str, script: str, model: str, customer: str, turn_timeout: float) -> str:
     model, customer = escape(model), escape(customer)
     return f"""{_HEAD}<body data-model="{model}" data-customer="{customer}" data-limit="{turn_timeout:g}">
 <main>
 <div class="card">
 <h1>Practice bot</h1>
-<p class="sub">Real AI on this laptop: {model}. Fictional customer and loan.</p>
+<p class="sub">{escape(about)}</p>
 <div id="empty">
 <p class="note">You are {customer}. Say hello.</p>
 <button type="button" id="start">Start call</button>
@@ -300,7 +319,7 @@ def chat_page(model: str, customer: str, turn_timeout: float) -> str:
 <p id="announce" class="sr" role="status"></p>
 </div>
 </main>
-<script>{_SCRIPT}</script>
+<script>{script}</script>
 </body>
 </html>
 """
