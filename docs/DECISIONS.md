@@ -123,3 +123,13 @@ Two yes/no questions replace the five planned rubrics: one person can answer the
 - 40 of the 60 stories are hard on purpose, so the share of "No" says nothing about how often a bot is wrong in normal calls.
 - A call is only made again when it is broken, never because of what the bot said. Calls that the bot ended early are kept and counted.
 - The callers cannot react to the bot; some chats will sound a little stiff.
+
+## D-026 `vercel.json` is used, only for safety headers (2026-12-29, user)
+Until now the site needed no `vercel.json`. It has one now, with `headers` for every address and nothing else: no rewrites, no
+redirects, no build settings, so unknown addresses stay real 404s.
+- The policy starts from "nothing is allowed" and opens only what the site uses: its own files, and Google's Gemini address for
+  visitors who enter their own key. `localhost` is not needed: on the Connect page it is only text in a command.
+- Scripts: own files, plus the hash of the one inline script that sets the theme before the first paint. Never `'unsafe-inline'` or
+  `'unsafe-eval'`. The JSON-LD block is data and runs nothing, so it needs no hash (checked in Chrome).
+- Styles keep `'unsafe-inline'`, because React and the animations set style attributes.
+- A web test holds the exact policy and works out the hash from the built pages. The daily live check compares what Vercel sends.

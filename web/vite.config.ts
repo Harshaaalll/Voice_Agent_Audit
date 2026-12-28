@@ -1,12 +1,13 @@
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { pageHeaders } from './build/headers.ts'
 import { fileFor, renderPage, sitemap } from './build/pages.ts'
 import { labelChats, type ChatFiles } from './build/labelChats.ts'
 import { ALL_ROUTES, matchPath, pageOf } from './src/app/routes.ts'
 
 // The repo has no @types/node (kept dependency-free), so the few node calls below are typed by hand.
-type Fs = { existsSync(p: string): boolean; readFileSync(p: string): Uint8Array }
+type Fs = { existsSync(p: string): boolean; readFileSync(p: string): Uint8Array; readFileSync(p: string, encoding: 'utf8'): string }
 const loadFs = (): Promise<Fs> => import('node:' + 'fs') as Promise<Fs>
 type Req = { url?: string; method?: string }
 
@@ -26,7 +27,7 @@ function filePath(url: string): string | null {
 /**
  * The site's pages are real files, one per entry in src/app/routes.ts, plus sitemap.xml. Static hosting (Vercel) then
  * serves each address, and answers unknown ones with 404.html and status 404; there is no rewrite to the app.
- * `vite dev` and `vite preview` follow the same mapping.
+ * `vite dev` and `vite preview` follow the same mapping, and `vite preview` sends the headers of vercel.json.
  */
 function pages(): Plugin {
   return {
@@ -57,8 +58,13 @@ function pages(): Plugin {
         next()
       })
     },
-    configurePreviewServer(server) {
+    async configurePreviewServer(server) {
       const dist = `${server.config.root}/${server.config.build.outDir}`.replace(/\\/g, '/')
+      const headers = pageHeaders((await loadFs()).readFileSync(`${server.config.root}/vercel.json`, 'utf8'))
+      server.middlewares.use((_req, res, next) => {
+        for (const [name, value] of Object.entries(headers)) res.setHeader(name, value)
+        next()
+      })
       server.middlewares.use((rawReq, res, next) => {
         const req = rawReq as unknown as Req
         if (!isRead(req)) return next()

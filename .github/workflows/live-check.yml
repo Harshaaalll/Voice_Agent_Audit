@@ -1,0 +1,20 @@
+name: live-check
+# Is the live site up and complete? Reads it once a day. GitHub mails the owner when a scheduled run fails.
+on:
+  schedule:
+    - cron: "47 2 * * *"   # daily, 08:17 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2  # exact tag: setup-uv has no floating v10 tag
+        with: { python-version: "3.12", enable-cache: false }
+      - name: check the live site
+        run: uv run --no-project python scripts/check_live_site.py   # standard library only, nothing to install

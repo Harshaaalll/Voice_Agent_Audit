@@ -1,0 +1,32 @@
+# Voice Agent Audit
+
+> A free, open-source tool that tests a voice bot in text before customers use it. Fake callers talk to the bot, plain-code rules check what it said and did, and the result is Green, Yellow or Red.
+
+The website runs in the browser, with no sign-up. The command-line tool can call a bot of your own over HTTP.
+
+Limits:
+
+- The bot on the website is a built-in, rule-based demo. It is not an AI model and not a real company's bot.
+- All callers, customers, lenders and loans are synthetic. No real customers and no real calls were used.
+- Text only: no phone calls and no audio.
+- The rules use word patterns and misjudge some calls. They are good-practice checks, not legal or compliance advice.
+- The optional AI judge only advises. It has not been compared with human labels yet.
+
+## Pages
+
+- [Home](https://voice-agent-audit-y1g9.vercel.app/): Fake callers test a built-in demo voice bot, in text. See each broken rule and a Green, Yellow or Red verdict. Free, in your browser, fictional data.
+- [How it works](https://voice-agent-audit-y1g9.vercel.app/how-it-works): From fake call to verdict in three steps: what Green, Yellow, Red and "not enough evidence" mean, and what the demo cannot do.
+- [AI callers](https://voice-agent-audit-y1g9.vercel.app/callers): Meet the fake customers who test a bot: angry, confused, Hinglish, wrong person and more. What each one says and what the bot must do.
+- [Rules](https://voice-agent-audit-y1g9.vercel.app/rules): The rules checked on every simulated call, in plain words: what each rule means, how it is checked and how to fix a break.
+- [Test Studio](https://voice-agent-audit-y1g9.vercel.app/test-studio): Pick fake callers, run them against the built-in demo bot in text, and see the exact turn where a rule broke.
+- [Bot Studio](https://voice-agent-audit-y1g9.vercel.app/bot-studio): Change the demo bot's script, limits and tools in plain forms, chat with it, save versions and roll back.
+- [Monitor](https://voice-agent-audit-y1g9.vercel.app/monitor): Paste or upload call transcripts and check them with the same rules. See what fails most and whether it is getting worse.
+- [Connect your bot](https://voice-agent-audit-y1g9.vercel.app/connect): Check from the command line that your own bot can connect: the three addresses it must answer and the five checks we run.
+- [Privacy and terms](https://voice-agent-audit-y1g9.vercel.app/privacy.html): What the site stores, what it sends and when, and the terms of use.
+
+## Code and results
+
+- [Source code](https://github.com/Harshaaalll/Voice_Agent_Audit): The code of the website and the command-line tool, MIT licence.
+- [README](https://github.com/Harshaaalll/Voice_Agent_Audit/blob/main/README.md): What works today, how to run it, how it is tested and its limits.
+- [Test report of a real AI bot](https://github.com/Harshaaalll/Voice_Agent_Audit/blob/main/reports/practice-bot-12-calls/report.md): Scripted calls to a small language model on a laptop. A small sample, not a benchmark.
+- [Single-message test of the same bot](https://github.com/Harshaaalll/Voice_Agent_Audit/blob/main/reports/practice_bot_eval.md): Made-up messages with a known right answer. A small smoke test, not a benchmark.

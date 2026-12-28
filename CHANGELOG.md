@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Safety headers, live check and rollback
+- `web/vercel.json` sets a strict Content-Security-Policy and four more safety headers on every address (D-026). `npx vite preview`
+  sends the same ones. A web test fails when an inline script changes without its hash or when the policy gets looser.
+- `scripts/check_live_site.py [URL]` reads the live site: every page, the main files, a wrong address, http to https and the headers.
+  `.github/workflows/live-check.yml` runs it once a day.
+- The check is tested on 1,200 distinct synthetic site states with planted faults. No test asks the internet.
+- `docs/ROLLBACK.md`: how to go back when the site is broken. `web/public/llms.txt`: what the project is and is not, for AI search.
+
 ### Page to label the chats, and the import
 - Hidden page `/label` for the project owner: 60 chats, two questions each, made for a phone. Answers stay on the phone until the owner
   sends them (share, download or copy), and can be restored from a sent file. No other page loads the chats.

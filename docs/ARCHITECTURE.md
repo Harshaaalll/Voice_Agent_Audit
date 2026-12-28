@@ -286,6 +286,8 @@ check · transcript viewer with per-turn marks · compare two runs · monitoring
 - `/metrics` (Prometheus), `/healthz`, `/readyz` on harness and agent.
 - Security: canary, other-customer PII check, adversarial scenarios (~10 of 60), gitleaks, Dependabot, pip-audit.
 - Deployment: two images (harness < 600 MB, agent text mode), compose with postgres + phoenix; Cloud Run or Render for the dashboard with `DEMO_TOKEN` and rate limit.
+- Website: static files on Vercel, built from `web/` on `main`. `web/vercel.json` only sets the safety headers (D-026).
+  `scripts/check_live_site.py` compares the live site with the repo, daily in `live-check.yml`. Going back: `docs/ROLLBACK.md`.
 - Budgets: `RUN_BUDGET_MAX_CALLS`, `RUN_BUDGET_MAX_USD`; on breach abort and write a partial report. CPU latency per turn is published.
 
 ## 14. Packaging and versioning
