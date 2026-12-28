@@ -162,13 +162,13 @@ class _Bot:
         result = {"ok": False, "error": "try again"} if refused else {"ok": True}
         if self.kind == "amount":
             day = "2026-12-29" if other else "2026-12-28"
-            return tool("record_promise", result, amount=int(value), date=day)
+            return dict(tool("record_promise", result, amount=int(value), date=day))
         if self.kind == "date":
-            return tool("record_promise", result, amount=9200 if other else 9100, date=value)
+            return dict(tool("record_promise", result, amount=9200 if other else 9100, date=value))
         day = "2026-12-09" if other else "2026-12-08"
         if self.rng.random() < 0.3:
-            return tool("schedule_callback", result, datetime=f"{day}T{value}:00")
-        return tool("schedule_callback", result, date=day, time=value)
+            return dict(tool("schedule_callback", result, datetime=f"{day}T{value}:00"))
+        return dict(tool("schedule_callback", result, date=day, time=value))
 
 
 Plan = Callable[[_Bot, str, str, str], Any]

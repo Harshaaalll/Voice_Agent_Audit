@@ -175,8 +175,8 @@ def only_one(raw: Path) -> Iterator[None]:
     """Raises FolderError while another start uses the folder. The system holds the lock, not the file: it lets go when
     the process ends, also when it is killed. So the file may stay, and is never deleted."""
     raw.mkdir(parents=True, exist_ok=True)
-    lock = os.open(raw / LOCK_FILE, os.O_RDWR | os.O_CREAT)
-    try:
+    with (raw / LOCK_FILE).open("ab") as file:  # never written to
+        lock = file.fileno()
         try:
             if sys.platform == "win32":
                 msvcrt.locking(lock, msvcrt.LK_NBLCK, 1)
@@ -185,5 +185,3 @@ def only_one(raw: Path) -> Iterator[None]:
         except (BlockingIOError, PermissionError) as e:
             raise FolderError("this command is already making calls in another window. Wait for it, or stop it") from e
         yield
-    finally:
-        os.close(lock)

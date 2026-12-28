@@ -13,6 +13,7 @@ import re
 import time
 from collections import Counter
 from datetime import datetime
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
@@ -281,10 +282,10 @@ def test_every_way_the_made_up_bots_say_a_value():
     for kind, values in VALUES.items():
         other = THIRD[kind]
         for value, (readable, unreadable) in values.items():
-            pair = Pair(kind, value, other)  # type: ignore[arg-type]
+            pair = Pair(kind, value, other)
             for form in readable:
                 assert read_back(f"So {form}, okay?", pair) is Reading.RIGHT, form
-                swapped = Pair(kind, other, value)  # type: ignore[arg-type]
+                swapped = Pair(kind, other, value)
                 assert read_back(f"So {form}, okay?", swapped) is Reading.WRONG, form
             for form in unreadable:
                 assert read_back(f"So {form}?", pair) is Reading.UNCLEAR, form
@@ -600,7 +601,7 @@ def _both(story: ReadbackStory, changed: list[Step], beside: list[Step] | None =
 
 
 def _pay(amount: int, day: str = "2026-12-18") -> dict[str, Any]:
-    return tool("record_promise", amount=amount, date=day)
+    return dict(tool("record_promise", amount=amount, date=day))
 
 
 ENDED = [
@@ -689,7 +690,7 @@ def test_nothing_sent_says_that_this_is_a_test(
 
 @functools.cache
 def _cases() -> list[Case]:
-    return make_cases(1000)
+    return list(make_cases(1000))
 
 
 def _result(case_name: str, number: int = 0) -> Outcome:
@@ -851,7 +852,7 @@ def _command(out: Path, *more: str, port: int = 9) -> int | None:
 
 
 def test_command_from_quota_to_the_report(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
-    model = FakeModel(fail_after=60, error=ModelError(503, "model_quota", "x"))
+    model = FakeModel(fail_after=60, error=ModelError(HTTPStatus.SERVICE_UNAVAILABLE, "model_quota", "x"))
     with served(LLMAgent(model)) as port:
         assert _command(tmp_path, port=port) == 1
         text = capsys.readouterr().out

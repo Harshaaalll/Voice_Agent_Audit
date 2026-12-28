@@ -12,6 +12,7 @@ import random
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -550,6 +551,15 @@ def test_a_killed_start_does_not_block_the_next(tmp_path: Path):
         finally:
             other.kill()
     assert (tmp_path / "lock").exists()
+    # On Windows the killed process is a launcher; the real one ends, and lets go, a moment later (0.03 s measured).
+    give_up = time.monotonic() + 5
+    while True:
+        try:
+            with label.only_one(tmp_path):
+                break
+        except label.FolderError:
+            assert time.monotonic() < give_up, "the lock of a killed process stays"
+            time.sleep(0.02)
     assert _command(Bot(label.LOCAL, [Try(["x"] * 5)]), tmp_path, "--max-calls", "1") == 1
 
 
