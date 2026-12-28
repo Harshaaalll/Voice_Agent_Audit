@@ -3,7 +3,8 @@
 How the total deadline works: `requests` timeouts only limit each single wait on the socket, so a bot that drips one
 byte at a time could hold us forever. Each request therefore runs in its own daemon thread. The caller waits for that
 thread for at most `timeout` seconds; when the time is up it shuts the socket down and reports a timeout. The abandoned
-thread ends then, or about 5 s later on Windows if the bot stays silent. This covers name lookup, connecting, sending, headers and body alike. The socket's own timeout is set a little
+thread ends then, or about 5 s later on Windows if the bot stays silent. This covers name lookup,
+connecting, sending, headers and body alike. The socket's own timeout is set a little
 later than the deadline: it is only a safety net for an abandoned thread and never decides the outcome.
 
 How the size cap works: every byte read from the socket is counted (`_MeteredReader`), so no trick with chunk sizes,
