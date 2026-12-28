@@ -106,7 +106,7 @@ def test_silence_after_the_headers_is_a_timeout(start: bytes, monkeypatch: pytes
 
     def wake_up_late(self: threading.Thread, timeout: float | None = None) -> None:
         join(self, timeout)
-        time.sleep(0.3)
+        time.sleep(0.15)
 
     monkeypatch.setattr(client_module._Worker, "join", wake_up_late)
     done = threading.Event()
@@ -116,7 +116,7 @@ def test_silence_after_the_headers_is_a_timeout(start: bytes, monkeypatch: pytes
         done.wait(5)
 
     with _raw_server(answer) as url:
-        exchange = AgentClient(parse_address(url), 0.3).call("POST", "/turn", {})
+        exchange = AgentClient(parse_address(url), 0.15).call("POST", "/turn", {})
         done.set()
     assert exchange.failure is FailureKind.TIMEOUT
 

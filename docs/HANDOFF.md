@@ -20,7 +20,8 @@ Read this first when starting a new coding-agent session on this repo.
 ## Next steps
 1. V2.2 is done: practice bot on qwen3:1.7b, baseline 22 of 40 right. To improve it, write a separate set of practice
    messages; do not tune on the 40 in `scripts/run_practice_bot_eval.py`.
-2. V2.3: 12 seed scenarios end to end, then simulator and checks in Python with results saved in `reports/`.
+2. V4.1 and V2.3 are done: 13 rules in Python (equal to the web rules) and `vaa test-agent` with a real report in
+   `reports/practice-bot-12-calls/`. Next: Gemini as a second model for the practice bot, one approved run of 40 messages.
 3. A phone page where the user labels about 60 chats, then judge vs human agreement. Agents never fill in labels.
 4. A results page on the live site that uses only numbers from `reports/`.
 5. User action: delete the old Vercel project `voice-agent-audit` (not the `-y1g9` one).

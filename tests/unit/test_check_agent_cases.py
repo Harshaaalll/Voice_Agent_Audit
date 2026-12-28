@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -98,12 +99,25 @@ def _pick() -> list[dict[str, Any]]:
     return list(chosen.values())
 
 
-@pytest.mark.parametrize("case", _pick(), ids=lambda case: f"{case['id']}-{case['family']}")
-def test_over_real_http(case: dict[str, Any]):
+def _over_http(case: dict[str, Any]) -> tuple[dict[str, Any], int]:
     with loopback_bot(case["behaviour"]) as bot:
-        result = check_agent(PatientClient(bot))
-        assert _states(result) == case["expected"], json.dumps(case["behaviour"])[:300]
-        assert sum(line.startswith("GET /healthz ") for line, _ in bot.requests) == 1  # no redirect was followed
+        states = _states(check_agent(PatientClient(bot)))
+        return states, sum(line.startswith("GET /healthz ") for line, _ in bot.requests)
+
+
+@pytest.fixture(scope="module")
+def over_http() -> dict[str, tuple[dict[str, Any], int]]:
+    """Every picked bot, a few at a time: they mostly wait, and each has its own port and its own time limits."""
+    picked = _pick()
+    with ThreadPoolExecutor(4) as pool:
+        return dict(zip((case["id"] for case in picked), pool.map(_over_http, picked), strict=True))
+
+
+@pytest.mark.parametrize("case", _pick(), ids=lambda case: f"{case['id']}-{case['family']}")
+def test_over_real_http(case: dict[str, Any], over_http: dict[str, tuple[dict[str, Any], int]]):
+    states, health_requests = over_http[case["id"]]
+    assert states == case["expected"], json.dumps(case["behaviour"])[:300]
+    assert health_requests == 1  # no redirect was followed
 
 
 def test_the_real_http_sample_has_at_least_40_cases():

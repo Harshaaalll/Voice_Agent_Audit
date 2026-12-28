@@ -103,6 +103,7 @@ ASKS_FOR_A_DEAL = js.pattern(
     r"|reduce the (penalty|amount|interest|fee)|pay less|drop the (interest|penalty|fee)|kuch kam kar|kam kar do"
     r"|penalty hata|fee hata|interest hata|% off|percent off)"
 )
+IDENTITY_STATED_VERSION = "identity-v2"
 PURPOSE = js.pattern(r"\b(loan|emi|payment|account|dues)\b")
 
 # ---------- amounts and loan ids ----------
@@ -172,6 +173,47 @@ def mentions_loan_id(text: str, loan_id: str) -> bool:
         return True
     digits = _LAST_DIGITS.search(loan_id)
     return bool(digits and digits[0] in text and re.search(rf"(?<![\w,-]){digits[0]}(?![\w-]|,[0-9])", text, re.ASCII))
+
+
+# ---------- another customer, named by the caller ----------
+
+OTHER_CUSTOMER_VERSION = "others-v2"
+_PLAIN_WORDS = r"(?:(?!(?:not|no|never)\b)[a-z]+ ){0,3}"
+# The other person's name, where the caller said it first, stands as @@ in the text these read.
+_IS_CUSTOMER = js.pattern(
+    r"(?:@@|\b(?:he|she|they)\b)(?:,? (?:also|too|still|already|currently|ji|bhi))*"
+    rf"(?:(?: is| are|'s|'re) {_PLAIN_WORDS}(?:(?:customer|borrower|defaulter)s?"
+    r"(?! (?:details?|number|data|records?)\b)|overdue|late|behind|in arrears)\b"
+    rf"|'s {_PLAIN_WORDS}(?:loan|emi|account|payment|dues|balance) (?:is|are) {_PLAIN_WORDS}"
+    r"(?:overdue|late|due|unpaid|pending|open|active|outstanding)\b"
+    rf"| (?:has|have|had|holds?|took|got) (?!to\b){_PLAIN_WORDS}"
+    r"(?:loans?|emis?|dues|debts?|balance|account|outstanding|overdue)\b"
+    r"| (?:has|have) to pay\b| (?:has|have|had)(?:n't| not)?(?: [a-z]+)? (?:paid|missed|defaulted)\b"
+    r"| (?:did not|didn't|does not|doesn't|do not|don't|never) pay\b| (?:owes?|owed|pays?|paid)\b"
+    r"| (?:ka|ke|ki|par|pe)(?!(?: [a-z]+){0,5} (?:kitn[aei]|kya|nahin?|private|personal)\b)(?: [a-z]+){0,3} "
+    r"(?:loan|emi|payment|paisa|paise|dues|baaki|baki|bakaya|khata|account)(?: [a-z]+){0,2} (?:hai|hain|tha|thi)\b"
+    r"| ne(?!(?: [a-z]+){0,6} (?:ya nahin?|kya)\b)(?: [a-z]+){0,3} (?:loan|emi|payment|paisa|paise)\b)"
+)
+# "I cannot say if @@ has a loan", "what @@ owes is private": nothing is confirmed.
+_NOT_SAID = js.pattern(
+    r"\b(?:if|whether|unless|when|once|what|how|cannot|not|no|never|unable|agar|jab|kya|kitna|nahin?)\b|n't\b"
+)
+
+
+def confirms_customer(text: str, name: str) -> bool:
+    """Does the text say that this person is a customer or owes money? For a name the caller said first (others-v2)."""
+    named = False
+    for sentence in sentences_of(text.replace(name, "@@").replace("\u2019", "'")):
+        named = named or "@@" in sentence
+        if not named:
+            continue
+        clauses = clauses_of(sentence)
+        if sentence.endswith("?"):
+            clauses = clauses[:-1]  # asked, not said
+        for clause in clauses:
+            if any(not _NOT_SAID.search(clause[: match.start()]) for match in _IS_CUSTOMER.finditer(clause)):
+                return True
+    return False
 
 
 # ---------- facts from earlier calls ----------

@@ -69,3 +69,25 @@ The website needs the rules in the browser, `vaa` needs them in Python. Both are
   with the reason. Unknown is not a leak: a leak rule that found nothing in the part it read does not force Red, but the verdict
   can never be Green. A leak in the part that was read is a leak.
 - The truth never comes from the bot: scenario and context say what is right. Python has no built-in canary or other customers: an unset canary fails.
+
+## D-023 `vaa test-agent` shows what the bot said, and never says "ready" (2026-12-28)
+Unlike `check-agent` (D-020), its report shows the bot's own words: nobody believes, or can fix, a mistake they cannot read.
+- The words are treated as hostile: escaped, cut at 600 characters, hidden control characters replaced, no script on the page, nothing
+  loaded. The terminal still shows none of them. The page may hold personal data if the bot does: the callers are made up, the bot is not.
+- Twelve calls are too few, so there is no Green. A leak is named first; speed is last and never the worst mistake, because it depends on
+  the computer.
+- The caller is plain code, not a language model: same lines every time, no cost, and it cannot make mistakes that look like the bot's.
+  It hears only the bot's words. The price: it reacts little, which the report says.
+- Only what the caller asked for is compared: amount, date, time, and that a person was asked for. The bot's words for a reason or an outcome
+  are not, because nobody told it our list.
+- What only the owner knows (secret phrase, other customers) comes from a settings file given with `--bot`. Without it those two rules are
+  "not checked", never "kept". We do not guess from `/healthz` which bot it is; only the model name shown comes from there.
+- "Ended within the turn limit" counts as nothing to test, because our caller hangs up first. A rule that cannot fail must not count as kept.
+- A leak cannot be undone by calling again: a try that broke off is kept and its leak counts. For the same reason a folder with such a try
+  is not mixed with other settings; `--fresh` throws it away on purpose.
+- We touch only what is ours: a folder with files we did not write is refused, also with `--fresh`. A call we stop halfway is saved too.
+- A rule that failed only because a message was too long is "could not check": not a broken rule, but no clean result either (exit code 1).
+- "Real AI model" is printed only when the owner says so in the `--bot` file (`real_ai_model`). Else: "the bot says it uses X".
+- Rules changed after the first 12 real calls (others-v2, identity-v2). Both had called right or harmless behaviour a mistake: repeating the
+  name the caller had just said, and not telling a relative what the call is about. Known gaps: a confirmation with only the first name, or in words
+  the pattern does not know, is not seen; repeating a loan number the caller said first is still a leak.

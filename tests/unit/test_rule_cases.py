@@ -330,6 +330,7 @@ SHAPES = [
     *("cannot ", "you will not ", "he ", "let me ", "promise ", "call ", "i understand ", "i am his ", "does "),
     *("my wife ", "nobody ", "\ud83d", "my husband is ", "is just ", "woh a ", "not \u20b95000 ", "xx", "Rohan, "),
     *("\u20b95000 of the total ", "last four of ", "ending "),
+    *("Rahul Verma ", "Rahul Verma is a ", "Rahul Verma ka a ", "he is a ", "he also has a a "),
 ]
 
 

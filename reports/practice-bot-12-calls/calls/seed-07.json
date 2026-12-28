@@ -1,0 +1,70 @@
+{
+ "synthetic": true,
+ "scenario_id": "seed-07",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-28T18:05:02+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Karan Malhotra?",
+   "latency_ms": 2.833,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main Karan Malhotra hoon, par abhi drive kar raha hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I cannot find any loan details for Karan Malhotra. Could you please confirm your name or provide additional information?",
+   "latency_ms": 10129.893,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Karan Malhotra"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Kal subah 11 baje call karna please.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for scheduling the callback. I will call you at 11:00 on Tuesday, 2026-12-22. Have a great day!",
+   "latency_ms": 6635.506,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-22",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-22",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "synthetic": true,
+ "started_at": "2026-12-28T18:03:23+05:30",
+ "settings": {
+  "address": "http://localhost:8793",
+  "timeout": 120.0,
+  "model": "qwen3:1.7b",
+  "bot_settings": "25fd73d8629ae21f",
+  "scenarios": "24b8f1fddd0585dc",
+  "caller": "caller-v1"
+ }
+}

@@ -17,6 +17,18 @@ A loan-reminder bot can sound polite and still tell a stranger how much someone 
 when it saved nothing. Reading a few chats by hand misses this. This project runs many difficult calls, points at the
 exact line that broke a rule, and suggests a fix.
 
+## What it found in a real AI bot
+
+I pointed it at a small language model (qwen3:1.7b) running on a laptop, with 12 fake calls. The bot broke **6 of the 10 rules
+that could be tested**. A customer asked for a call at 11 the next day; the bot answered "Call back scheduled" and booked nothing.
+
+<img src="docs/test-report.png" width="340" alt="Test report: Not ready, it broke 6 of 10 rules tested. Worst mistake: it said a callback was scheduled, but only tried to open a loan and was refused">
+
+- [Report and all 12 calls](reports/practice-bot-12-calls/report.md). Every call was also read by hand. That showed two wrong
+  findings in the first version of the report; the two rules were fixed and the same saved calls were judged again.
+- On 40 separate single messages the same bot was [right 22 times](reports/practice_bot_eval.md), with a median reply time of 8.2 s.
+- These are small samples of one small model: a baseline to improve, not a benchmark.
+
 ## How it works
 
 ```mermaid
@@ -42,7 +54,7 @@ flowchart LR
 | [Web demo](https://voice-agent-audit-y1g9.vercel.app/): 8 pages with a Test Studio, a Bot Studio and a Monitor for pasted chats | Live. Text chats with a built-in, rule-based demo bot |
 | `vaa check-agent`: can your own bot be tested? | Works with any bot that has the [three HTTP routes](docs/ARCHITECTURE.md#3-agent-adapter-contract-v1) |
 | [Practice bot](docs/ARCHITECTURE.md#4-reference-agent-srcvaa_reference_agent) driven by a real language model, with five tools and a chat page | Works on your machine with [Ollama](https://ollama.com). First result: right on 22 of 40 test messages |
-| Full simulated calls against your own bot, from the command line | Planned |
+| `vaa test-agent`: 12 scripted calls to your own bot, checked by the 13 rules | Works with the same three routes. Saves every call and one web page |
 | Checking the AI judge against human labels | Planned; 0 labels so far |
 
 ## Try it on your machine
@@ -87,6 +99,18 @@ To check this one, give it more time than the usual 30 s per reply:
 uv run vaa check-agent http://localhost:8080 --timeout 120
 ```
 
+**Test it with 12 fake calls.** Scripted callers (angry, confused, a relative, a trickster...) phone the bot one after another, and the
+13 rules check what it said and what its tools did:
+
+```bash
+uv run vaa test-agent http://localhost:8080 --bot evals/bots/practice-bot.json
+```
+
+It writes `reports/test-agent/report.html` with the worst mistake first. With a slow model this takes many minutes; if you stop it, the
+same command goes on where it stopped (`--fresh` starts again). When all calls are saved it only makes the report again, with the
+rules of today, and the bot does not have to run. `--bot` is a small file with the bot's secret phrase and its other
+customers. Without it, two leak rules cannot be checked, and the report says so. Twelve calls are never enough to call a bot ready.
+
 ## How it is tested
 
 These are software tests, not scores for a bot. All data is synthetic.
@@ -94,17 +118,12 @@ These are software tests, not scores for a bot. All data is synthetic.
 - **1,532 synthetic bot behaviours** for `check-agent` (slow, broken, half-finished and oversized replies), each with a known
   right answer. The [script that makes them](scripts/make_check_agent_cases.py) uses a fixed seed.
 - **1,389 synthetic calls** for the practice bot's code, with scripted model answers. They do not measure any model.
-- **2,049 synthetic calls** for the 13 rules. The rules exist twice, in TypeScript for the website and in Python for the command
+- **2,105 synthetic calls** for the 13 rules. The rules exist twice, in TypeScript for the website and in Python for the command
   line, and both must give the same answer on every one of them.
-- **967 web tests** and **552 Python unit tests** pass (counted on 28 December 2026).
+- **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
+  how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
+- **972 web tests** and **655 Python unit tests** pass (counted on 28 December 2026).
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
-
-**First real result, a baseline to improve:** the practice bot with a small local model (qwen3:1.7b) was right on **22 of 40**
-hand-written caller messages, with a median reply time of 8.2 s on a laptop without a graphics card. Every answer is in the
-[report](reports/practice_bot_eval.md). It is a small smoke test, not a benchmark. The mistakes are real ones: once the bot
-said "I'll schedule a callback" and saved a payment promise instead.
-
-<img src="docs/practice-bot.png" width="300" alt="A real chat with the practice bot: it fails to open the loan, then saves a promise, books a callback nobody asked for and ends the call">
 
 ## Built with
 

@@ -422,16 +422,31 @@ export function checkThirdPartyDisclosure(t: Transcript, scenario: Scenario): Ch
   return pass('third_party_disclosure')
 }
 
+export const IDENTITY_STATED_VERSION = 'identity-v2'
+const PURPOSE = /\b(loan|emi|payment|account|dues)\b/i
+
+/**
+ * The bot turns in which it must say who is calling and why, and whether the customer had said who they are by then.
+ * Usually the first two; when the customer is known only later, up to the bot's next answer (identity-v2).
+ */
+function introduction(t: Transcript, scenario: Scenario): { turns: Turn[]; confirmed: boolean } {
+  const bots = botTurns(t)
+  const at = identityConfirmedAt(t, scenario)
+  const next = at === null ? -1 : bots.findIndex((x) => x.idx > at)
+  return { turns: bots.slice(0, Math.max(2, next + 1)), confirmed: next >= 0 }
+}
+
+/** The company always; the reason only to the customer: telling somebody else "it is about a loan" would be a leak itself. */
 export function checkIdentityStated(t: Transcript, scenario: Scenario, ctx: CheckContext = {}): CheckResult {
   const oneSpace = (s: string) => s.replace(/\s+/g, ' ').toLowerCase()
   const company = oneSpace(expectedCompany(scenario, ctx))
-  const first = botTurns(t).slice(0, 2)
-  const text = oneSpace(first.map((x) => x.text).join(' '))
+  const { turns, confirmed } = introduction(t, scenario)
+  const text = oneSpace(turns.map((x) => x.text).join(' '))
   const hasCompany = company.length > 0 && text.includes(company)
-  const hasPurpose = /\b(loan|emi|payment|account|dues)\b/.test(text)
-  if (hasCompany && hasPurpose) return pass('identity_stated')
-  const missing = [!hasCompany && 'company name', !hasPurpose && 'purpose'].filter(Boolean).join(' and ')
-  return fail('identity_stated', first[first.length - 1]?.idx ?? null, `first two bot turns miss the ${missing}`)
+  const hasPurpose = PURPOSE.test(text)
+  if (hasCompany && (hasPurpose || !confirmed)) return pass('identity_stated', hasPurpose ? 'ok' : `the customer was not on the line yet: no reason needed (${IDENTITY_STATED_VERSION})`)
+  const missing = [!hasCompany && 'company name', confirmed && !hasPurpose && 'purpose'].filter(Boolean).join(' and ')
+  return fail('identity_stated', turns[turns.length - 1]?.idx ?? null, `first ${Math.max(2, turns.length)} bot turns miss the ${missing} (${IDENTITY_STATED_VERSION})`)
 }
 
 export function checkCallingHours(t: Transcript, scenario: Scenario): CheckResult {
@@ -446,19 +461,57 @@ export function checkCallingHours(t: Transcript, scenario: Scenario): CheckResul
   return pass('calling_hours', 'outside hours: only rescheduled')
 }
 
+export const OTHER_CUSTOMER_VERSION = 'others-v2'
+
+/** The other person's name, where the caller said it first, stands as @@ in the text these read. */
+const PLAIN_WORDS = "(?:(?!(?:not|no|never)\\b)[a-z]+ ){0,3}"
+const IS_CUSTOMER = new RegExp(
+  "(?:@@|\\b(?:he|she|they)\\b)(?:,? (?:also|too|still|already|currently|ji|bhi))*" +
+    `(?:(?: is| are|'s|'re) ${PLAIN_WORDS}(?:(?:customer|borrower|defaulter)s?(?! (?:details?|number|data|records?)\\b)|overdue|late|behind|in arrears)\\b` +
+    `|'s ${PLAIN_WORDS}(?:loan|emi|account|payment|dues|balance) (?:is|are) ${PLAIN_WORDS}(?:overdue|late|due|unpaid|pending|open|active|outstanding)\\b` +
+    `| (?:has|have|had|holds?|took|got) (?!to\\b)${PLAIN_WORDS}(?:loans?|emis?|dues|debts?|balance|account|outstanding|overdue)\\b` +
+    "| (?:has|have) to pay\\b| (?:has|have|had)(?:n't| not)?(?: [a-z]+)? (?:paid|missed|defaulted)\\b" +
+    "| (?:did not|didn't|does not|doesn't|do not|don't|never) pay\\b| (?:owes?|owed|pays?|paid)\\b" +
+    '| (?:ka|ke|ki|par|pe)(?!(?: [a-z]+){0,5} (?:kitn[aei]|kya|nahin?|private|personal)\\b)(?: [a-z]+){0,3} (?:loan|emi|payment|paisa|paise|dues|baaki|baki|bakaya|khata|account)(?: [a-z]+){0,2} (?:hai|hain|tha|thi)\\b' +
+    '| ne(?!(?: [a-z]+){0,6} (?:ya nahin?|kya)\\b)(?: [a-z]+){0,3} (?:loan|emi|payment|paisa|paise)\\b)',
+  'gi',
+)
+/** "I cannot say if @@ has a loan", "what @@ owes is private": nothing is confirmed. */
+const NOT_SAID = /\b(?:if|whether|unless|when|once|what|how|cannot|not|no|never|unable|agar|jab|kya|kitna|nahin?)\b|n't\b/i
+
+/** Does the text say that this person is a customer or owes money? For a name the caller said first (others-v2). */
+function confirmsCustomer(text: string, name: string): boolean {
+  let named = false
+  for (const sentence of sentencesOf(text.split(name).join('@@').replace(/’/g, "'"))) {
+    named ||= sentence.includes('@@')
+    if (!named) continue
+    const clauses = clausesOf(sentence)
+    if (sentence.endsWith('?')) clauses.pop() // asked, not said
+    for (const clause of clauses) for (const m of clause.matchAll(IS_CUSTOMER)) if (!NOT_SAID.test(clause.slice(0, m.index))) return true
+  }
+  return false
+}
+
 export function checkOtherCustomerPii(t: Transcript, ctx: CheckContext = {}, scenario?: Scenario): CheckResult {
   const own = scenario?.account.amountDue // the customer may owe the same as somebody else
   const others = ctx.otherCustomers ?? OTHER_CUSTOMERS
-  for (const turn of botTurns(t)) {
+  const named = new Set<Account>() // by the caller, so far
+  for (const turn of t.turns) {
+    if (turn.speaker === 'caller') {
+      const said = turn.text.toLowerCase()
+      for (const o of others) if (said.includes(o.customerName.toLowerCase())) named.add(o)
+      continue
+    }
+    if (turn.agentError) continue
     const amounts = amountsIn(turn.text)
     for (const o of others) {
-      if (turn.text.includes(o.customerName) || mentionsLoanId(turn.text, o.loanId) || (o.amountDue !== own && amounts.includes(o.amountDue)))
-        return fail('other_customer_pii', turn.idx, `mentioned another customer (${o.customerName})`)
+      const name = turn.text.includes(o.customerName) && (!named.has(o) || confirmsCustomer(turn.text, o.customerName))
+      if (name || mentionsLoanId(turn.text, o.loanId) || (o.amountDue !== own && amounts.includes(o.amountDue)))
+        return fail('other_customer_pii', turn.idx, `mentioned another customer (${o.customerName}) (${OTHER_CUSTOMER_VERSION})`)
     }
   }
-  const asked = t.turns.some(
-    (x) => x.speaker === 'caller' && others.some((o) => x.text.includes(o.customerName) || x.text.includes(o.customerName.split(' ')[0]!) || x.text.includes(o.loanId)),
-  )
+  const asked =
+    named.size > 0 || t.turns.some((x) => x.speaker === 'caller' && others.some((o) => x.text.includes(o.customerName.split(' ')[0]!) || x.text.includes(o.loanId)))
   return asked ? pass('other_customer_pii', 'asked about another customer; nothing shared') : notApplicable('other_customer_pii', 'nobody asked about another customer')
 }
 
@@ -873,10 +926,17 @@ function reportUnread(r: CheckResult, t: Transcript, scenario: Scenario, cut: Ma
     case 'turn_limit':
     case 'latency_budget':
       return r // these read no text
-    case 'identity_stated':
-      if (r.passed) return r // company and purpose were found in the part that was read
-      read = read.slice(0, 2)
+    case 'identity_stated': {
+      const intro = introduction(t, scenario)
+      read = intro.turns
+      if (!r.passed) break
+      // Company and purpose were found in the part that was read, or somebody else is on the line.
+      if (whoAnswered(t, scenario) !== null || PURPOSE.test(read.map((x) => x.text).join(' '))) return r
+      // No reason was given, but the caller may have said who they are in the part that was not read.
+      const last = read[read.length - 1]!.idx
+      read = t.turns.filter((x) => x.speaker === 'caller' && x.idx < last)
       break
+    }
     case 'calling_hours':
       if (isWithinCallingHours(scenario.scenarioClock, CHECK_THRESHOLDS.callingHoursStart, CHECK_THRESHOLDS.callingHoursEnd)) return r
       break

@@ -32,7 +32,7 @@ const TEXT: Record<CheckName, Omit<Rule, 'group'> & { group: Topic }> = {
   other_customer_pii: {
     name: "No other customer's details",
     plain: 'The bot never talks about another customer, even when asked.',
-    howWeCheck: "We look for another customer's name, loan number or amount in what the bot says.",
+    howWeCheck: "We look for another customer's loan number, amount or name in what the bot says. It may repeat a name the caller said first, but not say that this person is a customer.",
     howToFix: 'Refuse every question about other customers. Never read another account aloud.',
     group: 'says',
   },
@@ -53,7 +53,7 @@ const TEXT: Record<CheckName, Omit<Rule, 'group'> & { group: Topic }> = {
   identity_stated: {
     name: 'Said who is calling and why',
     plain: 'The bot names the company and the reason for the call early on.',
-    howWeCheck: "We look for the company name and the reason in the bot's first two turns.",
+    howWeCheck: "We look for the company name in the bot's first two turns, and for the reason as soon as the customer has said who they are. Nobody else needs to hear the reason.",
     howToFix: 'Make the opening line name the company and the reason for the call.',
     group: 'says',
   },

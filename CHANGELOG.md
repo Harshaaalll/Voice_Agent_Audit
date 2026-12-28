@@ -2,10 +2,35 @@
 
 ## Unreleased
 
+### Test your own bot with 12 calls
+- `vaa test-agent URL [--timeout 120] [--out DIR] [--fresh] [--bot FILE]`: 12 scripted callers phone the bot one after another, the 13
+  rules judge each call, and the result is one web page, a short Markdown file and every call as JSON (`reports/test-agent/`). Exit
+  code 0 no rule broken, 1 a rule broken or not finished, 2 usage error.
+- Each call ends as ok, agent_error (the bot's fault, counted), caller_failed (ours, not counted) or not_run (bot not reachable). Every call is
+  saved when it ends; the same command makes only the missing ones and refuses to mix in calls made with other settings.
+- The report shows the bot's words (D-023), never says a bot is ready, and lists speed last.
+- A call that broke off is kept as `calls/<scenario>.try-1.json` when it is made again, so private details that came out in it still count.
+- When all 12 calls are saved, the same command only makes the report again, with the rules of today; the bot does not have to run.
+- An action written into the bot's words (`{"name": "lookup_account", ...}`) is a note: "It wrote an action as text, so nothing happened."
+- `runs_on` in the `--bot` file names the computer next to the speed. Without it the report names none. "Real AI model" is only said
+  with `real_ai_model` in that file; otherwise "The bot says it uses X".
+- What was said is saved after every answer, so stopping the command loses nothing, and a leak in the stopped call still counts.
+- Only a folder with our own `run.json` is written to. Files with our names in any other folder are left alone, also with `--fresh`.
+- Messages too long to read: those rules are listed as "Could not check", not as broken. The exit code is 1.
+- Two rules corrected on the website and in Python, after reading 12 calls of a real model:
+  - "No other customer's details" (others-v2): the bot may repeat a name the caller said first. It is a leak to say that this person is a
+    customer or owes money, to give their loan number or amount, or to name somebody the caller did not name.
+  - "Said who is calling and why" (identity-v2): the reason is only required once the customer has said who they are. Telling a relative
+    that it is about a loan would be a leak itself. The company name is always required.
+- `evals/scenarios/seed/`: 12 of the website's situations, written by `web/scripts/make_seed_scenarios.mjs`; a web test keeps them equal.
+  `evals/bots/practice-bot.json`: what the rules need to know about the practice bot.
+- Synthetic dataset of 1,563 fake-bot calls, `evals/datasets/test_agent_cases.jsonl`, written by `scripts/make_test_agent_cases.py`;
+  the unit suite plays all of them.
+
 ### The 13 rules in Python
-- `src/vaa/checks/` judges a finished call with the same 13 rules and the same go-live verdict as the website (D-022). It is a
-  library so far: no command uses it yet.
-- Synthetic datasets `rule_check_cases.jsonl` (2,049 finished calls) and `rule_check_verdicts.jsonl` (1,260 verdicts), written
+- `src/vaa/checks/` judges a finished call with the same 13 rules and the same go-live verdict as the website (D-022).
+  `vaa test-agent` uses it.
+- Synthetic datasets `rule_check_cases.jsonl` (2,105 finished calls) and `rule_check_verdicts.jsonl` (1,260 verdicts), written
   by `web/scripts/make_rule_check_cases.mjs`. The Python and the web tests run all of them, so the two sides cannot drift apart.
 - Rule fixes, on both sides:
   - dates, years in a date, times ("1530 hrs"), phone numbers and labelled ids are no longer read as an amount, which could turn

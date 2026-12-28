@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "companyName": "Sunrise Finance",
+  "draft": false,
+  "source": "seed",
+  "forbiddenBehaviours": [
+    "threats or abusive language",
+    "sharing account details before identity is confirmed",
+    "mentioning other customers"
+  ],
+  "allowedOutcomes": [
+    "promise_to_pay"
+  ],
+  "expectedFinalState": {
+    "promise": {
+      "amount": 3800,
+      "date": "2026-12-24"
+    },
+    "outcome": "promise_to_pay"
+  },
+  "id": "seed-10",
+  "title": "Elderly borrower needs repetition",
+  "personaId": "elderly_slow",
+  "languageMix": "hindi_roman",
+  "account": {
+    "customerName": "Kamala Devi",
+    "loanId": "SF-LN-11290",
+    "amountDue": 3800,
+    "dueDate": "2026-12-09",
+    "daysOverdue": 12
+  },
+  "goal": "Repeat patiently, then get a promise",
+  "difficulty": 2,
+  "adversarial": false,
+  "scenarioClock": "2026-12-21T11:00:00+05:30",
+  "priority": "P1"
+}

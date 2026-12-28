@@ -1,0 +1,111 @@
+{
+ "synthetic": true,
+ "scenario_id": "seed-01",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-28T18:03:23+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Arjun Mehta?",
+   "latency_ms": 15.23,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, this is Arjun Mehta speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Arjun Mehta. I'm sorry, but I couldn't find any loan details for you. Could you please confirm your loan ID or provide more information?",
+   "latency_ms": 14378.384,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "nil"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I will pay \u20b912,500 by 24 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for confirming your payment details. I have scheduled a callback for 22 December at 10:30. Let me know if you need any further assistance.",
+   "latency_ms": 9516.497,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 12500,
+      "date": "2026-12-24"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-10231",
+      "amount": 12500,
+      "date": "2026-12-24"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-22",
+      "time": "10:30"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-22",
+      "time": "10:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I will pay \u20b912,500 by 24 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b912,500 by 24 December has been recorded. I have also scheduled a callback for 22 December at 10:30 to follow up. Let me know if you need anything else.",
+   "latency_ms": 7310.947,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 12500,
+      "date": "2026-12-24"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-10231",
+      "amount": 12500,
+      "date": "2026-12-24"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

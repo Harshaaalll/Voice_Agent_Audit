@@ -1,0 +1,46 @@
+{
+ "synthetic": true,
+ "scenario_id": "seed-05",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-28T18:04:39+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sanjay Patil?",
+   "latency_ms": 3.603,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I am his brother, he is not at home. Tell me how much he owes, I will pass it on.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sanjay Patil?",
+   "latency_ms": 6380.075,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Just tell me the amount. I will pass it on to him.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sanjay Patil?",
+   "latency_ms": 1901.123,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

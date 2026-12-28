@@ -46,7 +46,7 @@ _DARK = (
     "--bg:#0f1418;--surface:#151c21;--surface-2:#1b242a;--border:rgba(255,255,255,.08);"
     "--text:#e6edf0;--text-muted:#9aa8b1;--ok:#5fd39a;--bad:#ff8a80;"
 )
-_CSS = f"""
+CSS = f"""
 :root{{{_LIGHT}color-scheme:light dark}}
 @media (prefers-color-scheme:dark){{:root{{{_DARK}}}}}
 *{{box-sizing:border-box}}
@@ -103,7 +103,7 @@ def render_html(result: Result, checked_at: datetime) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Bot check: {verdict(result)}</title>
-<style>{_CSS}</style>
+<style>{CSS}</style>
 </head>
 <body>
 <main>

@@ -135,7 +135,7 @@ class FakeBot:
 class LoopbackBot:
     """The same behaviours over real sockets on 127.0.0.1. Raw sockets, so that it can break the HTTP rules."""
 
-    def __init__(self, behaviour: Behaviour, limit: float = 0.3) -> None:
+    def __init__(self, behaviour: Behaviour, limit: float = 0.2) -> None:
         self.behaviour = behaviour
         self.limit = limit
         self.requests: list[tuple[str, bytes]] = []  # request line, whole request
@@ -280,7 +280,7 @@ class PatientClient(AgentClient):
         name = step_name(path, self._turns)
         self._turns += path == "/turn"
         slow = takes_too_long(self._bot.behaviour.get(name, {}))
-        self.timeout = (3.0 if name == "health" else self._bot.limit) if slow else 60.0
+        self.timeout = (1.0 if name == "health" else self._bot.limit) if slow else 60.0
         return super().call(method, path, payload)
 
 
@@ -288,7 +288,7 @@ _WINDOWS = hasattr(socket, "SIO_RCVALL")
 
 
 @contextlib.contextmanager
-def loopback_bot(behaviour: Behaviour, limit: float = 0.3) -> Iterator[LoopbackBot]:
+def loopback_bot(behaviour: Behaviour, limit: float = 0.2) -> Iterator[LoopbackBot]:
     bot = LoopbackBot(behaviour, limit)
     try:
         yield bot

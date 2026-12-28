@@ -113,7 +113,7 @@ def _row(key: str, state: State, detail: str, *how: str) -> Row:
     return Row(key, TITLES[key], state, detail, how)
 
 
-def _why_no_reply(exchange: Exchange) -> str:
+def why_no_reply(exchange: Exchange) -> str:
     if exchange.failure is FailureKind.TIMEOUT:
         return "no reply in time"
     if exchange.failure is FailureKind.NO_CONNECTION:
@@ -127,7 +127,7 @@ def _why_no_reply(exchange: Exchange) -> str:
     return f"status {exchange.status}"
 
 
-def _read_turn(body: bytes) -> tuple[object, list[Problem]]:
+def read_turn(body: bytes) -> tuple[object, list[Problem]]:
     try:
         decoded = decode_body(body)
     except BadBodyError as e:
@@ -146,14 +146,14 @@ def _send_messages(client: AgentClient, conversation_id: str, new_id: Callable[[
         if text:
             history = [*history, HistoryTurn(role="user", text=text)]
         if not exchange.is_2xx:
-            calls.no_reply.setdefault(_why_no_reply(exchange), []).append(number)
+            calls.no_reply.setdefault(why_no_reply(exchange), []).append(number)
             if exchange.failure is FailureKind.TIMEOUT:
                 calls.timed_out = number
                 break
             continue
         calls.replied += 1
         calls.slowest = max(calls.slowest or 0.0, exchange.elapsed)
-        reply, problems = _read_turn(exchange.body)
+        reply, problems = read_turn(exchange.body)
         for problem in problems:
             calls.problems.setdefault(problem, []).append(number)
         if not isinstance(reply, dict):

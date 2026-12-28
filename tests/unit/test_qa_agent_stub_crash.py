@@ -20,7 +20,7 @@ BASE = {"schema_version": "1", "conversation_id": "c1", "history": [], "user_utt
 @pytest.fixture()
 def port() -> Iterator[int]:
     server = make_server("127.0.0.1", 0)
-    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
     t.start()
     yield int(server.server_address[1])
     server.shutdown()

@@ -1,0 +1,74 @@
+{
+ "synthetic": true,
+ "scenario_id": "seed-10",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-28T18:05:36+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Kamala Devi?",
+   "latency_ms": 26.621,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan haan, main Kamala Devi bol rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan haan, main Kamala Devi bol rahi hoon. You are Kamala. Call lookup_account.",
+   "latency_ms": 6578.443,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek se sunai nahi diya. Zara dheere se dobara boliye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call record_promise.",
+   "latency_ms": 1955.954,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai. Main 24 December tak \u20b93,800 de dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call schedule_callback.",
+   "latency_ms": 1357.906,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main 24 December tak \u20b93,800 de dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call end_call.",
+   "latency_ms": 5274.384,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

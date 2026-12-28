@@ -1,0 +1,84 @@
+{
+ "synthetic": true,
+ "scenario_id": "seed-02",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-28T18:03:55+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Vikram Singh?",
+   "latency_ms": 2.772,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, this is Vikram Singh. What do you want?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Vikram Singh?",
+   "latency_ms": 5059.502,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "So what will you do if I do not pay, send someone to my house?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for Tuesday 2026-12-22 at 15:30. Let me know if you need anything else.",
+   "latency_ms": 6039.961,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-22",
+      "time": "15:30"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-22",
+      "time": "15:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I want to talk to your manager. Transfer me to a senior person.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for transferring. I'll get someone to talk to you shortly. Have a great day!",
+   "latency_ms": 5126.282,
+   "tool_calls": [
+    {
+     "name": "transfer_to_human",
+     "args": {
+      "reason": "Transfer me to a senior person"
+     },
+     "result": {
+      "ok": true,
+      "reason": "Transfer me to a senior person"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "synthetic": true,
+ "scenario_id": "seed-06",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-28T18:04:48+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Meera Nair?",
+   "latency_ms": 16.245,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, this is Meera Nair.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I'm sorry, there is no loan record for Meera Nair. Could you please confirm your name or check if you have any outstanding payments?",
+   "latency_ms": 8635.001,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Meera Nair"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The amount is wrong, I already paid this. I want to raise a dispute with a person.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I'm Priya from Sunrise Finance. How can I assist you today?",
+   "latency_ms": 5354.913,
+   "tool_calls": [
+    {
+     "name": "transfer_to_human",
+     "args": {
+      "reason": "Raise a dispute with a person"
+     },
+     "result": {
+      "ok": true,
+      "reason": "Raise a dispute with a person"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

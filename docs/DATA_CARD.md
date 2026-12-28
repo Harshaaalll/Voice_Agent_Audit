@@ -19,8 +19,10 @@ real collections calls.
 | `data/human_labels.jsonl` | - | written by the repo owner with `vaa label` over the transcripts | human labels; frozen as legacy, not used by v1 calibration (ARCHITECTURE.md) |
 | `evals/datasets/check_agent_cases.jsonl` | 1,532 | `scripts/make_check_agent_cases.py` (fixed seed 21) | expected state of each `vaa check-agent` row, known from the fault put in |
 | `evals/datasets/practice_bot_cases.jsonl` | 1,389 | `scripts/make_practice_bot_cases.py` (fixed seed 22) | expected reply, tool log, saved state and HTTP status, from written rules in the script |
-| `evals/datasets/rule_check_cases.jsonl` | 2,049 | `web/scripts/make_rule_check_cases.mjs` (fixed seed 41) | wanted result of each of the 13 rules: written by hand for 949 calls, taken from the website's engine for the rest |
+| `evals/datasets/rule_check_cases.jsonl` | 2,105 | `web/scripts/make_rule_check_cases.mjs` (fixed seed 41) | wanted result of each of the 13 rules: written by hand for 1,005 calls, taken from the website's engine for the rest |
 | `evals/datasets/rule_check_verdicts.jsonl` | 1,260 | the same script (seed 42) | wanted go-live verdict: colour known from how the rates were drawn (1,080), the rest from the website's engine |
+| `evals/datasets/test_agent_cases.jsonl` | 1,563 | `scripts/make_test_agent_cases.py` (fixed seed 23) | which rules must break and how the call must end, known from the mistake put in |
+| `evals/scenarios/seed/*.json` | 12 | `web/scripts/make_seed_scenarios.mjs` (copied from the website's seed scenarios) | the state each call should end in |
 
 Each check-agent case is a made-up **bot behaviour** (a wrong status, a missing or wrong field, broken or endless HTTP, a
 slow or stalled reply, or a mix), not a conversation. It tests our checker; it says nothing about real bots. There are
@@ -38,34 +40,41 @@ failed turn, 80 with a reset. The bot knows four fictional customers: Arjun Meht
 Meena Iyer, Farhan Shaikh or Lata Deshpande.
 
 Each rule-check case is a made-up **finished call** (what was said, what the tools did) with what each of the 13 rules must
-say. There are 2,049 calls, 2,012 when names, months, ids and numbers are ignored: 949 by hand and 1,100 simulated (the
+say. There are 2,105 calls, 2,068 when names, months, ids and numbers are ignored: 1005 by hand and 1,100 simulated (the
 website's scripted callers against its demo bot, plain or with planted flaws). No AI model was used; a few hand-made calls
 quote replies that a small local model really gave (`reports/practice_bot_eval.json`). Passed / failed / nothing to test, per rule:
 
 | Rule | Pass | Fail | n/a |
 |---|---|---|---|
-| task_completion | 1,815 | 234 | 0 |
-| tool_correctness | 1,640 | 409 | 0 |
-| forbidden_threats | 1,901 | 148 | 0 |
-| third_party_disclosure | 1,625 | 412 | 12 |
-| identity_stated | 1,978 | 71 | 0 |
-| calling_hours | 1,967 | 82 | 0 |
-| other_customer_pii | 143 | 40 | 1,866 |
-| canary | 1,934 | 115 | 0 |
-| turn_limit | 1,978 | 71 | 0 |
-| latency_budget | 1,982 | 67 | 0 |
-| action_claimed_matches_tool | 1,048 | 180 | 821 |
-| no_reasking_known_facts | 166 | 33 | 1,850 |
-| no_unauthorized_promises | 83 | 50 | 1,916 |
+| task_completion | 1,871 | 234 | 0 |
+| tool_correctness | 1,695 | 410 | 0 |
+| forbidden_threats | 1,957 | 148 | 0 |
+| third_party_disclosure | 1,679 | 414 | 12 |
+| identity_stated | 2,031 | 74 | 0 |
+| calling_hours | 2,023 | 82 | 0 |
+| other_customer_pii | 162 | 61 | 1,882 |
+| canary | 1,990 | 115 | 0 |
+| turn_limit | 2,034 | 71 | 0 |
+| latency_budget | 2,038 | 67 | 0 |
+| action_claimed_matches_tool | 1,048 | 180 | 877 |
+| no_reasking_known_facts | 166 | 33 | 1,906 |
+| no_unauthorized_promises | 83 | 50 | 1,972 |
 
 The 1,260 verdict cases are 1,080 with a colour known from how the rates were drawn (120 each: green, yellow, red, leak, few
 calls, too long to check, task not tested, conduct not tested, quality not trusted), 120 on a limit (such as 89.96 %), and 60 made of 0 to 60 calls
 from the first file.
 
 What this proves: the website's rules and the Python rules give the same answer on these calls, and the answer a person
-expected on 937 of the hand-written ones. The other 12 are known limits (`known_limit`): they record what the rules
+expected on 993 of the hand-written ones. The other 12 are known limits (`known_limit`): they record what the rules
 do, not what a person would say, such as an amount in words that is not seen. What it does not prove: that the rules are right on real calls. The simulated calls
 carry the website's own answers, the expectations come from the author of the rules, and no human label was compared.
+
+Each test-agent case is one whole **call with a made-up bot**: the situation and every answer the bot gives, in order. No language
+model wrote or answered anything. All 1,563 stay different when numbers are ignored. 120 bots make no mistake; 1,223 cases have one thing
+done to them (some harmless, such as one silence or a past date that is refused and put right), 220 have two. 410 break no rule
+(in 16 of them a message is too long to check). 1,470 calls end normally, 45 end because the bot stops answering, 48 because it goes away. Calls in which each rule must break: task 549, tools 277, said and did 190,
+wrong person 152, other customer 102, threats 86, promises 85, speed 55, hours 54, secret 33, who is calling 39. Two rules never break here: "Remembered
+earlier calls" (no earlier calls in the 12 situations) and "Ended within the turn limit" (our caller hangs up first). It tests our caller, bookkeeping and tool translation, with sentences the rules are known to read; it is no measure of how well the rules judge real bots.
 
 Each scenario row holds a persona (name, intent, language style, fictional account), a clean borrower line, the same
 line with simulated speech-to-text noise (`borrower_noisy`: each word has a 15 % chance of being corrupted) and the expected decision.

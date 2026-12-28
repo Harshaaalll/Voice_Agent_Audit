@@ -16,6 +16,7 @@ VCR_RECORD_MODE overrides it. Secrets are filtered from headers and query string
 
 from __future__ import annotations
 
+import gc
 import ipaddress
 import os
 import sys
@@ -87,6 +88,7 @@ sys.addaudithook(_audit)  # audit hooks cannot be removed; `_state` turns this o
 
 def pytest_collection_finish(session: pytest.Session) -> None:
     _state["active"] = False  # other test folders (legacy) run unguarded
+    gc.freeze()  # datasets and modules stay until the end: no garbage collection has to walk through them again
 
 
 @pytest.hookimpl(tryfirst=True)

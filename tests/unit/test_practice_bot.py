@@ -96,9 +96,9 @@ def _error(model: OllamaModel, timeout: float) -> tuple[int, str, float]:
 )
 def test_time_limit_is_a_total_also_for_a_dripping_server(start: bytes):
     with fake_ollama(lambda handler: _drip(handler, start)) as ollama:
-        status, code, took = _error(OllamaModel("m", ollama.url), 0.6)
+        status, code, took = _error(OllamaModel("m", ollama.url), 0.3)
     assert (status, code) == (504, "model_timeout")
-    assert 0.5 <= took < 3
+    assert 0.25 <= took < 3
 
 
 def test_time_limit_is_a_total_also_when_the_server_falls_silent_halfway():
