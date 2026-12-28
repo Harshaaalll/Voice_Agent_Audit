@@ -814,7 +814,7 @@ def test_command_against_the_scripted_bot(tmp_path: Path, capsys: pytest.Capture
         first = capsys.readouterr().out
         assert "Call 12 of 12" in first and "Not ready" in first and "report.html" in first
         saved = {path.name: path.read_bytes() for path in out.rglob("*.json")}
-        assert len(saved) == 13
+        assert len(saved) == 14 and "results.json" in saved  # run.json, 12 calls and the numbers of the report
         assert cli.main(command) == 1
         again = capsys.readouterr().out
         assert "Call 1 of 12" not in again and "the bot was not called" in again

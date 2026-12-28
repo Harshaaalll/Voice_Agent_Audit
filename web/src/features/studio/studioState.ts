@@ -9,6 +9,7 @@ import {
   type BotConfig,
   type ConversationResult,
   type FlawName,
+  type GeminiStop,
   type PersonaId,
   type Scenario,
   type SuiteResult,
@@ -26,6 +27,8 @@ export interface RunState {
   /** Bot config used by this run (for issue attribution). */
   config: BotConfig | null
   mode: 'simulated' | 'live'
+  /** Why this run stopped asking Gemini; null = it did not. */
+  geminiStopped: GeminiStop | null
   error: string | null
 }
 
@@ -65,7 +68,7 @@ export function externalLabel(meta: { version: string | null; dirty: boolean } |
 
 export const noFlaws = (): Record<FlawName, boolean> => Object.fromEntries(ALL_FLAWS.map((f) => [f, false])) as Record<FlawName, boolean>
 
-const IDLE_RUN: RunState = { status: 'idle', id: 0, done: 0, total: 0, conversations: [], result: null, configHash: null, config: null, mode: 'simulated', error: null }
+const IDLE_RUN: RunState = { status: 'idle', id: 0, done: 0, total: 0, conversations: [], result: null, configHash: null, config: null, mode: 'simulated', geminiStopped: null, error: null }
 
 export function initialStudioState(): StudioState {
   return {
@@ -111,6 +114,7 @@ export type StudioAction =
   | { type: 'addDrafts'; drafts: Scenario[] }
   | { type: 'runStarted'; id: number; total: number; configHash: string; config: BotConfig; mode: 'simulated' | 'live' }
   | { type: 'runProgress'; id: number; conversation: ConversationResult; done: number }
+  | { type: 'geminiStopped'; id: number; why: GeminiStop }
   | { type: 'runDone'; id: number; result: SuiteResult }
   | { type: 'runFailed'; id: number; error: string }
   | { type: 'runStopped'; id: number }
@@ -165,6 +169,9 @@ export function studioReducer(s: StudioState, a: StudioAction): StudioState {
         run: { ...s.run, done: a.done, conversations: [...s.run.conversations, a.conversation] },
         liveId: s.liveId ?? a.conversation.id,
       }
+    case 'geminiStopped':
+      if (a.id !== s.run.id) return s
+      return { ...s, run: { ...s.run, geminiStopped: a.why } }
     case 'runDone':
       if (a.id !== s.run.id) return s
       return {

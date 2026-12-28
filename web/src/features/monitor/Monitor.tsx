@@ -1,6 +1,7 @@
 // W5 Monitor: after-launch analysis of call transcripts with the same rule checks as the Test Studio.
 import { useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
+import type { GeminiStop } from '../../engine'
 import { getKey, useHasKey } from '../../app/keyStore'
 import { fadeUp, useReduce } from '../../ui/motion'
 import { PARTIAL_LABEL, buildReport, runAudit } from './audit'
@@ -32,6 +33,7 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
   const [loading, setLoading] = useState(false)
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const [geminiStopped, setGeminiStopped] = useState<GeminiStop | null>(null)
   const [report, setReport] = useState<AuditReport | null>(initialReport ?? null)
   const [reportCalls, setReportCalls] = useState<MonitorCall[]>(initialCalls)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -88,6 +90,7 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
     if (running || selected.length === 0 || filterError(setup.filters)) return
     stopRef.current = false
     setRunning(true)
+    setGeminiStopped(null)
     setOpenId(null)
     setProgress({ done: 0, total: selected.length })
     const runSetup = { ...setup, filters: { ...setup.filters } }
@@ -97,6 +100,7 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
         geminiKey: runSetup.useGemini ? getKey() : null,
         shouldStop: () => stopRef.current,
         onProgress: (done, total) => setProgress({ done, total }),
+        onGeminiStopped: setGeminiStopped,
       })
       if (audits.length > 0) {
         setReport(
@@ -140,6 +144,7 @@ export function Monitor({ initialCalls = [], initialReport }: MonitorProps) {
         hasKey={hasKey}
         running={running}
         progress={progress}
+        geminiStopped={geminiStopped}
         onRun={onRun}
         onStop={() => {
           stopRef.current = true

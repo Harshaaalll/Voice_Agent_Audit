@@ -14,12 +14,62 @@ export interface GeminiOptions {
   timeoutMs?: number
   temperature?: number
   fetchImpl?: typeof fetch
+  /** Shared by all calls of one run: once it has stopped, nothing more is asked. */
+  guard?: GeminiGuard
+}
+
+/** How a request ended. "answered" is also an answer we cannot use: Gemini is there. */
+export type GeminiOutcome = 'answered' | GeminiStop
+export type GeminiStop = 'no_answer' | 'key_refused' | 'unknown_model' | 'key_removed'
+
+export const MAX_GEMINI_MISSES = 3
+
+/** Stops a run from asking a Gemini that does not answer (3 times in a row), or that refused the key or the model (once). One per run. */
+export class GeminiGuard {
+  stopped: GeminiStop | null = null
+  private misses = 0
+
+  /** `cancelled`: true when the visitor stopped the whole run; nothing is asked or said then. */
+  constructor(
+    private readonly onStop?: (why: GeminiStop) => void,
+    private readonly cancelled?: () => boolean,
+  ) {}
+
+  /** Asked right before every request. */
+  get closed(): boolean {
+    return this.stopped !== null || this.cancelled?.() === true
+  }
+
+  note(outcome: GeminiOutcome): void {
+    this.misses = outcome === 'no_answer' ? this.misses + 1 : 0
+    if (outcome === 'answered' || (outcome === 'no_answer' && this.misses < MAX_GEMINI_MISSES)) return
+    this.stop(outcome)
+  }
+
+  stop(why: GeminiStop): void {
+    if (this.stopped) return
+    this.stopped = why
+    this.onStop?.(why)
+  }
+}
+
+const STOP_REASONS: Record<GeminiStop, string> = {
+  no_answer: `Gemini did not answer ${MAX_GEMINI_MISSES} times in a row.`,
+  key_refused: 'Google refused the key.',
+  unknown_model: 'Google does not know this AI model.',
+  key_removed: 'The key was removed.',
+}
+
+/** What the visitor reads, once, where the run shows its status. */
+export function geminiStopNote(why: GeminiStop): string {
+  return `${STOP_REASONS[why]} The rest of this run uses the built-in checks.`
 }
 
 export class GeminiError extends Error {
   constructor(
     message: string,
-    readonly kind: 'timeout' | 'http' | 'parse' | 'no_key' | 'network',
+    readonly kind: 'timeout' | 'http' | 'parse' | 'no_key' | 'network' | 'stopped',
+    readonly outcome: GeminiOutcome = kind === 'timeout' || kind === 'network' ? 'no_answer' : 'answered',
   ) {
     super(message)
   }
@@ -32,14 +82,38 @@ export function geminiUrl(model: string): string {
 /** One structured-JSON call. Throws GeminiError (message never contains the key). */
 export async function geminiJson<T>(prompt: string, responseSchema: object, opts: GeminiOptions): Promise<T> {
   if (!opts.apiKey || !opts.apiKey.trim()) throw new GeminiError('No API key given.', 'no_key')
+  if (opts.guard?.closed) throw new GeminiError('Gemini is no longer asked in this run.', 'stopped')
+  try {
+    const answer = await askGemini<T>(prompt, responseSchema, opts)
+    opts.guard?.note('answered')
+    return answer
+  } catch (e) {
+    opts.guard?.note(e instanceof GeminiError ? e.outcome : 'no_answer')
+    throw e
+  }
+}
+
+/** Google also answers a wrong or expired key with 400, and says so only in the body. Any other refusal (a place, a limit) will most likely come again. */
+async function httpOutcome(res: Response, timeout: Promise<never>): Promise<GeminiOutcome> {
+  if (res.status === 401 || res.status === 403) return 'key_refused'
+  if (res.status === 404) return 'unknown_model'
+  if (res.status !== 400) return 'no_answer'
+  const body = await Promise.race([res.text(), timeout]).catch((e: unknown) => {
+    if (e instanceof GeminiError) throw e
+    return ''
+  })
+  return /API_KEY_INVALID|API key (not valid|expired)/i.test(body) ? 'key_refused' : 'no_answer'
+}
+
+async function askGemini<T>(prompt: string, responseSchema: object, opts: GeminiOptions): Promise<T> {
   const f = opts.fetchImpl ?? globalThis.fetch.bind(globalThis)
   const timeoutMs = opts.timeoutMs ?? GEMINI_TIMEOUT_MS
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
+      reject(new GeminiError(`Gemini did not answer within ${timeoutMs} ms.`, 'timeout')) // first: abort() also ends what we wait for
       controller.abort()
-      reject(new GeminiError(`Gemini did not answer within ${timeoutMs} ms.`, 'timeout'))
     }, timeoutMs)
   })
   try {
@@ -58,8 +132,12 @@ export async function geminiJson<T>(prompt: string, responseSchema: object, opts
       if (e instanceof GeminiError) throw e
       throw new GeminiError('Could not reach Gemini (network error).', 'network')
     })
-    if (!res.ok) throw new GeminiError(`Gemini returned HTTP ${res.status}.`, 'http')
-    const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
+    if (!res.ok) throw new GeminiError(`Gemini returned HTTP ${res.status}.`, 'http', await httpOutcome(res, timeout))
+    const body = (await Promise.race([res.json(), timeout]).catch((e: unknown) => {
+      if (e instanceof GeminiError) throw e
+      if (e instanceof SyntaxError) throw new GeminiError('Gemini returned text that is not valid JSON.', 'parse')
+      throw new GeminiError('Could not reach Gemini (network error).', 'network')
+    })) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
     const text = body.candidates?.[0]?.content?.parts?.[0]?.text
     if (!text) throw new GeminiError('Gemini returned no text.', 'parse')
     try {

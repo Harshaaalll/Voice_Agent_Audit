@@ -205,17 +205,21 @@ export function VerdictCard({
       </p>
       <div className="row" style={{ justifyContent: "center", marginTop: 8 }}>
         {JUDGE_NAMES.map((j) => {
-          const src = result.conversations
-            .find((c) => c.judges.length)
-            ?.judges.find((x) => x.judge === j)?.source;
+          const live = result.conversations
+            .flatMap((c) => c.judges.filter((x) => x.judge === j))
+            .map((x) => x.source === "gemini");
+          const kind = !live.includes(true)
+            ? "Rule-based"
+            : live.includes(false)
+              ? "Live + rule-based"
+              : "Live";
           return (
             <span
               key={j}
-              className={`badge ${src === "gemini" ? "badge-accent" : "badge-info"}`}
+              className={`badge ${kind === "Live" ? "badge-accent" : "badge-info"}`}
               title="Advisory: not counted in the verdict"
             >
-              {j} · {src === "gemini" ? "Live" : "Rule-based"} ·{" "}
-              {score(result.judgeMeans[j])}
+              {j} · {kind} · {score(result.judgeMeans[j])}
             </span>
           );
         })}

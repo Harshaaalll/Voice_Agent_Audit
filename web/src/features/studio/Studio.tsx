@@ -1,4 +1,4 @@
-import { PERSONA_IDS, type FlawName } from '../../engine'
+import { PERSONA_IDS, geminiStopNote, type FlawName } from '../../engine'
 import type { StudioController } from './useStudio'
 import { Setup } from './Setup'
 import { Player } from './Player'
@@ -76,6 +76,11 @@ export function Studio({ ctl }: { ctl: StudioController }) {
             <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={run.total} aria-valuenow={run.done} aria-label="Calls scored">
               <div style={{ width: `${run.total ? (run.done / run.total) * 100 : 0}%` }} />
             </div>
+          )}
+          {run.geminiStopped && (
+            <p className="banner banner-warn" role="status">
+              {geminiStopNote(run.geminiStopped)}
+            </p>
           )}
           <Player
             conversation={current}

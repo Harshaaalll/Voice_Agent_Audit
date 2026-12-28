@@ -1,4 +1,5 @@
-"""Shows a finished run: a few lines for the terminal, a short Markdown file and one self-contained HTML page.
+"""Shows a finished run: a few lines for the terminal, a short Markdown file, a JSON file and one
+self-contained HTML page.
 
 Unlike `check-agent` (D-020) the page shows what the bot said (D-023): a mistake can only be believed when its words can
 be read. So everything from the bot is untrusted text here: escaped, cut, stripped of invisible control characters, and
@@ -22,7 +23,7 @@ from vaa.checks import indian_group
 from vaa.checks.call import CheckName
 from vaa.checks.verdict import MIN_CALLS
 from vaa.simulate.mapping import Finding, JudgedCall, Status, refusal
-from vaa.simulate.runner import CallState, RunInfo, SavedTurn
+from vaa.simulate.runner import CallState, RunInfo, SavedCall, SavedTurn
 from vaa.simulate.scenarios import BotSettings, CallScenario
 
 # The website's names (web/src/content/rules.ts), from the worst mistake to the least; speed is always last.
@@ -45,6 +46,9 @@ SPEED: CheckName = "latency_budget"
 MAX_SHOWN = 600
 """Characters of one message on the page. The saved call has all of it."""
 MAX_TOOLS_SHOWN = 10
+RESULTS_FILE = "results.json"
+MIN_FOR_P95 = 20
+"""With fewer replies, 95% of them would only be the slowest one again."""
 
 LIMITS = (
     f"{{calls}} calls are a small sample. We call no bot ready below {MIN_CALLS} calls.",
@@ -80,6 +84,25 @@ class RuleCount:
 
 
 @dataclass(frozen=True, slots=True)
+class ReplySpeed:
+    """How long the bot took, over every reply in the calls of the report, whatever became of the call.
+
+    What the bot says before the caller said anything is its opening line, often a fixed text, and not a reply. A reply
+    without a usable answer counts with the time we waited: leaving it out would make a failing bot look fast.
+    """
+
+    replies: int
+    calls: int
+    unusable: int
+    p95_ms: float | None
+    """Nearest rank. None: fewer than MIN_FOR_P95 replies."""
+    slowest: SavedTurn
+    number: int
+    """Of the call with the slowest reply, as on the page."""
+    scenario: CallScenario
+
+
+@dataclass(frozen=True, slots=True)
 class Summary:
     calls: tuple[JudgedCall, ...]
     counted: int
@@ -88,6 +111,8 @@ class Summary:
     leaked: bool
     runs_on: str = ""
     """The computer the bot runs on, when its owner says so. Safe to show."""
+    speed: ReplySpeed | None = None
+    """None: no reply was asked for."""
 
     @property
     def broken(self) -> tuple[RuleCount, ...]:
@@ -110,6 +135,30 @@ class Summary:
         return 0 if self.finished and not self.broken and not self.unread else 1
 
 
+def _replies(call: SavedCall | None) -> list[SavedTurn]:
+    turns = call.turns if call else []
+    first = next((at for at, turn in enumerate(turns) if turn.speaker == "caller"), len(turns))
+    return [turn for turn in turns[first:] if turn.speaker == "bot"]
+
+
+def reply_speed(calls: Sequence[JudgedCall]) -> ReplySpeed | None:
+    replies = [(turn, at) for at, judged in enumerate(calls) for turn in _replies(judged.call)]
+    if not replies:
+        return None
+    count = len(replies)
+    times = sorted(turn.latency_ms for turn, _ in replies)
+    slowest, at = max(replies, key=lambda one: one[0].latency_ms)  # the first one of equals
+    return ReplySpeed(
+        replies=count,
+        calls=len({at for _, at in replies}),
+        unusable=sum(turn.problem is not None for turn, _ in replies),
+        p95_ms=times[(95 * count + 99) // 100 - 1] if count >= MIN_FOR_P95 else None,
+        slowest=slowest,
+        number=at + 1,
+        scenario=calls[at].scenario,
+    )
+
+
 def summarise(calls: Sequence[JudgedCall], runs_on: str = "") -> Summary:
     rules = []
     for rule in RULE_NAMES:
@@ -126,7 +175,8 @@ def summarise(calls: Sequence[JudgedCall], runs_on: str = "") -> Summary:
         rules.append(RuleCount(rule, broken, kept, unread, not_checked, why))
     leaked = any(finding.is_leak for call in calls for one in (call, *call.earlier) for finding in one.findings)
     where = " ".join(clean(runs_on, 40).split())
-    return Summary(tuple(calls), sum(call.counts for call in calls), tuple(rules), leaked, where)
+    counted = sum(call.counts for call in calls)
+    return Summary(tuple(calls), counted, tuple(rules), leaked, where, reply_speed(calls))
 
 
 def _calls(count: int) -> str:
@@ -168,6 +218,41 @@ def _unread_line(rule: RuleCount) -> str:
 def _rule_line(rule: RuleCount, summary: Summary) -> str:
     text = f"Broken in {rule.broken} of {_calls(rule.tested)}"
     return f"{text}. Measured on {summary.runs_on}." if rule.rule == SPEED and summary.runs_on else text
+
+
+def _tenths(ms: float) -> float:
+    """In seconds, rounded up to 0.1, so that "within X s" is true. Never 0: no answer takes no time."""
+    return max(1, -int(-ms // 100)) / 10
+
+
+def _seconds(ms: float) -> str:
+    return f"{_tenths(ms):.1f} s"
+
+
+def _p95_line(speed: ReplySpeed) -> str | None:
+    if speed.p95_ms is None:
+        return None
+    return f"95% of the {speed.replies} replies came within {_seconds(speed.p95_ms)}"
+
+
+def _slowest_line(speed: ReplySpeed) -> str:
+    end = ", no usable answer" if speed.slowest.problem is not None else ""
+    return f"Slowest: {_seconds(speed.slowest.latency_ms)}{end}"
+
+
+def _counted_line(speed: ReplySpeed) -> str:
+    replies = "1 reply" if speed.replies == 1 else f"{speed.replies} replies"
+    failed = f", {speed.unusable} of them without a usable answer (the time we waited)" if speed.unusable else ""
+    return f"Counted: {replies} in {_calls(speed.calls)}{failed}. The bot's opening line is not a reply."
+
+
+def speed_lines(summary: Summary) -> list[str]:
+    """For the terminal and Markdown. The call by number and id: nothing here comes from the bot."""
+    speed = summary.speed
+    if speed is None:
+        return []
+    slowest = f"{_slowest_line(speed)} (call {speed.number}, {speed.scenario.id})"
+    return [line for line in (_p95_line(speed), slowest, _counted_line(speed)) if line]
 
 
 # ---------- text from the bot ----------
@@ -317,7 +402,42 @@ def render_text(summary: Summary) -> str:
     lines += [f"[Broken] {RULE_NAMES[rule.rule]}: {_rule_line(rule, summary)}" for rule in summary.broken]
     lines += [f"[{UNREAD_TITLE}] {RULE_NAMES[rule.rule]}: {_unread_line(rule)}" for rule in summary.unread]
     lines += [f"[Not checked] {RULE_NAMES[r.rule]}: {r.why}" for r in summary.rules if r.not_checked and not r.tested]
+    lines += [f"[Reply speed] {line}" for line in speed_lines(summary)]
     return "\n".join(lines)
+
+
+# ---------- JSON ----------
+
+
+def render_json(summary: Summary, info: RunInfo) -> str:
+    """The numbers of the page. ASCII, as the saved calls."""
+    speed = summary.speed
+    slowest: dict[str, float | int | str] | None = None
+    p95: float | None = None
+    if speed is not None:
+        slowest = {"seconds": _tenths(speed.slowest.latency_ms), "call": speed.number, "scenario": speed.scenario.id}
+        p95 = None if speed.p95_ms is None else _tenths(speed.p95_ms)
+    data: dict[str, Any] = {
+        "made_by": info.made_by,
+        "synthetic": True,
+        "started_at": info.started_at,
+        "model": info.settings.model,
+        "verdict": verdict(summary),
+        "calls": len(summary.calls),
+        "counted": summary.counted,
+        "rules": {
+            rule.rule: {"broken": rule.broken, "tested": rule.tested, "too_long_to_check": rule.unread}
+            for rule in summary.rules
+        },
+        "reply_speed": {
+            "replies": speed.replies if speed else 0,
+            "calls": speed.calls if speed else 0,
+            "without_usable_answer": speed.unusable if speed else 0,
+            "p95_seconds": p95,
+            "slowest": slowest,
+        },
+    }
+    return json.dumps(data, indent=1, allow_nan=False) + "\n"
 
 
 # ---------- Markdown ----------
@@ -347,6 +467,8 @@ def render_markdown(summary: Summary, bot: BotSettings, info: RunInfo) -> str:
         lines += [f"## {UNREAD_TITLE}", ""]
         lines += [f"- {RULE_NAMES[rule.rule]}: {_unread_line(rule)}" for rule in summary.unread]
         lines.append("")
+    if summary.speed is not None:
+        lines += ["## Reply speed", "", *(f"- {md(line)}" for line in speed_lines(summary)), ""]
     lines += ["## Calls", "", "| Call | Result | Broken rules |", "|---|---|---|"]
     for judged in summary.calls:
         names = ", ".join(name for rule, name in RULE_NAMES.items() if rule in judged.broken_rules)
@@ -405,7 +527,7 @@ def bubble(turn: SavedTurn, *, wrong: bool = False, tools: bool = True, caller: 
     else:
         text = escape(clean(turn.text)) if turn.text.strip() else "<em>(said nothing)</em>"
     css = "bubble wrong" if wrong else "bubble"
-    seconds = f" · {turn.latency_ms / 1000:.1f} s" if turn.speaker == "bot" else ""
+    seconds = f" · {_seconds(turn.latency_ms)}" if turn.speaker == "bot" else ""
     out = f'<div class="{side}"><p class="who">{who}{seconds}</p><div class="{css}" dir="auto">{text}</div></div>'
     return out + ("".join(_tool_lines(turn.tool_calls)) if tools else "")
 
@@ -443,6 +565,17 @@ def rows_html(rows: Sequence[tuple[str, str]]) -> str:
 
 def more_html(title: str, body: str) -> str:
     return f'<details><summary>{escape(title)}</summary><div class="inside">{body}</div></details>'
+
+
+def _speed_html(speed: ReplySpeed) -> str:
+    p95 = _p95_line(speed)
+    link = f'<a class="small" href="#{speed.scenario.id}">Call {speed.number}: {escape(speed.scenario.title)}</a>'
+    return (
+        "<h2>Reply speed</h2>"
+        + (f'<div class="row"><p>{p95}</p></div>' if p95 else "")
+        + f'<div class="row"><p>{_slowest_line(speed)}</p>{link}</div>'
+        + f'<p class="small">{escape(_counted_line(speed))}</p>'
+    )
 
 
 def _said(judged: JudgedCall) -> str:
@@ -486,6 +619,8 @@ def render_html(summary: Summary, bot: BotSettings, info: RunInfo) -> str:
     if summary.unread:
         rows = rows_html([(RULE_NAMES[rule.rule], _unread_line(rule)) for rule in summary.unread])
         parts.append(f"<h2>{UNREAD_TITLE}</h2>{rows}")
+    if summary.speed is not None:
+        parts.append(_speed_html(summary.speed))
     parts.append("<h2>More</h2>")
     calls = "".join(_call_html(number, call) for number, call in enumerate(summary.calls, start=1))
     parts.append(f"<details><summary>All {_calls(len(summary.calls))}</summary>{calls}</details>")

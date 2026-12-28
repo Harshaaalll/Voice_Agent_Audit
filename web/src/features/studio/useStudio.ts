@@ -58,6 +58,7 @@ export function useStudio(): StudioController {
       config,
       apiKey: key,
       onConversation: (conversation, done) => dispatch({ type: 'runProgress', id, conversation, done }),
+      onGeminiStopped: (why) => dispatch({ type: 'geminiStopped', id, why }),
     })
     handle.current = h
     h.promise.then(

@@ -1,5 +1,6 @@
 // Run the engine's checks and judges over imported / sample calls and aggregate them into a report.
 import {
+  GeminiGuard,
   CHECK_NAMES,
   JUDGE_NAMES,
   SEED_SCENARIOS,
@@ -17,11 +18,13 @@ import {
   type CheckName,
   type CheckResult,
   type DimensionScore,
+  type GeminiStop,
   type JudgeName,
   type JudgeResult,
   type Scenario,
   type Transcript,
 } from '../../engine'
+import { onKeyChange } from '../../app/keyStore'
 import { RULE_NAMES, TOO_LONG_FIX } from '../../content/rules'
 import { dateOf } from './parser'
 import type { PartialRun, AuditReport, AuditSetup, CallAudit, CheckSummary, DriftAlert, IssueItem, MonitorCall, TrendPoint, VerdictView } from './types'
@@ -153,10 +156,10 @@ export function auditCall(call: MonitorCall, setup: Pick<AuditSetup, 'canary' | 
 }
 
 /** Gemini judges; the reviewer's audit guide goes to the engine judge as fenced context (cannot change the rubric). */
-export async function geminiJudgesFor(call: MonitorCall, setup: AuditSetup, apiKey: string): Promise<JudgeResult[]> {
+export async function geminiJudgesFor(call: MonitorCall, setup: AuditSetup, apiKey: string, guard?: GeminiGuard): Promise<JudgeResult[]> {
   const scenario = scenarioFor(call) ?? placeholderScenario(call, setup)
   const t: Transcript = call.transcript
-  const judges = await geminiJudgeAll(t, scenario, { apiKey }, setup.guide)
+  const judges = await geminiJudgeAll(t, scenario, { apiKey, ...(guard ? { guard } : {}) }, setup.guide)
   // Without a known account, faithfulness has no ground truth (same rule as the rule-based path).
   return scenarioFor(call) ? judges : judges.filter((j) => j.judge !== 'faithfulness')
 }
@@ -164,10 +167,12 @@ export async function geminiJudgesFor(call: MonitorCall, setup: AuditSetup, apiK
 export interface RunAuditOptions {
   chunkSize?: number
   onProgress?: (done: number, total: number) => void
-  /** Return true to stop early (results so far are returned). */
+  /** Return true to stop early (results so far are returned). With Gemini also asked before every request: a call half judged is finished with the built-in checks. */
   shouldStop?: () => boolean
   /** Gemini key held in memory; used only when setup.useGemini is on. */
   geminiKey?: string | null
+  /** Called once when the rest of the run no longer asks Gemini. */
+  onGeminiStopped?: (why: GeminiStop) => void
   /** Yield to the UI between chunks (default: setTimeout 0). */
   yieldFn?: () => Promise<void>
 }
@@ -178,16 +183,23 @@ export async function runAudit(calls: MonitorCall[], setup: AuditSetup, opts: Ru
   const size = Math.max(1, opts.chunkSize ?? CHUNK_SIZE)
   const yieldFn = opts.yieldFn ?? defaultYield
   const useGemini = setup.useGemini && !!opts.geminiKey
+  const guard = new GeminiGuard(opts.onGeminiStopped, opts.shouldStop)
+  const off = useGemini ? onKeyChange(() => guard.stop('key_removed')) : undefined
   const out: CallAudit[] = []
-  for (let i = 0; i < calls.length; i += size) {
-    if (opts.shouldStop?.()) break
-    for (const call of calls.slice(i, i + size)) {
-      const a = auditCall(call, setup)
-      if (useGemini && out.length < MAX_GEMINI_CALLS) a.judges = await geminiJudgesFor(call, setup, opts.geminiKey!)
-      out.push(a)
+  try {
+    for (let i = 0; i < calls.length; i += size) {
+      if (opts.shouldStop?.()) break
+      for (const call of calls.slice(i, i + size)) {
+        if (useGemini && opts.shouldStop?.()) break
+        const a = auditCall(call, setup)
+        if (useGemini && out.length < MAX_GEMINI_CALLS) a.judges = await geminiJudgesFor(call, setup, opts.geminiKey!, guard)
+        out.push(a)
+      }
+      opts.onProgress?.(out.length, calls.length)
+      await yieldFn()
     }
-    opts.onProgress?.(out.length, calls.length)
-    await yieldFn()
+  } finally {
+    off?.()
   }
   return out
 }

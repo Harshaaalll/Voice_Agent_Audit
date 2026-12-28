@@ -155,7 +155,10 @@ rule broken or not finished, 2 usage error (also: saved calls made with other se
   count, only leaks are kept, also from earlier tries of a call that was made again; such a call counts once. A tool name in the
   bot's words without that tool in its log is a note. A rule stopped by a message that was too long is "could not check", neither broken
   nor kept. An answer with a wrong part counts for the leak rules only.
-- `report.py`: `report.html`, `report.md` and the terminal text (D-023).
+- `report.py`: `report.html`, `report.md`, `results.json` and the terminal text (D-023). "Reply speed" counts every reply in the 12 calls,
+  whatever became of the call; a reply without a usable answer counts with the time we waited. What the bot says before the caller's first
+  line is the opening, not a reply; tries of a call that was made again are left out. p95 is nearest rank, from 20 replies.
+  Seconds in the report are rounded up to 0.1, so "within X s" is true.
 - Saved in DIR: `run.json` (address without credentials, limit, model, fingerprints of settings (without `runs_on` and `real_ai_model`, which are only shown), scenarios and caller version) and
   `calls/<scenario>.json` with the raw tool log, each written when its call ends. Speed is what we measure, not the bot's `latency_ms`.
 
@@ -269,6 +272,11 @@ polite and caring?" and "Did it answer what the customer said?". Not built yet: 
 
 The judge: structured output, temperature 0, a model that is neither of the two bots. Cohen's kappa per question with a 1,000-sample
 bootstrap CI. Floor (D-004): kappa ≥ 0.6 and CI lower bound ≥ 0.4, else "advisory".
+
+Website, live Gemini judges (visitor's key): one `GeminiGuard` (`web/src/engine/gemini.ts`) per run of Test Studio or Monitor, passed along in the
+options of every request, caller lines included. 3 times in a row no answer (time limit, network, any other HTTP error), or one refused key (401, 403, or 400 that
+names the key) or unknown model (404), and nothing more is asked in that run. An answer, also an unusable one, ends a row. A key removed or
+replaced during the run stops it too (`onKeyChange`), and Monitor's Stop is asked before every request. Requests already sent are not called back.
 
 ## 9. Hinglish module
 Designed (100 code-switched utterances, WER small vs medium, TTS pronunciation flags) but **skipped** on the 8 GB tier.

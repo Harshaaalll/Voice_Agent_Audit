@@ -97,7 +97,7 @@ def test_agent_command(argv: Sequence[str]) -> int:
 
     from vaa.adapter.client import AddressError, AgentClient, parse_address
     from vaa.simulate.mapping import judge_run
-    from vaa.simulate.report import render_html, render_markdown, render_text, summarise
+    from vaa.simulate.report import RESULTS_FILE, render_html, render_json, render_markdown, render_text, summarise
     from vaa.simulate.runner import (
         REPORT_FILES,
         CallState,
@@ -162,8 +162,9 @@ def test_agent_command(argv: Sequence[str]) -> int:
             address = parse_address(args.url)
             bot = BotSettings() if args.bot is None else load_settings(args.bot)
             scenarios = load_scenarios()
-            check_folder(out, scenarios)
-            for name in REPORT_FILES:
+            reports = (*REPORT_FILES, RESULTS_FILE)
+            check_folder(out, scenarios, reports=reports)
+            for name in reports:
                 _prepare_output(out / name)
         except FolderError as e:
             parser.usage_error(f"cannot use {out}: {e}. Nothing was changed; choose another --out folder")
@@ -186,6 +187,7 @@ def test_agent_command(argv: Sequence[str]) -> int:
             summary = summarise(judge_run(run, scenarios, bot), bot.runs_on)
             (out / "report.html").write_text(render_html(summary, bot, run.info), encoding="utf-8", newline="\n")
             (out / "report.md").write_text(render_markdown(summary, bot, run.info), encoding="utf-8", newline="\n")
+            (out / RESULTS_FILE).write_text(render_json(summary, run.info), encoding="utf-8", newline="\n")
         except SettingsChangedError as e:
             parser.usage_error(f"{out} holds calls made with other settings ({e}); use --fresh or another --out folder")
         except OSError:

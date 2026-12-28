@@ -26,12 +26,13 @@ export function maskKey(k: string | null): string {
   return k.length <= 4 ? '••••' : `••••${k.slice(-4)}`
 }
 
-function subscribe(l: () => void) {
+/** Calls `l` when the key is removed or replaced. Returns the way to end that. */
+export function onKeyChange(l: () => void) {
   listeners.add(l)
   return () => listeners.delete(l)
 }
 
 /** React hook: true when a key is held in memory. */
 export function useHasKey(): boolean {
-  return useSyncExternalStore(subscribe, hasKey, () => false)
+  return useSyncExternalStore(onKeyChange, hasKey, () => false)
 }

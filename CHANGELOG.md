@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Slowest replies in the bot report, and no more asking a failing Gemini
+- The `vaa test-agent` report has a part "Reply speed": "95% of the 40 replies came within X s" (nearest rank, from 20 replies) and the slowest reply
+  with its call. It says how many replies were counted; the opening line is not one. Same numbers on the page, in Markdown, in the
+  terminal and in the new `results.json`. Seconds are rounded up to 0.1. No verdict, rule or saved call changes; old folders get it when the report is made again.
+- Test Studio and Monitor stop asking Gemini for the rest of a run when it did not answer 3 times in a row (too late, no network, any error), or once
+  when Google refused the key or does not know the model. The built-in checks go on at once, and the page says so in one line. A new run asks again.
+- An answer that stalls or breaks off half way now counts as "did not answer"; the time limit covers the whole answer.
+- Removing or replacing the key ends its use at once, also in the middle of a run. Stop in Monitor works before the next request.
+- Judge badges in Test Studio say "Live + rule-based" when a run has both.
+- Tested on 1,200 random synthetic runs (speed) and 1,200 distinct synthetic patterns of answers and failures. No model was asked.
+
 ### Does the bot repeat a detail before saving it?
 - `vaa test-readback URL` makes 40 scripted calls (D-027): 20 stories in which one amount, date or time reaches the bot wrong, and the same 20
   with the right words. The report says in how many calls a wrong detail stayed saved. `--pause` spares a free limit; stopped halfway, the

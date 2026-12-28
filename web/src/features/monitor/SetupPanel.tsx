@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { SEED_SCENARIOS } from '../../engine'
+import { SEED_SCENARIOS, geminiStopNote, type GeminiStop } from '../../engine'
 import { MAX_GEMINI_CALLS } from './audit'
 import { MAX_CALLS_PER_RUN, filterError } from './select'
 import type { AuditFilters, AuditSetup } from './types'
@@ -13,6 +13,8 @@ export interface SetupPanelProps {
   hasKey: boolean
   running: boolean
   progress: { done: number; total: number } | null
+  /** Why the current or last run stopped asking Gemini. */
+  geminiStopped?: GeminiStop | null
   onRun: () => void
   onStop: () => void
   disabled: boolean
@@ -191,6 +193,11 @@ export function SetupPanel(p: SetupPanelProps) {
             {p.progress.done} of {p.progress.total} calls checked
           </p>
         </div>
+      )}
+      {p.geminiStopped && (
+        <p className="banner banner-warn" role="status">
+          {geminiStopNote(p.geminiStopped)}
+        </p>
       )}
     </section>
   )
