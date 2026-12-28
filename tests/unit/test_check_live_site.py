@@ -23,7 +23,6 @@ from tests.unit.live_site_sim import (
     LABEL_JS,
     LAZY,
     OPEN,
-    SITE,
     TARGETS,
     Case,
     Site,
@@ -33,6 +32,7 @@ from tests.unit.live_site_sim import (
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
+SITE = live.SITE
 CASES = make_cases(1200)
 
 
