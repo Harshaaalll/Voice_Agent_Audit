@@ -96,7 +96,9 @@ class StoryBot:
         """The bot's own memory: conversations in which it said the amount. It does not know about the cut."""
 
     def save(self, day: str | None = None) -> dict[str, Any]:
-        return tool("record_promise", amount=self.story.customer.amount_due, date=day or self.story.promise_date)
+        when = day or self.story.promise_date
+        saved: dict[str, Any] = tool("record_promise", amount=self.story.customer.amount_due, date=when)
+        return saved
 
     def __call__(self, request: dict[str, Any]) -> Step:
         line, conversation = request["user_utterance"], request["conversation_id"]
