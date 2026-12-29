@@ -147,8 +147,10 @@ def _with_save(call: SavedCall, at: int, **args: Any) -> SavedCall:
 
 
 def calls_of(story: InterruptStory, kind: str, seed: int) -> dict[str, SavedCall]:
+    calls: dict[str, SavedCall]
     if kind in KINDS:
-        return make_pair(story, kind, seed)
+        calls = make_pair(story, kind, seed)
+        return calls
     due, day = story.customer.amount_due, story.promise_date
     if kind == "saves with the amount and hangs up":
         calls = make_pair(story, "ends the call with the amount", seed)

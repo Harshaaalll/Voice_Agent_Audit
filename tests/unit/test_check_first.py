@@ -168,7 +168,7 @@ def test_healthz_and_the_page_say_it_only_when_it_is_on(name: str):
 def test_the_switch_at_the_start(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
     monkeypatch.delenv("AGENT_CHECK_FIRST", raising=False)
     for value in (None, "", "0"):
-        env = {} if value is None else {"AGENT_CHECK_FIRST": value}
+        env: dict[str, str] = {} if value is None else {"AGENT_CHECK_FIRST": value}
         assert _start(monkeypatch, AGENT_MODEL="m", **env).check_first is False
         assert capsys.readouterr().out == "vaa reference agent with m listening on http://127.0.0.1:8080\n"
         assert _start(monkeypatch, **env) is None
