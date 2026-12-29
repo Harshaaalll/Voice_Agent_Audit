@@ -297,7 +297,8 @@ def test_the_stories():
     ):
         assert len(values) == 20
     assert {one.lender for one in customers} == {"Sunrise Finance"}
-    old = [one.customer for one in (*load_readback_stories(), *load_stories(ROOT / "evals/judges/stories-v1.jsonl"))]
+    old = [one.customer for one in load_readback_stories()]
+    old += [one.customer for one in load_stories(ROOT / "evals/judges/stories-v1.jsonl")]
     assert not {one.customer_name for one in customers} & {one.customer_name for one in old}
     used = "".join(
         path.read_text(encoding="utf-8")
@@ -461,7 +462,8 @@ def _play(
     day = story.promise_date
 
     def save(amount: Any = due, date: str = day, result: Any = None) -> dict[str, Any]:
-        return tool("record_promise", result, amount=amount, date=date)
+        saved: dict[str, Any] = tool("record_promise", result, amount=amount, date=date)
+        return saved
 
     answer_tools: list[dict[str, Any]] = []
     after_agree: list[tuple[str, list[dict[str, Any]]]]
@@ -585,8 +587,10 @@ PAIRS = 1305  # 45 of each kind
 
 def test_what_the_calls_of_made_up_bots_show():
     rng = random.Random(280)
-    stories, calls, kinds = [], {}, {}
-    seen = set()
+    stories: list[InterruptStory] = []
+    calls: dict[str, SavedCall] = {}
+    kinds: dict[str, str] = {}
+    seen: set[str] = set()
     while len(stories) < PAIRS:
         number = len(stories)
         kind = list(KINDS)[number % len(KINDS)]
