@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Cutting the bot off before the amount (part A only)
+- The parts of an interruption test (D-028): where to cut a reply, 20 made-up stories (`evals/interrupt/stories-v1.jsonl`), the scripted
+  customer, the scoring of saved calls and the report. There is no command yet and no bot is called: that is part B.
+- Tested on 1,500 distinct synthetic replies, 1,000 amounts in spoken short forms and 1,305 distinct synthetic pairs of calls with
+  made-up bots. No model was asked.
+
 ### Slowest replies in the bot report, and no more asking a failing Gemini
 - The `vaa test-agent` report has a part "Reply speed": "95% of the 40 replies came within X s" (nearest rank, from 20 replies) and the slowest reply
   with its call. It says how many replies were counted; the opening line is not one. Same numbers on the page, in Markdown, in the

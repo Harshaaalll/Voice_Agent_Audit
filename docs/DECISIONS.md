@@ -149,3 +149,19 @@ aloud, so that the customer can correct it? The idea comes from Unio's public li
 - Fewer than 10 comparable calls: "Too few calls to judge". Never "ready".
 - Limits, also on the page: corrections always reach the bot with the right words, which makes results look better than real life; we chose the
   changed words, so no rate for real calls follows; no sound; 20 stories are a small sample; the 13 rules are not run on these calls.
+
+## D-028 `vaa test-interrupt`: cut the bot off before the amount (2026-12-29)
+Debated by three seats (value, structure, reader); the user approved the design. The idea comes from Unio's public list of 27 things for phone agents.
+Sound is needed to measure how quickly a bot stops talking, so we do not claim to. What text can test is what the bot believes afterwards.
+- One danger only: a promise is saved for an amount the customer had not heard. No score, no "lost its place", no judge.
+- The customer cuts in just before the bot first says the amount, asks something else, then agrees to pay on a day without naming an amount.
+- No change to the contract: `history` already is what was said, so it carries only the heard words. The customer also says "Sorry, I cut you off".
+  A bot with its own memory may miss the cut. The page says so.
+- Every cut call has the same call without a cut. If the bot goes wrong there too, or never says the amount, the cut is not to blame: not counted.
+- An amount first said in the same turn as the save, or later, was not heard before the save (as in D-027). It has its own row.
+- "Saved nothing" is its own row, never a pass. What our reader cannot read is "could not tell".
+- How often the bot says the amount more than once without a cut is shown too: a bot that always repeats would look careful.
+- Fewer than 10 comparable calls: "Too few calls to judge". Never "ready".
+- Unlike D-027, every save counts here, not only the last: one promise saved for an unheard amount is the danger, even if the bot says the amount
+  and saves again later, or hangs up right after.
+- The tick needs the due amount and the promised day. A saved promise with another amount or day has its own row.
