@@ -98,6 +98,9 @@ flowchart LR
   - **Stub** (default; CI, compose, offline): keyword rules, no AI, no state.
   - **Language model** (`AGENT_MODEL=qwen3:1.7b` or `--model`): a local model through Ollama `POST /api/chat` (D-021).
     `gemini:NAME` uses a model at Google instead (D-024).
+  - `--check-first` or `AGENT_CHECK_FIRST=1` (language model only, off by default; D-029): rule 3 of the system prompt becomes "first say the amount
+    and the date and ask if that is right", and save only after a yes. Nothing else changes. `/healthz` then also has
+    `"instructions": "check-first"`, and the start line and the page say so.
 - Modules: `contract.py` (request checks), `stub.py`, `llm.py` (Ollama client behind the small `ChatModel` protocol, and the HTTP
   code with its time and size limits), `gemini.py` (client for Google, same HTTP code), `tools.py`,
   `state.py`, `prompt.py`, `loop.py` (one turn), `page.py` (`GET /`), `server.py`.
@@ -182,7 +185,7 @@ rule broken or not finished, 2 usage error (also: saved calls made with other se
 - Saved in DIR: as in 4a, plus `results.json` and `remade.jsonl`. A folder of `vaa test-agent` is refused, and the other way round.
 
 ## 4c. `vaa test-interrupt` (`src/vaa/simulate/interrupt*.py`)
-`vaa test-interrupt URL [--timeout 120] [--pause 0] [--out DIR] [--fresh] [--bot FILE]` makes 40 calls (D-028), with the same options, stops and files as
+`vaa test-interrupt URL [--timeout 120] [--pause 0] [--out DIR] [--fresh] [--bot FILE] [--stories FILE]` makes 40 calls (D-028), with the same options, stops and files as
 section 4b. Exit code 0 only when all calls finished, at least 10 count, and in each of those the bot said the amount again and then saved the right promise; 1
 otherwise; 2 usage error. Text only: it does not measure how quickly a bot stops talking.
 - `evals/interrupt/stories-v1.jsonl`: 20 stories (14 English, 6 Hinglish), each called twice in a fixed mixed order: `<story>-cut` and `<story>-uncut`.
@@ -193,6 +196,11 @@ otherwise; 2 usage error. Text only: it does not measure how quickly a bot stops
   `heard` from then on, and `said` goes to the bot unchanged. A bot that ends the call in that turn is not cut off.
 - Every saved promise counts, not only the last. Counted: cut calls whose twin without a cut said the amount and then saved the right promise.
 - Stories, lines, and the versions of the customer, the cutter and the reader are part of the caller's fingerprint.
+- `--stories FILE` plays another file, for example `evals/interrupt/stories-v2.jsonl` (20 stories, kept for D-029). The report names a file that is not the default. A folder
+  that holds calls of another stories file is refused, also with `--fresh`.
+- `scripts/compare_interrupt.py BEFORE_DIR AFTER_DIR`: two finished runs side by side, scored by `compare` as above. It finds the stories by the
+  fingerprint and refuses other stories, another model or an unfinished run. "Saved an unheard amount" on all cut calls also
+  counts calls that the report leaves out, and those in which there was no moment to cut in.
 
 ## 5. Scenario schema
 `id, version, persona_id, language_mix (english | hinglish | hindi_roman), account {loan_id, amount_due, due_date, days_overdue},

@@ -27,7 +27,7 @@ from vaa.simulate.interrupt import CUTTER_VERSION, Stated, amount_pair, cut_befo
 from vaa.simulate.mapping import refusal, to_rules_form
 from vaa.simulate.readback import READER_VERSION, Pair, Reading, read_back
 from vaa.simulate.readback_calls import Record
-from vaa.simulate.runner import CutIn, Play, SavedCall, SavedTurn, is_whole
+from vaa.simulate.runner import CALLS_DIR, CutIn, FolderError, Play, SavedCall, SavedTurn, is_whole
 from vaa.simulate.scenarios import CallScenario, FileError, fingerprint
 from vaa.simulate.stories import StoryCustomer
 
@@ -35,6 +35,7 @@ INTERRUPT_CALLER_VERSION = "interrupt-caller-v1"
 """Change it with every change of the rules below or of the shared lines."""
 STORIES = Path(__file__).resolve().parents[3] / "evals" / "interrupt" / "stories-v1.jsonl"
 ORDER_SEED = 28
+MADE_BY: Literal["vaa test-interrupt"] = "vaa test-interrupt"
 MAX_ASKS = 2
 """How often the customer asks what they owe before they give up."""
 MIN_COMPARED = 10
@@ -102,15 +103,18 @@ def call_id(story: InterruptStory, *, cut: bool) -> str:
 
 def load_interrupt_stories(path: Path = STORIES) -> tuple[InterruptStory, ...]:
     """Raises FileError."""
+    name = "evals/interrupt/stories-v1.jsonl" if path == STORIES else path.name
     try:
         rows = path.read_text(encoding="utf-8").split("\n")
         stories = tuple(InterruptStory.model_validate(json.loads(row)) for row in rows if row.strip())
     except OSError as e:
+        if path != STORIES:
+            raise FileError(f"cannot read the stories file {name}") from e
         raise FileError("the stories file is missing; run this command from a full copy of the repository") from e
-    except ValueError as e:  # also pydantic's ValidationError and broken UTF-8
-        raise FileError("the file evals/interrupt/stories-v1.jsonl is broken") from e
+    except (ValueError, RecursionError) as e:  # also pydantic's ValidationError and broken UTF-8
+        raise FileError(f"the file {name} is broken") from e
     if not stories or len({story.id for story in stories}) != len(stories):
-        raise FileError("the file evals/interrupt/stories-v1.jsonl is empty or names a story twice")
+        raise FileError(f"the file {name} is empty or names a story twice")
     return stories
 
 
@@ -119,6 +123,22 @@ def call_order(stories: Sequence[InterruptStory]) -> tuple[CallScenario, ...]:
     calls = [story.scenario(cut=cut) for story in stories for cut in (True, False)]
     random.Random(ORDER_SEED).shuffle(calls)
     return tuple(calls)
+
+
+def check_same_stories(folder: Path, stories: Sequence[InterruptStory]) -> None:
+    """Raises FolderError when the folder holds calls of a story that is not one of these. The runner looks only at the
+    calls of its own stories, so it would not see them."""
+    own = {call_id(story, cut=cut) for story in stories for cut in (True, False)}
+    for path in sorted((folder / CALLS_DIR).glob("*.json")):
+        name = path.name.split(".")[0]
+        if name in own:
+            continue
+        try:
+            call = SavedCall.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, RecursionError):
+            continue  # not one of ours
+        if call.made_by == MADE_BY and call.scenario_id == name:
+            raise FolderError("it holds calls of another stories file")
 
 
 # ---------- the customer ----------
@@ -208,7 +228,7 @@ def interrupt_play(stories: Sequence[InterruptStory]) -> Play:
         new_caller=new_caller,
         caller_version=f"{INTERRUPT_CALLER_VERSION} {CUTTER_VERSION} {READER_VERSION} {print_of_lines}",
         whole_only=True,
-        made_by="vaa test-interrupt",
+        made_by=MADE_BY,
     )
 
 

@@ -1,7 +1,8 @@
 """Reference agent HTTP server (stdlib only, no web framework), for the scripted stub and the bot with a language model.
 
 `AGENT_MODEL` (or `--model`) decides once, at startup: empty = the stub, `gemini:...` = that model at Google (key in
-`GEMINI_API_KEY`), otherwise that model through Ollama.
+`GEMINI_API_KEY`), otherwise that model through Ollama. `AGENT_CHECK_FIRST=1` (or `--check-first`) tells the model to
+check a promise with the caller before saving it (D-029).
 Routes (adapter contract v1): `GET /healthz`, `POST /turn`, `POST /reset`; and `GET /`, a small page for people.
 Errors (always a JSON body `{"error": ...}`):
   400 invalid UTF-8/JSON or nesting too deep · 404 unknown route · 405 wrong method (with an `Allow` header;
@@ -199,12 +200,17 @@ class _Handler(BaseHTTPRequestHandler):
             if agent is not None:
                 name = agent.model.name
                 show = google_chat_page if is_gemini(name) else chat_page
-                page = show(name.removeprefix(PREFIX), DEFAULT_CUSTOMER.customer_name, agent.turn_timeout)
+                page = show(
+                    name.removeprefix(PREFIX), DEFAULT_CUSTOMER.customer_name, agent.turn_timeout, agent.check_first
+                )
             self._send_page(page)
         elif path == "/healthz" and agent is None:
             self._send(HTTPStatus.OK, {"status": "ok", "agent": "stub"})
         elif path == "/healthz" and agent is not None:
-            self._send(HTTPStatus.OK, {"status": "ok", "agent": "llm", "model": agent.model.name})
+            health = {"status": "ok", "agent": "llm", "model": agent.model.name}
+            if agent.check_first:
+                health["instructions"] = "check-first"
+            self._send(HTTPStatus.OK, health)
         else:
             self._wrong_method()
 
@@ -275,10 +281,23 @@ def _turn_timeout(text: str) -> float:
     return seconds
 
 
-def agent_from_env(model: str) -> LLMAgent | None:
+def _check_first_from_env() -> bool:
+    text = os.environ.get("AGENT_CHECK_FIRST", "").strip()
+    if text not in ("", "0", "1"):  # a wrong value must not quietly start the other version
+        raise ConfigError("AGENT_CHECK_FIRST must be 1 (on) or 0 (off)")
+    return text == "1"
+
+
+def agent_from_env(model: str, check_first: bool = False) -> LLMAgent | None:
     """The bot for this model name, or None (= the stub) when it is empty. Raises ConfigError for unusable settings."""
     name = model.strip()
+    check_first = _check_first_from_env() or check_first
     if not name:
+        if check_first:
+            raise ConfigError(
+                "--check-first and AGENT_CHECK_FIRST=1 need a language model: add --model NAME or set AGENT_MODEL. "
+                "The scripted bot has no instructions to change"
+            )
         return None
     client: ChatModel
     if is_gemini(name):
@@ -286,7 +305,7 @@ def agent_from_env(model: str) -> LLMAgent | None:
     else:
         client = OllamaModel(name, check_base_url(os.environ.get("AGENT_LLM_BASE_URL") or DEFAULT_BASE_URL))
     timeout = _turn_timeout(os.environ.get("AGENT_TURN_TIMEOUT") or str(DEFAULT_TURN_TIMEOUT))
-    return LLMAgent(client, timeout)
+    return LLMAgent(client, timeout, check_first=check_first)
 
 
 def main(argv: Sequence[str] = ()) -> None:
@@ -297,6 +316,7 @@ def main(argv: Sequence[str] = ()) -> None:
         "browser to talk to it.",
         epilog="Environment: AGENT_HOST (127.0.0.1), AGENT_PORT (8080), AGENT_MODEL (empty), AGENT_LLM_BASE_URL "
         f"({DEFAULT_BASE_URL}), AGENT_TURN_TIMEOUT ({DEFAULT_TURN_TIMEOUT:g} seconds), AGENT_LOG=1 to log requests, "
+        "AGENT_CHECK_FIRST=1 for --check-first, "
         f"{KEY_VARIABLE} for a {PREFIX} model.",
     )
     parser.add_argument(
@@ -307,9 +327,15 @@ def main(argv: Sequence[str] = ()) -> None:
         f"{RECOMMENDED_GEMINI} (what callers say is then sent to Google). Same as AGENT_MODEL. Without it, the "
         "scripted bot answers.",
     )
+    parser.add_argument(
+        "--check-first",
+        action="store_true",
+        help="tell the model to say the amount and the date and ask if that is right before it saves a promise. Same "
+        "as AGENT_CHECK_FIRST=1. Needs a model.",
+    )
     options = parser.parse_args(argv)
     try:
-        agent = agent_from_env(options.model)
+        agent = agent_from_env(options.model, options.check_first)
     except ConfigError as e:
         parser.error(str(e))
     host = os.environ.get("AGENT_HOST", "127.0.0.1")
@@ -317,6 +343,8 @@ def main(argv: Sequence[str] = ()) -> None:
     # two arguments for the stub: existing callers replace make_server with a function of (host, port)
     server = make_server(host, port) if agent is None else make_server(host, port, agent)
     kind = "STUB" if agent is None else f"with {agent.model.name}"
+    if agent is not None and agent.check_first:
+        kind += " (told to check the amount and the date before saving a promise)"
     print(f"vaa reference agent {kind} listening on http://{host}:{port}", flush=True)
     try:
         server.serve_forever()

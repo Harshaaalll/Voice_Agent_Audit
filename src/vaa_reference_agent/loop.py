@@ -146,6 +146,7 @@ def run_turn(
     request: TurnRequest,
     deadline: float,
     stop: threading.Event | None = None,
+    check_first: bool = False,
 ) -> tuple[CallState, dict[str, Any]]:
     """The state after the turn and the reply `{agent_utterance, tool_calls, end_call}`. Raises ModelError.
 
@@ -153,7 +154,7 @@ def run_turn(
     """
     stop = stop or threading.Event()
     now = state.now()
-    system: Message = {"role": "system", "content": system_prompt(state.customer, now)}
+    system: Message = {"role": "system", "content": system_prompt(state.customer, now, check_first)}
     latest = _latest(request.user_utterance)
     before = state
     work: list[Message] = []
@@ -194,9 +195,11 @@ class LLMAgent:
         model: ChatModel,
         turn_timeout: float = DEFAULT_TURN_TIMEOUT,
         max_conversations: int = MAX_CONVERSATIONS,
+        check_first: bool = False,
     ) -> None:
         self.model = model
         self.turn_timeout = turn_timeout
+        self.check_first = check_first
         self.store = Store(max_conversations)
 
     def turn(self, request: TurnRequest) -> dict[str, Any]:
@@ -209,7 +212,9 @@ class LLMAgent:
         if not conversation.lock.acquire(timeout=self.turn_timeout):
             raise model_timeout()
         try:
-            state, reply = run_turn(self.model, conversation.state, request, deadline, conversation.stop)
+            state, reply = run_turn(
+                self.model, conversation.state, request, deadline, conversation.stop, self.check_first
+            )
             conversation.state = state
             return reply
         finally:

@@ -159,7 +159,7 @@ def _title(one: StoryResult, number: int) -> str:
     return f"{number}. {show_value('amount', one.story.customer.amount_due)}: {one.story.side_question}"
 
 
-def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int) -> list[str]:
+def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int, stories_file: str) -> list[str]:
     day = datetime.fromisoformat(info.started_at)
     about = [bot_title(bot, info)]
     if info.settings.model:
@@ -168,6 +168,8 @@ def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int) -> l
     if bot.runs_on.strip():
         about.append(f"Bot program on {' '.join(clean(bot.runs_on, 40).split())}")
     lines = [" · ".join([*about, f"{day.day} {SHORT_MONTHS[day.month - 1]} {day.year}"])]
+    if stories_file:
+        lines.append(f"Stories file: {clean(stories_file, 80)}.")
     if broken:
         lines.append(f"{_calls(broken).capitalize()} broke for technical reasons and had to be made again.")
     return [
@@ -287,7 +289,8 @@ def render_json(outcome: Outcome, info: RunInfo) -> str:
 # ---------- Markdown ----------
 
 
-def render_markdown(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0) -> str:
+def render_markdown(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0, stories_file: str = "") -> str:
+    """`stories_file`: its name, when it is not the usual one."""
     lines = [f"# {headline(outcome)}", "", _intro(outcome), "", SMALL_PRINT, ""]
     one = example(outcome)
     if one is not None:
@@ -300,7 +303,8 @@ def render_markdown(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: i
         due = show_value("amount", result.story.customer.amount_due)
         saved = _promise(result) if result.cut.finished else "The call is not finished"
         lines.append(f"| {due} | {md(result.story.side_question)} | {md(saved)} | {_state(result)} |")
-    lines += ["", "## About this test", "", *(f"- {md(line)}" for line in _limits(outcome, info, bot, broken)), ""]
+    limits = _limits(outcome, info, bot, broken, stories_file)
+    lines += ["", "## About this test", "", *(f"- {md(line)}" for line in limits), ""]
     return "\n".join(lines)
 
 
@@ -365,8 +369,8 @@ def _story_html(number: int, one: StoryResult) -> str:
     )
 
 
-def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0) -> str:
-    """`broken`: calls that broke off and were made again."""
+def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0, stories_file: str = "") -> str:
+    """`broken`: calls that broke off and were made again. `stories_file`: its name, when it is not the usual one."""
     parts = []
     one = example(outcome)
     if one is not None:
@@ -375,7 +379,7 @@ def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int =
     parts += [f'<p class="small note">{escape(line)}</p>' for line in _not_counted(outcome)]
     parts.append(f"<h2>What to fix</h2><p>{ADVICE}</p>")
     stories = "".join(_story_html(number, result) for number, result in enumerate(outcome.stories, start=1))
-    limits = rows_html([(line, "") for line in _limits(outcome, info, bot, broken)])
+    limits = rows_html([(line, "") for line in _limits(outcome, info, bot, broken, stories_file)])
     parts.append(
         f'<div class="more"><details><summary>All {len(outcome.stories)} stories</summary>{stories}</details>'
         f"{more_html('About this test', limits)}</div>"

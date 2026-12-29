@@ -283,16 +283,19 @@ _HEAD = f"""<!doctype html>
 <style>{_STYLE}</style>
 </head>
 """
+_CHECK_FIRST = " This version is told to check the amount and the date with you before it saves a promise."
 
 
-def chat_page(model: str, customer: str, turn_timeout: float) -> str:
+def chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = False) -> str:
     """The page for a model on this computer."""
     about = f"Real AI on this laptop: {model}. Fictional customer and loan."
+    about += _CHECK_FIRST if check_first else ""
     return _chat_page(about, _SCRIPT, model, customer, turn_timeout)
 
 
-def google_chat_page(model: str, customer: str, turn_timeout: float) -> str:
+def google_chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = False) -> str:
     about = f"Real AI from Google: {model}. Fictional customer and loan. What you type is sent to Google."
+    about += _CHECK_FIRST if check_first else ""
     return _chat_page(about, _GOOGLE_SCRIPT, model, customer, turn_timeout)
 
 

@@ -18,6 +18,9 @@ If unsure whether something is trivial, use the loop.
 - Never print, log or commit secrets. `.env` is gitignored.
 - Git (user, 2026-12-28): the main session commits and pushes accepted work itself; subagents never do. Commit messages are short and simple.
   Never add Claude as author or co-author. When the local checks and GitHub CI pass, update `main` (the live site) without asking.
+- At most 15 commits a day (user, 2026-12-29), midnight to midnight India time, all branches together. Count before committing:
+  `git log --branches --remotes --since=midnight --format=%h | wc -l`. Hold extra work for the next days, on their real dates; never change
+  commit dates. While work is held, show the user a local demo.
 - 1,000+ cases (user, 2026-12-28): every feature or check is tested on a dataset of at least 1,000 distinct cases, built by a
   seeded script, with the expected result known by construction, and labelled synthetic. Report cases run, passed and failed.
   No padding with near-copies. Runs with a real model at that size cost time or quota: ask first.

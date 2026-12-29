@@ -783,7 +783,8 @@ def _start(monkeypatch: pytest.MonkeyPatch, *argv: str, **env: str) -> Any:
         made.append(agent)
         return Stopped()
 
-    for name in ("AGENT_MODEL", "AGENT_LLM_BASE_URL", "AGENT_TURN_TIMEOUT", "AGENT_HOST", "AGENT_PORT"):
+    names = ("AGENT_MODEL", "AGENT_LLM_BASE_URL", "AGENT_TURN_TIMEOUT", "AGENT_HOST", "AGENT_PORT", "AGENT_CHECK_FIRST")
+    for name in names:
         monkeypatch.delenv(name, raising=False)
     for name, value in env.items():
         monkeypatch.setenv(name, value)

@@ -226,9 +226,16 @@ class _StoryTest(NamedTuple):
     """The number is how many calls broke off and were made again."""
 
 
-def _story_command(argv: Sequence[str], name: str, about: str, folder: Path, load: Callable[[], _StoryTest]) -> int:
+def _story_command(
+    argv: Sequence[str],
+    name: str,
+    about: str,
+    folder: Path,
+    load: Callable[[argparse.Namespace], _StoryTest],
+    stories: Path | None = None,
+) -> int:
     """The options, the calls and the files of `vaa test-readback` and `vaa test-interrupt`. `load` may raise
-    FileError."""
+    FileError and FolderError. `stories`: the default of `--stories`; without it there is no such option."""
     import uuid
 
     from vaa.adapter.client import AddressError, parse_address
@@ -279,6 +286,14 @@ def _story_command(argv: Sequence[str], name: str, about: str, folder: Path, loa
     parser.add_argument(
         "--bot", type=Path, metavar="FILE", help="settings of the bot, as for test-agent; here only for its name"
     )
+    if stories is not None:
+        parser.add_argument(
+            "--stories",
+            type=Path,
+            default=stories,
+            metavar="FILE",
+            help=f"the stories to play, each called twice (default evals/interrupt/{stories.name})",
+        )
 
     made = 0
 
@@ -315,7 +330,7 @@ def _story_command(argv: Sequence[str], name: str, about: str, folder: Path, loa
         try:
             address = parse_address(args.url)
             bot = BotSettings() if args.bot is None else load_settings(args.bot)
-            test = load()
+            test = load(args)
             scenarios = test.scenarios
             check_folder(out, scenarios, test.play.made_by, (*reports, REMADE_FILE))
             for report in reports:
@@ -372,7 +387,7 @@ def test_readback_command(argv: Sequence[str]) -> int:
     """`vaa test-readback URL`: exit code 0 no wrong detail stayed saved, 1 one did, too few calls to judge or not
     finished, 2 usage error."""
 
-    def load() -> _StoryTest:
+    def load(args: argparse.Namespace) -> _StoryTest:
         from vaa.simulate.readback_calls import call_order, compare, load_readback_stories, readback_play
         from vaa.simulate.readback_report import render_html, render_json, render_markdown, render_text
 
@@ -400,17 +415,28 @@ def test_interrupt_command(argv: Sequence[str]) -> int:
     """`vaa test-interrupt URL`: exit code 0 the bot said the amount again before saving in every call that counts, 1 it
     did not, too few calls to judge or not finished, 2 usage error."""
 
-    def load() -> _StoryTest:
-        from vaa.simulate.interrupt_calls import call_order, compare, interrupt_play, load_interrupt_stories
+    from vaa.simulate.interrupt_calls import STORIES
+
+    def load(args: argparse.Namespace) -> _StoryTest:
+        from vaa.simulate.interrupt_calls import (
+            call_order,
+            check_same_stories,
+            compare,
+            interrupt_play,
+            load_interrupt_stories,
+        )
         from vaa.simulate.interrupt_report import render_html, render_json, render_markdown, render_text
 
-        stories = load_interrupt_stories()
+        path = args.stories.resolve()
+        stories = load_interrupt_stories(path)
+        check_same_stories(args.out, stories)
+        other = "" if path == STORIES else path.name
 
         def results(run: Run, bot: BotSettings, broken: int) -> _Results:
             outcome = compare(stories, run.calls)
             files = (
-                render_html(outcome, bot, run.info, broken),
-                render_markdown(outcome, bot, run.info, broken),
+                render_html(outcome, bot, run.info, broken, other),
+                render_markdown(outcome, bot, run.info, broken, other),
                 render_json(outcome, run.info),
             )
             return _Results(files, render_text(outcome), outcome.finished, outcome.exit_code)
@@ -422,7 +448,7 @@ def test_interrupt_command(argv: Sequence[str]) -> int:
         "cuts the bot off just before the amount, and the same 20 without a cut. Text only: it does not measure how "
         "quickly the bot stops talking."
     )
-    return _story_command(argv, "test-interrupt", about, DEFAULT_INTERRUPT_DIR, load)
+    return _story_command(argv, "test-interrupt", about, DEFAULT_INTERRUPT_DIR, load, STORIES)
 
 
 def main(argv: Sequence[str] | None = None) -> int | None:

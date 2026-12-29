@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### A practice bot that checks before saving, and new stories to measure it
+- `python -m vaa_reference_agent --model NAME --check-first` (or `AGENT_CHECK_FIRST=1`) changes one rule of the bot's instructions (D-029): say the
+  amount and the date, ask if that is right, and save the promise only after a yes. Off by default; then the instructions, the
+  requests and the pages are as before. When it is on, the start line, the chat page and `/healthz` (`"instructions": "check-first"`) say so.
+  `evals/bots/practice-bot-check-first.json` is its settings file. The scripted bot refuses the option.
+- `vaa test-interrupt --stories FILE` plays other stories. A folder with calls of another stories file is refused, also with `--fresh`; before, such a
+  folder would have been written over in part. `evals/interrupt/stories-v2.jsonl`: 20 new made-up customers, 6 of them in Hinglish.
+- `scripts/compare_interrupt.py BEFORE_DIR AFTER_DIR` puts two finished runs with the same stories and model side by side, in Markdown.
+- Tested on 1,200 distinct synthetic pairs of runs of 20 stories and 1,200 distinct made-up customers and dates. No model was asked, so there is no result yet.
+
 ### Cutting the bot off before the amount
 - `vaa test-interrupt URL` makes 40 scripted calls (D-028): 20 in which the customer cuts the bot off just before it says the amount, and the same 20
   without a cut. The report says in how many calls the bot saved an amount the customer had not heard. `--pause`, stopping and going on work

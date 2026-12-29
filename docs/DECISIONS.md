@@ -165,3 +165,15 @@ Sound is needed to measure how quickly a bot stops talking, so we do not claim t
 - Unlike D-027, every save counts here, not only the last: one promise saved for an unheard amount is the danger, even if the bot says the amount
   and saves again later, or hangs up right after.
 - The tick needs the due amount and the promised day. A saved promise with another amount or day has its own row.
+
+## D-029 Check before saving: one changed rule, measured before and after (2026-12-29)
+Both D-027 and D-028 found that neither model checks a promise before saving it. The user chose to change the bot and measure again.
+Written down before any call is made:
+- One change only, in rule 3 of the instructions: say the amount and the date, ask if that is right, and save only after a yes. It is a switch, off by
+  default, so all earlier results still describe the default bot.
+- 20 new stories, never used while writing the rule. Both versions get the same stories, on the same day, with `vaa test-interrupt`. Per model 80 calls:
+  40 before, 40 after. qwen3:1.7b first, then gemini-3.5-flash-lite (approved once). The wording is not changed after seeing a result.
+- Main number: in how many of the 20 cut calls a promise was saved for an amount the customer had not heard, before and after, on all 20 and on the
+  stories that count in both runs.
+- What could get worse, shown next to it: calls with no promise saved, and uncut calls without the right promise at the end.
+- One run per version. A difference of a few calls can be chance, and we say so. A worse or equal result is published too.

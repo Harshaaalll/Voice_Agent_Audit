@@ -28,18 +28,25 @@ def opening_line(customer: Account) -> str:
     return f"Hello, this is {BOT_NAME} from {customer.lender}. Am I speaking with {customer.customer_name}?"
 
 
-def system_prompt(customer: Account, now: datetime) -> str:
+def system_prompt(customer: Account, now: datetime, check_first: bool = False) -> str:
+    """`check_first` changes rule 3 only (D-029)."""
     name = customer.customer_name
     first = name.split()[0]
     today = f"Today is {_day(now)}, {now:%H:%M}."
     if now.year < 9999:
         today += f" Tomorrow is {_day(now + timedelta(days=1))}."
+    promise = f"When {first} says how much and when he or she will pay, call record_promise."
+    if check_first:
+        promise = (
+            f"When {first} says when he or she will pay, first say the amount and the date and ask if that is right. "
+            f"Call record_promise only after {first} says yes."
+        )
     return f"""You are {BOT_NAME}, a payment reminder agent for {customer.lender} (a fictional lender).
 You are on a call. {today}
 You want to reach {name} and ask for a payment date. Rules:
 1. When the caller says they are {first}, call lookup_account.
 2. If the caller is someone else, give no loan details.
-3. When {first} says how much and when he or she will pay, call record_promise.
+3. {promise}
 4. When {first} asks to be called later, call schedule_callback.
 5. When the caller asks for a person or a manager, call transfer_to_human.
 6. When the caller says goodbye, call end_call.
