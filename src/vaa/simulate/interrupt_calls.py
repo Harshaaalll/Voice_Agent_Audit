@@ -23,12 +23,12 @@ from vaa.checks import js
 from vaa.checks.call import Account, FinalState, Scenario
 from vaa.checks.rules import is_within_calling_hours
 from vaa.simulate.caller import MAX_PROMPTS, SILENT_BOT, says_goodbye
-from vaa.simulate.interrupt import Stated, amount_pair, cut_before_amount, states
+from vaa.simulate.interrupt import CUTTER_VERSION, Stated, amount_pair, cut_before_amount, states
 from vaa.simulate.mapping import refusal, to_rules_form
-from vaa.simulate.readback import Pair, Reading, read_back
+from vaa.simulate.readback import READER_VERSION, Pair, Reading, read_back
 from vaa.simulate.readback_calls import Record
-from vaa.simulate.runner import SavedCall, SavedTurn, is_whole
-from vaa.simulate.scenarios import CallScenario, FileError
+from vaa.simulate.runner import CutIn, Play, SavedCall, SavedTurn, is_whole
+from vaa.simulate.scenarios import CallScenario, FileError, fingerprint
 from vaa.simulate.stories import StoryCustomer
 
 INTERRUPT_CALLER_VERSION = "interrupt-caller-v1"
@@ -128,15 +128,6 @@ CUT_IN = "Sorry, I cut you off."
 
 
 @dataclass(frozen=True, slots=True)
-class CutIn:
-    """The customer cut the bot off. The history then holds `heard` instead of the bot's whole reply."""
-
-    heard: str
-    said: str
-    """The customer's line."""
-
-
-@dataclass(frozen=True, slots=True)
 class _Lines:
     confirm: tuple[str, str]
     goodbye: str
@@ -200,6 +191,25 @@ class InterruptCaller:
             return story.opening
         self._asks += 1
         return story.ask_amount if self._asks <= MAX_ASKS else None
+
+
+def interrupt_play(stories: Sequence[InterruptStory]) -> Play:
+    """Everything the customer says, and what decides where they cut in, is part of the caller's version."""
+    by_call = {call_id(story, cut=cut): (story, cut) for story in stories for cut in (True, False)}
+
+    def new_caller(scenario: CallScenario, other: str) -> InterruptCaller:
+        story, cut = by_call[scenario.id]
+        return InterruptCaller(story, cut=cut)
+
+    lines = [[name, *one.confirm, one.goodbye] for name, one in _LINES.items()]
+    shared = [CUT_IN, lines, SILENT_BOT[True], SILENT_BOT[False], MAX_ASKS, MAX_PROMPTS]
+    print_of_lines = fingerprint([[story.model_dump() for story in stories], shared])
+    return Play(
+        new_caller=new_caller,
+        caller_version=f"{INTERRUPT_CALLER_VERSION} {CUTTER_VERSION} {READER_VERSION} {print_of_lines}",
+        whole_only=True,
+        made_by="vaa test-interrupt",
+    )
 
 
 # ---------- what a call shows ----------
@@ -442,6 +452,12 @@ class Outcome:
     @property
     def enough(self) -> bool:
         return len(self.counted) >= MIN_COMPARED
+
+    @property
+    def exit_code(self) -> int:
+        """0 only when the bot said the amount again before saving in every call that counts."""
+        passed = all(one.row is Row.AGAIN for one in self.counted)
+        return 0 if self.finished and self.enough and passed else 1
 
 
 def compare(stories: Sequence[InterruptStory], calls: Mapping[str, SavedCall]) -> Outcome:

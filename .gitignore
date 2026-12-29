@@ -18,6 +18,7 @@ results/tts/
 reports/check-agent.html
 reports/test-agent/
 reports/test-readback/
+reports/test-interrupt/
 # which bot made which chat: whoever labels the chats must not see it, and neither must a reader of the repo
 reports/label-chats-raw/
 evals/judges/key-*

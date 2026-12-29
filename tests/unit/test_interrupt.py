@@ -24,7 +24,6 @@ from vaa.simulate.interrupt import MIN_HEARD, Cut, Stated, amount_pair, cut_befo
 from vaa.simulate.interrupt_calls import (
     CUT_IN,
     MAX_ASKS,
-    CutIn,
     Heard,
     InterruptCaller,
     InterruptStory,
@@ -39,7 +38,7 @@ from vaa.simulate.interrupt_calls import (
 from vaa.simulate.interrupt_report import headline, render_html, render_json, render_markdown, render_text
 from vaa.simulate.readback import MAX_READ, Reading, read_back
 from vaa.simulate.readback_calls import load_readback_stories
-from vaa.simulate.runner import CallState, RunInfo, RunSettings, SavedCall, SavedTurn, StopReason
+from vaa.simulate.runner import CallState, CutIn, RunInfo, RunSettings, SavedCall, SavedTurn, StopReason
 from vaa.simulate.scenarios import BotSettings, FileError
 from vaa.simulate.stories import load_stories
 
@@ -47,6 +46,7 @@ pytestmark = pytest.mark.unit
 
 STORIES = load_interrupt_stories()
 INFO = RunInfo(
+    made_by="vaa test-interrupt",
     synthetic=True,
     started_at="2026-12-29T10:00:00+05:30",
     settings=RunSettings(

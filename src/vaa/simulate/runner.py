@@ -55,7 +55,7 @@ class CallState(StrEnum):
 FINISHED = frozenset({CallState.OK, CallState.AGENT_ERROR})
 """These count, and are not made again."""
 
-MadeBy = Literal["vaa test-agent", "vaa test-readback"]
+MadeBy = Literal["vaa test-agent", "vaa test-readback", "vaa test-interrupt"]
 StopReason = Literal["end_call", "hangup", "turn_limit", "agent_errors", "caller_failed", "no_connection", "stopped"]
 
 
@@ -77,7 +77,8 @@ class SavedTurn(_Saved):
     problem: str | None = None
     """Why this turn of the bot had no usable answer. Our words, never the bot's."""
     heard: str | None = None
-    """What reached the bot, when we changed the caller's words on the way. Not in the file when nothing was changed."""
+    """What reached the other side, when that is not `text`: words of the caller that we changed on the way, or the part
+    of the bot's reply before the caller cut in. Not in the file when it is the same."""
 
     @model_serializer(mode="wrap")
     def _only_when_changed(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -155,8 +156,17 @@ class Changed:
     heard: str
 
 
+@dataclass(frozen=True, slots=True)
+class CutIn:
+    """The caller cut the bot off. The history then holds `heard` instead of the bot's whole reply."""
+
+    heard: str
+    said: str
+    """The caller's line."""
+
+
 class Talker(Protocol):
-    def answer(self, bot_text: str) -> str | Changed | None:
+    def answer(self, bot_text: str) -> str | Changed | CutIn | None:
         """The next line after what the bot just said, or None to hang up. Only `Changed.heard` reaches the bot."""
         ...
 
@@ -381,6 +391,11 @@ def make_call(
         if isinstance(said, Changed):
             line = said.heard
             turns.append(SavedTurn(speaker="caller", text=said.said, heard=said.heard))
+        elif isinstance(said, CutIn):
+            line = said.said
+            turns[-1] = turns[-1].model_copy(update={"heard": said.heard})
+            history[-1] = HistoryTurn(role="agent", text=said.heard)
+            turns.append(SavedTurn(speaker="caller", text=line))
         else:
             line = said
             turns.append(SavedTurn(speaker="caller", text=line))

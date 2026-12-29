@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-### Cutting the bot off before the amount (part A only)
-- The parts of an interruption test (D-028): where to cut a reply, 20 made-up stories (`evals/interrupt/stories-v1.jsonl`), the scripted
-  customer, the scoring of saved calls and the report. There is no command yet and no bot is called: that is part B.
+### Cutting the bot off before the amount
+- `vaa test-interrupt URL` makes 40 scripted calls (D-028): 20 in which the customer cuts the bot off just before it says the amount, and the same 20
+  without a cut. The report says in how many calls the bot saved an amount the customer had not heard. `--pause`, stopping and going on work
+  as in `vaa test-readback`. `evals/interrupt/stories-v1.jsonl`: 20 new made-up customers, 6 of them in Hinglish.
+- After a cut, the `history` that the bot gets holds only the words that were heard. The saved call keeps the whole reply and the heard part.
+  The other commands send and save the same as before.
 - Tested on 1,500 distinct synthetic replies, 1,000 amounts in spoken short forms and 1,305 distinct synthetic pairs of calls with
-  made-up bots. No model was asked.
+  made-up bots; and 1,100 more distinct pairs through the real runner. No model was asked.
 
 ### Slowest replies in the bot report, and no more asking a failing Gemini
 - The `vaa test-agent` report has a part "Reply speed": "95% of the 40 replies came within X s" (nearest rank, from 20 replies) and the slowest reply

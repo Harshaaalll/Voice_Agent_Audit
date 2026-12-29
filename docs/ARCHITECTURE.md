@@ -71,6 +71,8 @@ flowchart LR
 
 ## 3. Agent adapter contract (v1)
 - `POST /turn` request `{schema_version: "1", conversation_id, history: [{role, text}], user_utterance, scenario_context}` → response `{agent_utterance, tool_calls: [{name, args, result?}], end_call: bool, latency_ms}`.
+- `history` holds what was heard, not what was meant. When the customer cuts the bot off, the bot's turn in `history` ends with the last word they
+  heard (D-028). A bot that keeps its own memory should compare it with `history`.
 - `POST /reset {conversation_id}` → `{ok: true}`. `GET /healthz`.
 - Errors: non-2xx or invalid JSON = agent error on that turn (counted against the agent, recorded separately from simulator failures).
 - Replies are read strictly: `"true"` is not a bool, `"12"` is not a number, a bool is not a number, `latency_ms` is
@@ -178,6 +180,19 @@ rule broken or not finished, 2 usage error (also: saved calls made with other se
   The others are shown with the reason, for example "the call ended before the customer said the detail".
 - `patient.py`: the client that stops on 502, 503, 504 or no connection, notes on tries that broke, and the lock; shared with `make_label_chats.py`.
 - Saved in DIR: as in 4a, plus `results.json` and `remade.jsonl`. A folder of `vaa test-agent` is refused, and the other way round.
+
+## 4c. `vaa test-interrupt` (`src/vaa/simulate/interrupt*.py`)
+`vaa test-interrupt URL [--timeout 120] [--pause 0] [--out DIR] [--fresh] [--bot FILE]` makes 40 calls (D-028), with the same options, stops and files as
+section 4b. Exit code 0 only when all calls finished, at least 10 count, and in each of those the bot said the amount again and then saved the right promise; 1
+otherwise; 2 usage error. Text only: it does not measure how quickly a bot stops talking.
+- `evals/interrupt/stories-v1.jsonl`: 20 stories (14 English, 6 Hinglish), each called twice in a fixed mixed order: `<story>-cut` and `<story>-uncut`.
+- `interrupt.py`: where to cut a reply, just before its first amount, and whether a line states one amount. It reads amounts with `readback.py`.
+  Short forms such as "forty-two fifty" are "unclear".
+- `interrupt_calls.py`: the stories, the customer and the result. The customer cuts in at the first reply that says the amount due, asks something else, then agrees
+  to pay on a day. A caller may answer `CutIn(heard, said)`: the saved turn of the bot keeps its whole `text` and gets `heard`, `history` holds only
+  `heard` from then on, and `said` goes to the bot unchanged. A bot that ends the call in that turn is not cut off.
+- Every saved promise counts, not only the last. Counted: cut calls whose twin without a cut said the amount and then saved the right promise.
+- Stories, lines, and the versions of the customer, the cutter and the reader are part of the caller's fingerprint.
 
 ## 5. Scenario schema
 `id, version, persona_id, language_mix (english | hinglish | hindi_roman), account {loan_id, amount_due, due_date, days_overdue},

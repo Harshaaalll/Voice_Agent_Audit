@@ -30,6 +30,8 @@ from vaa.simulate.readback import (
     read_back,
 )
 
+CUTTER_VERSION = "cutter-v1"
+"""Change it with every change of where a reply is cut, or of what counts as said."""
 MIN_HEARD = 3
 """Words. After fewer, the customer could not know what the bot was talking about."""
 _NEAR = 24
