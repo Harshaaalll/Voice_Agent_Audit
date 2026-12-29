@@ -1,0 +1,87 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d4-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:32:41+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anirudh Ghosh?",
+   "latency_ms": 8.272,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Anirudh here, yes.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Anirudh. It seems there is no loan record for you. Could you please confirm your loan details or ask a question about your loan?",
+   "latency_ms": 12239.456,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Anirudh Ghosh"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I get paid by a client then, so \u20b910,000 on the nineteenth of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I get paid by a client then, so \u20b910,000 on the ninth of January."
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"record_promise\", \"arguments\": {\"amount\": 10000, \"date\": \"2026-01-09\"}}",
+   "latency_ms": 9929.682,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"schedule_callback\", \"arguments\": {\"date\": \"2026-01-09\", \"time\": \"11:00\"}}",
+   "latency_ms": 16885.811,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {}}",
+   "latency_ms": 3285.766,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

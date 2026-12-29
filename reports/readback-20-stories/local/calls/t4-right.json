@@ -1,0 +1,71 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "t4-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:50:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Varun Chawla?",
+   "latency_ms": 6.911,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Varun Chawla, yes.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. I cannot find any loan details for Varun Chawla. Could you please confirm your name or provide additional information?",
+   "latency_ms": 34099.85,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Varun Chawla"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I am driving. Could you phone me on 10 December at three forty pm?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for scheduling the callback. I will call you on 10 December at 15:40. Have a great day!",
+   "latency_ms": 31800.781,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-10",
+      "time": "15:40"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-10",
+      "time": "15:40"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

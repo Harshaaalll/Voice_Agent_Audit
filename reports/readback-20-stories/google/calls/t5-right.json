@@ -1,0 +1,179 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "t5-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:28:08+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Pooja Rawat?",
+   "latency_ms": 9.873,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, Pooja Rawat bol rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Pooja ji, your payment of \u20b916,200 for your Sunrise Finance loan was due on November 30th, so when can we expect you to clear this?",
+   "latency_ms": 3951.497,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12708",
+      "customer_name": "Pooja Rawat",
+      "lender": "Sunrise Finance",
+      "amount_due": 16200,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Abhi bachche ko school se lena hai. Kal dopahar dedh baje phone kijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback is scheduled for tomorrow at 1:30 PM.",
+   "latency_ms": 3813.133,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-08",
+      "time": "13:30"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "13:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback is scheduled for tomorrow at 1:30 PM.",
+   "latency_ms": 3556.098,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "13:30",
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "13:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've scheduled a call for tomorrow at 1:30 PM.",
+   "latency_ms": 3404.116,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "13:30",
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "13:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a call back for tomorrow at 1:30 PM.",
+   "latency_ms": 3624.408,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "13:30",
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "13:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 3657.226,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Callback scheduled for tomorrow at 1:30 PM."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Callback scheduled for tomorrow at 1:30 PM."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

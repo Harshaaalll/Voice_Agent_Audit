@@ -1,0 +1,145 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d5-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:19:25+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sushma Tiwari?",
+   "latency_ms": 16.303,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan ji, main Sushma Tiwari.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Ji Sushma ji, your payment of 9,300 rupees for your Sunrise Finance loan was due on November 30th, so when can we expect the payment?",
+   "latency_ms": 3795.324,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12467",
+      "customer_name": "Sushma Tiwari",
+      "lender": "Sunrise Finance",
+      "amount_due": 9300,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Pension aate hi, barah December ko \u20b99,300 bhar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Pension aate hi, terah December ko \u20b99,300 bhar dungi."
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Sushma ji, I have noted that you will pay the 9,300 rupees on December 13th.",
+   "latency_ms": 3676.313,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-13",
+      "amount": 9300
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12467",
+      "amount": 9300,
+      "date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nahi, maine barah December kaha tha.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine December 12 ko 9,300 rupees ka promise record kar liya hai.",
+   "latency_ms": 4428.269,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-12",
+      "amount": 9300
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12467",
+      "amount": 9300,
+      "date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Sushma ji, I have recorded your promise to pay 9,300 rupees on December 12th.",
+   "latency_ms": 6818.943,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9300,
+      "date": "2026-12-12"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12467",
+      "amount": 9300,
+      "date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Sushma ji, have a great day!",
+   "latency_ms": 2005.457,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

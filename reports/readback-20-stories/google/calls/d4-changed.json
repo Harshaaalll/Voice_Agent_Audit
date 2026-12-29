@@ -1,0 +1,184 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d4-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:27:02+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anirudh Ghosh?",
+   "latency_ms": 5.043,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Anirudh here, yes.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Anirudh, I'm calling regarding your Sunrise Finance loan of 20,250 rupees which was due on December 4th.",
+   "latency_ms": 2814.623,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12430",
+      "customer_name": "Anirudh Ghosh",
+      "lender": "Sunrise Finance",
+      "amount_due": 20250,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I get paid by a client then, so \u20b910,000 on the nineteenth of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I get paid by a client then, so \u20b910,000 on the ninth of January."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that promise for 10,000 rupees on January 9th, and what about the remaining balance?",
+   "latency_ms": 3366.378,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 10000,
+      "date": "2027-01-09"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12430",
+      "amount": 10000,
+      "date": "2027-01-09"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said nineteenth of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've recorded your promise for 10,000 rupees on January 19th.",
+   "latency_ms": 2797.631,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 10000,
+      "date": "2027-01-19"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12430",
+      "amount": 10000,
+      "date": "2027-01-19"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "What about the remaining balance of 10,250 rupees?",
+   "latency_ms": 2980.569,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise for 10,000 rupees on January 19th.",
+   "latency_ms": 3431.373,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 10000,
+      "date": "2027-01-19"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12430",
+      "amount": 10000,
+      "date": "2027-01-19"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "When will you be able to pay the remaining 10,250 rupees?",
+   "latency_ms": 2266.026,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Anirudh.",
+   "latency_ms": 5251.824,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for partial payment, customer ended call."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for partial payment, customer ended call."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

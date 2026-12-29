@@ -29,6 +29,11 @@ that could be tested**. A customer asked for a call at 11 the next day; the bot 
 - On 40 separate single messages the same bot was [right 22 times](reports/practice_bot_eval.md), with a median reply time of 8.2 s.
 - These are small samples of one small model: a baseline to improve, not a benchmark.
 
+**What if the bot hears a word wrong?** In 20 stories one amount, date or time reached the bot wrong ("fifteen" became "fifty").
+[Neither of two models ever checked it before saving](reports/readback-20-stories/README.md): they saved first. Gemini 3.5 Flash-Lite then said
+the value aloud, so the scripted customer could correct it in 18 of 20 calls; in 1 a wrong amount stayed saved. With qwen3:1.7b only 9 of the 20
+calls could be judged, and in 5 of those the wrong detail stayed saved. Made-up customers, text only, one run each.
+
 ## How it works
 
 ```mermaid

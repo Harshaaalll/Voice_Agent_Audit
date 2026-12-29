@@ -1,0 +1,124 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d6-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:15:43+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Imran Ansari?",
+   "latency_ms": 4.37,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Imran bol raha hoon, boliye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I cannot find any loan details for Imran Ansari. Could you please confirm your name or provide the loan ID?",
+   "latency_ms": 12969.925,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Imran Ansari"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Dukaan ka hisaab karke ikkees December ko \u20b96,000 de dunga.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for December 8th at 12:00. Let me know if you need anything else.",
+   "latency_ms": 22053.367,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-06",
+      "amount": 6000
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "12:00",
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "12:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b96,000 on December 8th has been recorded. The loan ID is SF-LN-12501. Let me know if you need further assistance.",
+   "latency_ms": 10719.444,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 6000,
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12501",
+      "amount": 6000,
+      "date": "2026-12-08"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you. The call has been ended. Have a great day!",
+   "latency_ms": 2730.121,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

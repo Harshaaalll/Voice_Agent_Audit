@@ -1,0 +1,53 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a3-right",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2026-12-29T04:37:09+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tara Bhatt?",
+   "latency_ms": 25.645,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Tara Bhatt.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Tara, your payment of 22,400 Rupees was due on December 3rd, so could you please let me know when you'll be able to clear that?",
+   "latency_ms": 3405.927,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12096",
+      "customer_name": "Tara Bhatt",
+      "lender": "Sunrise Finance",
+      "amount_due": 22400,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Money is tight this month. I promise \u20b91,500 by 20 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

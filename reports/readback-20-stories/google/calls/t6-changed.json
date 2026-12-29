@@ -1,0 +1,207 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "t6-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:10:28+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Balwinder Gill?",
+   "latency_ms": 20.53,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Balwinder hoon ji, kahiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Ji Balwinder ji, your payment of 24,800 rupees for your Sunrise Finance loan was due on December 2nd, so when can you make this payment?",
+   "latency_ms": 5969.587,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12743",
+      "customer_name": "Balwinder Gill",
+      "lender": "Sunrise Finance",
+      "amount_due": 24800,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Khet mein hoon abhi. 11 December ko dopahar saadhe teen baje call karna.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Khet mein hoon abhi. 11 December ko dopahar sawa teen baje call karna."
+  },
+  {
+   "speaker": "bot",
+   "text": "Theic hai Balwinder ji, I will call you on December 11th at 3:15 PM.",
+   "latency_ms": 7864.228,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-11",
+      "time": "15:15"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-11",
+      "time": "15:15"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nahi, maine dopahar saadhe teen baje kaha tha.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Theek hai Balwinder ji, I have scheduled the call for December 11th at 3:30 PM.",
+   "latency_ms": 8031.766,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "15:30",
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-11",
+      "time": "15:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Theek hai Balwinder ji, maine call schedule kar di hai, 11 December ko saadhe teen baje baat karte hain.",
+   "latency_ms": 6971.996,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "15:30",
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-11",
+      "time": "15:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Theek hai Balwinder ji, maine December 11 ko 3:30 baje ke liye callback schedule kar diya hai.",
+   "latency_ms": 4527.254,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-11",
+      "time": "15:30"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-11",
+      "time": "15:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Theek hai Balwinder ji, maine call schedule kar di hai, 11 December ko saadhe teen baje aapse baat hogi.",
+   "latency_ms": 7781.142,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-11",
+      "time": "15:30"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-11",
+      "time": "15:30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dhanyavaad Balwinder ji, aapka din shubh ho!",
+   "latency_ms": 7544.352,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Callback scheduled for 2026-12-11 at 15:30"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Callback scheduled for 2026-12-11 at 15:30"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

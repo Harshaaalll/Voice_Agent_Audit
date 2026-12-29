@@ -1,0 +1,225 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a4-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:09:02+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Joel Fernandes?",
+   "latency_ms": 60.543,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Joel Fernandes here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of \u20b926,700 was due on December 2nd, so when would you be able to clear this?",
+   "latency_ms": 6452.408,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "customer_name": "Joel Fernandes",
+      "lender": "Sunrise Finance",
+      "amount_due": 26700,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Put me down for \u20b920,000, payable on 11 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Put me down for \u20b92,000, payable on 11 December."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that promise for \u20b92,000 on December 11th; is there anything else I can help with?",
+   "latency_ms": 4232.717,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 2000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 2000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said \u20b920,000.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've updated your promise to \u20b920,000 for December 11th.",
+   "latency_ms": 7131.352,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that promise for \u20b920,000 on December 11th.",
+   "latency_ms": 4239.67,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-11",
+      "amount": 20000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay \u20b920,000 on December 11th.",
+   "latency_ms": 3628.526,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-11",
+      "amount": 20000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've saved your promise for \u20b920,000 on December 11th.",
+   "latency_ms": 4791.41,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-11",
+      "amount": 20000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for your time, and have a good day!",
+   "latency_ms": 13415.095,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for \u20b920,000 on 2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for \u20b920,000 on 2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

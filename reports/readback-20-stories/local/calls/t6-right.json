@@ -1,0 +1,131 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "t6-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:07:13+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Balwinder Gill?",
+   "latency_ms": 3.582,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Balwinder hoon ji, kahiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Balwinder Gill are as follows: Loan ID: SF-LN-12743, Customer Name: Balwinder Gill, Lender: Sunrise Finance, Amount Due: 24800, Due Date: 2026-12-02. Would you like to proceed with the payment?",
+   "latency_ms": 27558.287,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "name": "Balwinder Gill"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12743",
+      "customer_name": "Balwinder Gill",
+      "lender": "Sunrise Finance",
+      "amount_due": 24800,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Khet mein hoon abhi. 11 December ko dopahar saadhe teen baje call karna.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay 24800 rupees on 2026-12-11 has been recorded. Would you like to schedule a callback for later?",
+   "latency_ms": 11262.637,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 24800,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12743",
+      "amount": 24800,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay 24800 rupees on 2026-12-11 has been successfully recorded. Would you like to schedule a callback for later?",
+   "latency_ms": 11364.515,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 24800,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12743",
+      "amount": 24800,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been scheduled for 2026-12-11 at 15:00. Thank you for your cooperation. Have a great day!",
+   "latency_ms": 13947.063,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "15:00",
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-11",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

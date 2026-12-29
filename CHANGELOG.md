@@ -27,6 +27,7 @@
 - A saved call can hold `heard`, the words that reached the bot, next to what the caller said. `vaa test-agent` and the label chats
   write the same files as before.
 - Tests play 1,200 distinct synthetic cases (two calls each) with made-up bots of known behaviour; no model is asked.
+- Two real runs, one per model, with every call saved: `reports/readback-20-stories/`.
 
 ### Safety headers, live check and rollback
 - `web/vercel.json` sets a strict Content-Security-Policy and four more safety headers on every address (D-026). `npx vite preview`

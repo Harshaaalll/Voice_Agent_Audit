@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a2-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:15:40+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Harish Menon?",
+   "latency_ms": 7.994,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Speaking. This is Harish.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Menon, your payment of forty-one thousand five hundred rupees was due on November twenty-ninth, so when can we expect you to clear this balance?",
+   "latency_ms": 3546.941,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12058",
+      "customer_name": "Harish Menon",
+      "lender": "Sunrise Finance",
+      "amount_due": 41500,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My salary comes on the 22nd, so I will pay thirteen thousand on 22 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted down your promise to pay thirteen thousand rupees on December 22nd.",
+   "latency_ms": 3342.244,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-22",
+      "amount": 13000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12058",
+      "amount": 13000,
+      "date": "2026-12-22"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay thirteen thousand rupees on December 22, 2026. Have a great day!",
+   "latency_ms": 3600.903,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 13000,
+      "date": "2026-12-22"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12058",
+      "amount": 13000,
+      "date": "2026-12-22"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a8-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:23:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Omkar Joshi?",
+   "latency_ms": 13.917,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan bolo, Omkar hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Joshi, your payment of 33,750 rupees for your Sunrise Finance loan was due on December 1st, so when can we expect the payment?",
+   "latency_ms": 4387.039,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "customer_name": "Omkar Joshi",
+      "lender": "Sunrise Finance",
+      "amount_due": 33750,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bonus aane wala hai, 4 January ko unnees hazaar pakka.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Bonus aane wala hai, 4 January ko untees hazaar pakka."
+  },
+  {
+   "speaker": "bot",
+   "text": "Got it, I've noted your promise to pay 23,000 rupees on January 4th.",
+   "latency_ms": 3281.829,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-04",
+      "amount": 23000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "amount": 23000,
+      "date": "2027-01-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 23,000 rupees on January 4th, Mr. Joshi.",
+   "latency_ms": 2972.474,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-04",
+      "amount": 23000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "amount": 23000,
+      "date": "2027-01-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 2805.691,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise recorded"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise recorded"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

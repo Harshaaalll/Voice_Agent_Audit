@@ -1,0 +1,132 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a7-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:52:35+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Shabnam Qureshi?",
+   "latency_ms": 34.344,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji haan, Shabnam baat kar rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Shabnam Qureshi are as follows: Loan ID - SF-LN-12249, Lender - Sunrise Finance, Amount Due - Rs. 63,200, Due Date - 2026-12-04. Would you like to proceed with the payment?",
+   "latency_ms": 77609.031,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "name": "Shabnam Qureshi"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12249",
+      "customer_name": "Shabnam Qureshi",
+      "lender": "Sunrise Finance",
+      "amount_due": 63200,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Abhi itna hi ho payega, 23 December tak saat hazaar jama kar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Abhi itna hi ho payega, 23 December tak saath hazaar jama kar dungi."
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay Rs. 63,200 on 2026-12-23 has been recorded. Would you like to schedule a callback for later?",
+   "latency_ms": 56863.941,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 63200,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12249",
+      "amount": 63200,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay Rs. 63,200 on 2026-12-23 has been successfully recorded. Would you like to schedule a callback for later?",
+   "latency_ms": 78224.541,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 63200,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12249",
+      "amount": 63200,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been scheduled for 2026-12-23 at 23:00. Thank you for your cooperation. Have a great day!",
+   "latency_ms": 20810.619,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-23",
+      "time": "23:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-23",
+      "time": "23:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

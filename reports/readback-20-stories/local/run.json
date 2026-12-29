@@ -1,0 +1,13 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "started_at": "2026-12-29T04:07:13+05:30",
+ "settings": {
+  "address": "http://127.0.0.1:8091",
+  "timeout": 120.0,
+  "model": "qwen3:1.7b",
+  "bot_settings": "25fd73d8629ae21f",
+  "scenarios": "4cbef38bb0d8823f",
+  "caller": "readback-caller-v1 readback-v2 b25d9f86a952b608"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a5-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:16:32+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Ritika Bose?",
+   "latency_ms": 3.978,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Ritika speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Ritika Bose are as follows: Loan ID: SF-LN-12171, Customer Name: Ritika Bose, Lender: Sunrise Finance, Amount Due: 47300, Due Date: 2026-11-27. Would you like to proceed with the payment?",
+   "latency_ms": 10978.019,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12171",
+      "customer_name": "Ritika Bose",
+      "lender": "Sunrise Finance",
+      "amount_due": 47300,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I am transferring fourteen thousand rupees on 5 January, please record that.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I am transferring forty thousand rupees on 5 January, please record that."
+  },
+  {
+   "speaker": "bot",
+   "text": "The date provided is in the past. Please provide a valid date in the future.",
+   "latency_ms": 10576.167,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 40000,
+      "date": "2026-01-05"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date provided is in the past. Please provide a valid date in the future.",
+   "latency_ms": 12535.751,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 40000,
+      "date": "2026-01-05"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended successfully.",
+   "latency_ms": 11840.064,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

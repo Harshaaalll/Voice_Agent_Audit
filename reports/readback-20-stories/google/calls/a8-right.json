@@ -1,0 +1,169 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a8-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:30:52+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Omkar Joshi?",
+   "latency_ms": 8.336,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan bolo, Omkar hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Joshi, your payment of 33,750 Rupees was due on December 1st, so when can we expect you to clear this balance?",
+   "latency_ms": 4107.972,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "customer_name": "Omkar Joshi",
+      "lender": "Sunrise Finance",
+      "amount_due": 33750,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bonus aane wala hai, 4 January ko unnees hazaar pakka.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 19,000 Rupees on January 4th, but what about the remaining balance?",
+   "latency_ms": 3777.385,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 19000,
+      "date": "2027-01-04"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "amount": 19000,
+      "date": "2027-01-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 19,000 Rupees on January 4th.",
+   "latency_ms": 4970.64,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 19000,
+      "date": "2027-01-04"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "amount": 19000,
+      "date": "2027-01-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is there anything else I can help you with today?",
+   "latency_ms": 1839.473,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have successfully saved your promise to pay 19,000 Rupees on January 4th.",
+   "latency_ms": 3821.504,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-04",
+      "amount": 19000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12286",
+      "amount": 19000,
+      "date": "2027-01-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for your time, Mr. Joshi, have a great day!",
+   "latency_ms": 4321.71,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded and call ended"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded and call ended"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

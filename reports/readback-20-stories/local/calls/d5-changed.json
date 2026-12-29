@@ -1,0 +1,74 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d5-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:21:36+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sushma Tiwari?",
+   "latency_ms": 17.537,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan ji, main Sushma Tiwari.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan ji, main Sushma Tiwari. You said \"Haan ji, main Sushma Tiwari.\" Let me check if you want to make a payment promise. How much do you want to pay, and when will you pay?",
+   "latency_ms": 15921.15,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Pension aate hi, barah December ko \u20b99,300 bhar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Pension aate hi, terah December ko \u20b99,300 bhar dungi."
+  },
+  {
+   "speaker": "bot",
+   "text": "Okay, Sushma, I've recorded your promise to pay \u20b99,300 on December 8th and scheduled a callback for 15:00 on that day. Let me know if you need anything else. Have a great day!",
+   "latency_ms": 17398.9,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9300,
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12467",
+      "amount": 9300,
+      "date": "2026-12-08"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "15:00",
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

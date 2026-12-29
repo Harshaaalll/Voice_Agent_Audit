@@ -1,0 +1,159 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a6-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:20:16+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Mahesh Pawar?",
+   "latency_ms": 9.124,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main Mahesh Pawar bol raha hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mahesh ji, your EMI of Rs. 58,900 was due on November 30th, so when can we expect the payment?",
+   "latency_ms": 6794.43,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12204",
+      "customer_name": "Mahesh Pawar",
+      "lender": "Sunrise Finance",
+      "amount_due": 58900,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Main 19 December ko pachees hazaar de dunga.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Main 19 December ko pachaas hazaar de dunga."
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I have noted that you will pay 50,000 rupees on December 19th.",
+   "latency_ms": 5130.836,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 50000,
+      "date": "2026-12-19"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12204",
+      "amount": 50000,
+      "date": "2026-12-19"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nahi, maine pachees hazaar kaha tha.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I have updated your promise to pay 25,000 rupees on December 19th.",
+   "latency_ms": 3635.965,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-19",
+      "amount": 25000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12204",
+      "amount": 25000,
+      "date": "2026-12-19"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Mahesh ji, your promise for 25,000 rupees on December 19th has been recorded.",
+   "latency_ms": 4516.746,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-19",
+      "amount": 25000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12204",
+      "amount": 25000,
+      "date": "2026-12-19"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Great, your promise of 25,000 rupees on December 19th is recorded. Have a good day!",
+   "latency_ms": 4096.15,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-19",
+      "amount": 25000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12204",
+      "amount": 25000,
+      "date": "2026-12-19"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

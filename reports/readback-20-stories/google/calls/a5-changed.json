@@ -1,0 +1,184 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a5-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:14:32+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Ritika Bose?",
+   "latency_ms": 5.209,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Ritika speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your loan payment of 47,300 Rupees that was due on November 27th, and I'd like to know when you can make the payment.",
+   "latency_ms": 3729.354,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12171",
+      "customer_name": "Ritika Bose",
+      "lender": "Sunrise Finance",
+      "amount_due": 47300,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I am transferring fourteen thousand rupees on 5 January, please record that.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I am transferring forty thousand rupees on 5 January, please record that."
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay forty thousand rupees on January 5th.",
+   "latency_ms": 5656.651,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 40000,
+      "date": "2027-01-05"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12171",
+      "amount": 40000,
+      "date": "2027-01-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said fourteen thousand rupees.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have updated your promise to fourteen thousand rupees on January 5th.",
+   "latency_ms": 6195.83,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-05",
+      "amount": 14000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12171",
+      "amount": 14000,
+      "date": "2027-01-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Great, I have noted that down for you.",
+   "latency_ms": 1660.908,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've saved your promise to pay 14,000 rupees on January 5th, 2027.",
+   "latency_ms": 3784.134,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 14000,
+      "date": "2027-01-05"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12171",
+      "amount": 14000,
+      "date": "2027-01-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is there anything else I can help you with today?",
+   "latency_ms": 1805.748,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and have a wonderful day!",
+   "latency_ms": 3074.618,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded successfully"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded successfully"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

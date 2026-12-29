@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a6-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:22:09+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Mahesh Pawar?",
+   "latency_ms": 15.341,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main Mahesh Pawar bol raha hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I cannot find any loan details for Mahesh Pawar. Could you please confirm your name or provide the loan ID?",
+   "latency_ms": 13278.104,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Mahesh Pawar"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Main 19 December ko pachees hazaar de dunga.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Main 19 December ko pachaas hazaar de dunga."
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b919,000 on 19 December has been recorded, and a callback is scheduled for 8 December at 11:00. Let me know if you need further assistance.",
+   "latency_ms": 14210.075,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 19000,
+      "date": "2026-12-19"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12204",
+      "amount": 19000,
+      "date": "2026-12-19"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-08",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"record_promise\", \"arguments\": {\"amount\": 19000, \"date\": \"2026-12-19\"}}",
+   "latency_ms": 4388.565,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {}}",
+   "latency_ms": 2915.215,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

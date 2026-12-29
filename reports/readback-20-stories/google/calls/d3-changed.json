@@ -1,0 +1,117 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d3-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:29:06+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Prerna Sethi?",
+   "latency_ms": 5.682,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Prerna Sethi here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Prerna, I'm calling regarding your Sunrise Finance loan of 12,900 rupees that was due on November 28th. When can we expect this payment?",
+   "latency_ms": 3784.885,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12398",
+      "customer_name": "Prerna Sethi",
+      "lender": "Sunrise Finance",
+      "amount_due": 12900,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Please note \u20b912,900 from me on 17 January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Please note \u20b912,900 from me on 7 January."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted your payment of 12,900 rupees for January 7th, 2027.",
+   "latency_ms": 3628.445,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 12900,
+      "date": "2027-01-07"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12398",
+      "amount": 12900,
+      "date": "2027-01-07"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said 17 January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 12,900 rupees on January 17th, 2027.",
+   "latency_ms": 3118.84,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-17",
+      "amount": 12900
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12398",
+      "amount": 12900,
+      "date": "2027-01-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Prerna, have a great day!",
+   "latency_ms": 1766.849,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

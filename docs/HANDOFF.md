@@ -28,8 +28,11 @@ Read this first when starting a new coding-agent session on this repo.
    two bot models) and the agreement numbers. Agents never fill in labels and never tell the user which bot made a chat. The key
    (`evals/judges/key-v1.json`) is not in git; a copy is in the backup folder next to the main checkout.
    While the user is labelling: never change the storage key, the chats or the site's address.
-   Next builds, chosen by the user on 2026-12-29, one at a time, design first: read-back test (`vaa test-readback`, design approved); p95 reply
-   time in the bot report and "stop asking a failing Gemini" on the site; interruption test; go-live checklist page; talk to the bot by voice.
+   Next builds, chosen by the user on 2026-12-29, one at a time, design first: read-back test (done, both real runs in
+   `reports/readback-20-stories/`; the approved Gemini run is used up); p95 reply time and "stop asking a failing Gemini" (done); interruption test
+   (D-028: part A done, now part B: runner hook and `vaa test-interrupt`; real run approved once, 40 calls per bot, laptop then Gemini); go-live
+   checklist page; talk to the bot by voice. Known flaw to fix in a next caller version: in the read-back test the customer stays silent when the
+   bot says a third value.
 4. A results page on the live site that uses only numbers from `reports/`.
 5. User action: delete the old Vercel project `voice-agent-audit` (not the `-y1g9` one).
 

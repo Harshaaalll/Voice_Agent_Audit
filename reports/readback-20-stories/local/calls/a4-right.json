@@ -1,0 +1,182 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a4-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T04:40:32+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Joel Fernandes?",
+   "latency_ms": 18.909,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Joel Fernandes here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Joel Fernandes are as follows: Loan ID - SF-LN-12137, Customer Name - Joel Fernandes, Lender - Sunrise Finance, Amount Due - 26700, Due Date - 2026-12-02. Would you like to proceed with the payment?",
+   "latency_ms": 36143.102,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "caller_name": "Joel Fernandes"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "customer_name": "Joel Fernandes",
+      "lender": "Sunrise Finance",
+      "amount_due": 26700,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Put me down for \u20b920,000, payable on 11 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b920,000 on 11 December has been recorded. Let me know if you need any further assistance.",
+   "latency_ms": 16035.744,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b920,000 on 11 December has been successfully recorded. Let me know if you need any further assistance.",
+   "latency_ms": 12603.664,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b920,000 on 11 December has been successfully recorded. Let me know if you need any further assistance.",
+   "latency_ms": 10678.147,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay \u20b920,000 on 11 December has been successfully recorded. Let me know if you need any further assistance.",
+   "latency_ms": 10299.07,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20000,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12137",
+      "amount": 20000,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended successfully. Have a great day!",
+   "latency_ms": 14227.407,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

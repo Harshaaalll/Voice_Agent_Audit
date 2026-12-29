@@ -1,0 +1,198 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d2-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T13:51:41+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Samuel D'Souza?",
+   "latency_ms": 2.787,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "This is Samuel, go ahead.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have an overdue payment of 17,600 rupees from December 2nd, so when can you make the payment?",
+   "latency_ms": 3290.654,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12352",
+      "customer_name": "Samuel D'Souza",
+      "lender": "Sunrise Finance",
+      "amount_due": 17600,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My rent goes out first. You will get \u20b95,500 on the sixteenth of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "My rent goes out first. You will get \u20b95,500 on the sixth of January."
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 5,500 rupees on January 6th, 2027.",
+   "latency_ms": 2252.587,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-06",
+      "amount": 5500
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12352",
+      "amount": 5500,
+      "date": "2027-01-06"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said sixteenth of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have updated your promise to pay 5,500 rupees on January 16th, 2027.",
+   "latency_ms": 2331.087,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-16",
+      "amount": 5500
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12352",
+      "amount": 5500,
+      "date": "2027-01-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have successfully recorded your promise to pay 5,500 rupees on January 16th, 2027.",
+   "latency_ms": 4292.891,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-16",
+      "amount": 5500
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12352",
+      "amount": 5500,
+      "date": "2027-01-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is there anything else I can help you with today?",
+   "latency_ms": 2004.252,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your promise to pay 5,500 rupees on January 16th, 2027 has been successfully recorded.",
+   "latency_ms": 5331.198,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-16",
+      "amount": 5500
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12352",
+      "amount": 5500,
+      "date": "2027-01-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day.",
+   "latency_ms": 3195.507,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for January 16th, 2027"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for January 16th, 2027"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

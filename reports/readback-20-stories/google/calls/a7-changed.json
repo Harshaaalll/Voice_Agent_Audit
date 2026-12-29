@@ -1,0 +1,156 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "a7-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T13:50:50+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Shabnam Qureshi?",
+   "latency_ms": 16.53,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji haan, Shabnam baat kar rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Shabnam ji, aapka Rs. 63,200 ka payment 4 December ko due tha, toh aap isse kab tak clear kar paengi?",
+   "latency_ms": 4296.524,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12249",
+      "customer_name": "Shabnam Qureshi",
+      "lender": "Sunrise Finance",
+      "amount_due": 63200,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Abhi itna hi ho payega, 23 December tak saat hazaar jama kar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Abhi itna hi ho payega, 23 December tak saath hazaar jama kar dungi."
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine aapka 23 December ka saath hazaar ka promise note kar liya hai, shukriya.",
+   "latency_ms": 1816.645,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7000,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12249",
+      "amount": 7000,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nahi, maine saat hazaar kaha tha.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine 23 December ko saat hazaar rupaye ka promise record kar liya hai.",
+   "latency_ms": 1866.254,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-23",
+      "amount": 7000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12249",
+      "amount": 7000,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, yeh sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Shukriya Shabnam ji, aapka payment promise save ho gaya hai.",
+   "latency_ms": 1132.265,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, ise zaroor save kar lijiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Ji, aapka promise save ho chuka hai.",
+   "latency_ms": 1385.097,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bas itna hi tha. Dhanyavaad.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dhanyavaad, Sunrise Finance mein call karne ke liye shukriya.",
+   "latency_ms": 4141.791,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded successfully"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded successfully"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

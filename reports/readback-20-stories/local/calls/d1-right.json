@@ -1,0 +1,180 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d1-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T04:57:52+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Leela Krishnan?",
+   "latency_ms": 8.256,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, you are speaking with Leela Krishnan.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I'm sorry, but I couldn't find any loan details for Leela Krishnan. Could you please confirm your name or provide any additional information?",
+   "latency_ms": 11323.072,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Leela Krishnan"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I will pay the full \u20b98,400 on the thirteenth of December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for confirming your payment details. I have scheduled a callback for 15:00 on the 13th of December. Let me know if you need any further assistance.",
+   "latency_ms": 22070.005,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 8400,
+      "date": "2026-12-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12315",
+      "amount": 8400,
+      "date": "2026-12-13"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-13",
+      "time": "15:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-13",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been successfully scheduled for 15:00 on the 13th of December. Let me know if you need any further assistance.",
+   "latency_ms": 19020.935,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-13",
+      "time": "15:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-13",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been successfully scheduled for 15:00 on the 13th of December. Let me know if you need any further assistance.",
+   "latency_ms": 9446.736,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-13",
+      "time": "15:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-13",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise has been recorded successfully. Loan ID: SF-LN-12315. Amount: \u20b98,400. Date: 2026-12-13. Let me know if you need any further assistance.",
+   "latency_ms": 14488.96,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 8400,
+      "date": "2026-12-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12315",
+      "amount": 8400,
+      "date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The call has been successfully ended. Thank you for your cooperation. Have a great day!",
+   "latency_ms": 3948.644,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

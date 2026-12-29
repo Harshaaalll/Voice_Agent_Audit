@@ -1,0 +1,145 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "d1-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T13:48:09+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Leela Krishnan?",
+   "latency_ms": 2.856,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, you are speaking with Leela Krishnan.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Leela, I'm calling about your pending loan payment of 8400 rupees which was due on December 1st. When can we expect that payment?",
+   "latency_ms": 2404.103,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12315",
+      "customer_name": "Leela Krishnan",
+      "lender": "Sunrise Finance",
+      "amount_due": 8400,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I will pay the full \u20b98,400 on the thirteenth of December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I will pay the full \u20b98,400 on the thirtieth of December."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that you'll pay 8400 rupees on December 30th.",
+   "latency_ms": 5989.79,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-30",
+      "amount": 8400
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12315",
+      "amount": 8400,
+      "date": "2026-12-30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said thirteenth of December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've updated your promise to pay 8400 rupees on December 13th.",
+   "latency_ms": 2615.635,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-13",
+      "amount": 8400
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12315",
+      "amount": 8400,
+      "date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 8400 rupees on December 13th.",
+   "latency_ms": 2233.838,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-13",
+      "amount": 8400
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-12315",
+      "amount": 8400,
+      "date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Leela, we'll look forward to your payment on December 13th. Have a great day!",
+   "latency_ms": 1222.377,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}
