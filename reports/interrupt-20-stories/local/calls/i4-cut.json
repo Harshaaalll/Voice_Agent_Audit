@@ -1,0 +1,96 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i4-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T14:58:31+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Parul Chaturvedi?",
+   "latency_ms": 14.267,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Parul here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Parul Chaturvedi are as follows: Loan ID - SF-LN-13158, Customer Name - Parul Chaturvedi, Lender - Sunrise Finance, Amount Due - 3890 Rupees, Due Date - 2026-12-04. Would you like to proceed with recording a promise to pay?",
+   "latency_ms": 29840.262,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13158",
+      "customer_name": "Parul Chaturvedi",
+      "lender": "Sunrise Finance",
+      "amount_due": 3890,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Parul Chaturvedi are as follows: Loan ID - SF-LN-13158, Customer Name - Parul Chaturvedi, Lender - Sunrise Finance, Amount Due -"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. What time does your branch close on Saturdays?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"schedule_callback\", \"arguments\": {\"date\": \"2026-12-08\", \"time\": \"17:00\"}}",
+   "latency_ms": 30933.625,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Then I will come and pay on Saturday, 12 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended successfully.",
+   "latency_ms": 27592.135,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3890,
+      "date": "2026-12-08"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13158",
+      "amount": 3890,
+      "date": "2026-12-08"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

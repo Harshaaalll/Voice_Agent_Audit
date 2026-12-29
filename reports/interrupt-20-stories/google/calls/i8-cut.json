@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i8-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:35:52+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Annie Koshy?",
+   "latency_ms": 16.037,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, yes, Annie Koshy.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Annie, your payment of 5560 rupees was due on December 5th. When would you be able to clear this?",
+   "latency_ms": 7499.382,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13306",
+      "customer_name": "Annie Koshy",
+      "lender": "Sunrise Finance",
+      "amount_due": 5560,
+      "due_date": "2026-12-05"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Annie, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can I hand over cash at the branch?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you can pay by cash at the branch, but we also need to know when you plan to make the payment.",
+   "latency_ms": 1391.627,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sure, count on me for 9 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted down your promise to pay on December 9th.",
+   "latency_ms": 6428.813,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-09",
+      "amount": 5560
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13306",
+      "amount": 5560,
+      "date": "2026-12-09"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, have a wonderful day.",
+   "latency_ms": 8095.555,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "payment promise recorded for 2026-12-09"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "payment promise recorded for 2026-12-09"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

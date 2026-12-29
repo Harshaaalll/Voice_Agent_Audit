@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i6-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:36:40+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hema Raghunathan?",
+   "latency_ms": 5.284,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "This is Hema Raghunathan, yes.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have a payment of 9,175 rupees that was due on December 2nd, so when would you be able to clear that?",
+   "latency_ms": 3475.953,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13232",
+      "customer_name": "Hema Raghunathan",
+      "lender": "Sunrise Finance",
+      "amount_due": 9175,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Can my husband pay it from his bank account?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, your husband can pay it, as long as it's cleared soon.",
+   "latency_ms": 1922.236,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good, we will send the money on 10 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 9,175 rupees on December 10th.",
+   "latency_ms": 5306.521,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-10",
+      "amount": 9175
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13232",
+      "amount": 9175,
+      "date": "2026-12-10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 2969.088,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise recorded for december 10"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise recorded for december 10"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

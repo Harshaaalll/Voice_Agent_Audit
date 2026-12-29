@@ -1,0 +1,13 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "started_at": "2026-12-29T15:07:57+05:30",
+ "settings": {
+  "address": "http://127.0.0.1:8092",
+  "timeout": 120.0,
+  "model": "gemini:gemini-3.5-flash-lite",
+  "bot_settings": "25fd73d8629ae21f",
+  "scenarios": "17c5002af8a2e80a",
+  "caller": "interrupt-caller-v1 cutter-v1 readback-v2 60bcf0857bc9406e"
+ }
+}

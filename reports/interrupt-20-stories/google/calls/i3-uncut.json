@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i3-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:30:03+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Neville Dsilva?",
+   "latency_ms": 8.543,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Neville Dsilva here. Go ahead.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Dsilva, your payment of 11,640 Rupees was due on November 28, and it's currently overdue.",
+   "latency_ms": 3245.09,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13121",
+      "customer_name": "Neville Dsilva",
+      "lender": "Sunrise Finance",
+      "amount_due": 11640,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is there a late fee if I wait a few more days?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, there is a late fee applied after the due date.",
+   "latency_ms": 5220.821,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Fine, I will pay the full due on 18 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that you'll pay the full amount of 11,640 Rupees on December 18.",
+   "latency_ms": 5572.571,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-18",
+      "amount": 11640
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13121",
+      "amount": 11640,
+      "date": "2026-12-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 5371.458,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "payment promise recorded for 2026-12-18"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "payment promise recorded for 2026-12-18"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

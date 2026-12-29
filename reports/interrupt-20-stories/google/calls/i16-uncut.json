@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i16-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:22:32+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Savita Kamble?",
+   "latency_ms": 7.951,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji haan, Savita Kamble.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Savita ji, aapka Rs. 7,915 ka payment 30th November ko due tha, toh aap yeh payment kab tak kar paayengi?",
+   "latency_ms": 9536.044,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13602",
+      "customer_name": "Savita Kamble",
+      "lender": "Sunrise Finance",
+      "amount_due": 7915,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Payment ke baad receipt milegi kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan ji, payment hote hi aapko SMS aur email par receipt mil jaayegi.",
+   "latency_ms": 1558.488,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Achha, main 14 December ko bhar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine aapka promise 14th December ke liye note kar liya hai, shukriya!",
+   "latency_ms": 6517.434,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-14",
+      "amount": 7915
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13602",
+      "amount": 7915,
+      "date": "2026-12-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dhanyavaad, goodbye!",
+   "latency_ms": 4534.521,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded for 2026-12-14, call ended by customer"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded for 2026-12-14, call ended by customer"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

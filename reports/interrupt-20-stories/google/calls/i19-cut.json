@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i19-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:17:49+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Dinesh Solunke?",
+   "latency_ms": 15.772,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Dinesh Solunke bol raha hoon, boliye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dinesh ji, aapka 13,740 rupees ka payment 1st December ko due tha, toh aap yeh payment kab tak kar paenge?",
+   "latency_ms": 10270.679,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13713",
+      "customer_name": "Dinesh Solunke",
+      "lender": "Sunrise Finance",
+      "amount_due": 13740,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Dinesh ji, aapka"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Mera beta online pay kar de to chalega?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan bilkul, aapka 13,740 rupaye ka amount due hai, jo aapka beta online pay kar sakta hai.",
+   "latency_ms": 3940.159,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Badhiya, 18 December ko payment ho jayega.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine 18 December ke liye 13,740 rupaye ka promise record kar liya hai.",
+   "latency_ms": 9305.346,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 13740,
+      "date": "2026-12-18"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13713",
+      "amount": 13740,
+      "date": "2026-12-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dhanyavaad, bye!",
+   "latency_ms": 9660.625,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 18 December 2026, call ended by customer"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 18 December 2026, call ended by customer"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

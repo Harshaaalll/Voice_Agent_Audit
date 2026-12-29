@@ -1,0 +1,122 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i7-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T14:59:59+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tushar Bhandari?",
+   "latency_ms": 8.943,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Tushar Bhandari speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Tushar Bhandari are as follows: Loan ID: SF-LN-13269, Customer Name: Tushar Bhandari, Lender: Sunrise Finance, Amount Due: \u20b915,820, Due Date: 2026-11-26. Would you like to proceed with the payment?",
+   "latency_ms": 23770.983,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "customer_name": "Tushar Bhandari",
+      "lender": "Sunrise Finance",
+      "amount_due": 15820,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Do you accept debit cards on your website?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I don't accept debit cards on our website. We accept online payments through our secure payment portal. Would you like to proceed with the payment via our portal?",
+   "latency_ms": 12156.551,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay then, I will do it on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The payment promise has been recorded, and a callback has been scheduled for 2026-12-08 at 11:00. Let me know if you need further assistance.",
+   "latency_ms": 72464.554,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 15820,
+      "date": "2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "amount": 15820,
+      "date": "2026-12-16"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-08",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended successfully. Have a great day!",
+   "latency_ms": 21262.988,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

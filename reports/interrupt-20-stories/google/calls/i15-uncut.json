@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i15-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:34:34+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Chetan Rajput?",
+   "latency_ms": 16.159,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main Chetan Rajput bol raha hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Chetan ji, aapki 5,230 rupees ki payment 2nd December ko due thi, toh aap yeh payment kab tak kar denge?",
+   "latency_ms": 6167.518,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13565",
+      "customer_name": "Chetan Rajput",
+      "lender": "Sunrise Finance",
+      "amount_due": 5230,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Kya main UPI se pay kar sakta hoon?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Ji haan, aap UPI se payment kar sakte hain, aur bataiye aap yeh payment kab tak kar denge?",
+   "latency_ms": 1138.322,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, main 12 December ko pay kar dunga.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine aapka 12 December ka promise note kar liya hai, shukriya!",
+   "latency_ms": 5039.869,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 5230,
+      "date": "2026-12-12"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13565",
+      "amount": 5230,
+      "date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dhanyavaad, goodbye!",
+   "latency_ms": 7367.083,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-12 and call ended by customer"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-12 and call ended by customer"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

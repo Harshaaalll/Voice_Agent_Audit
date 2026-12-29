@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i17-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:28:31+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Gurpreet Dhillon?",
+   "latency_ms": 15.508,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan ji, Gurpreet bol raha hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Gurpreet ji, your payment of Rs. 19,460 was due on November 28, and it's currently pending.",
+   "latency_ms": 5094.922,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13639",
+      "customer_name": "Gurpreet Dhillon",
+      "lender": "Sunrise Finance",
+      "amount_due": 19460,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Late fee bhi lagegi kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan ji, late fees apply hoti hai overdue amount par.",
+   "latency_ms": 2079.704,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Chalo theek hai, 20 December ko de dunga.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I have noted your promise to pay Rs. 19,460 on December 20.",
+   "latency_ms": 2568.949,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-20",
+      "amount": 19460
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13639",
+      "amount": 19460,
+      "date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for speaking with me, goodbye!",
+   "latency_ms": 7112.363,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 2026-12-20"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

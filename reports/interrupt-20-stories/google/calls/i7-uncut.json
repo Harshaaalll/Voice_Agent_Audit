@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i7-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:32:58+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tushar Bhandari?",
+   "latency_ms": 136.957,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Tushar Bhandari speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Tushar, I'm calling about your pending loan payment of 15,820 rupees with Sunrise Finance which was due on November 26th. When can we expect this payment?",
+   "latency_ms": 4131.682,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "customer_name": "Tushar Bhandari",
+      "lender": "Sunrise Finance",
+      "amount_due": 15820,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Do you accept debit cards on your website?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you can pay using your debit card on our website.",
+   "latency_ms": 5167.0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay then, I will do it on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 15,820 rupees on December 16, 2026.",
+   "latency_ms": 5983.235,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-16",
+      "amount": 15820
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "amount": 15820,
+      "date": "2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Tushar, and thank you for your time today!",
+   "latency_ms": 3834.446,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 16, 2026. Call ended by customer."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 16, 2026. Call ended by customer."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

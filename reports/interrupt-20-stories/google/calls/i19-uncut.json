@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i19-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:14:48+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Dinesh Solunke?",
+   "latency_ms": 16.226,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Dinesh Solunke bol raha hoon, boliye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Dinesh ji, aapka 13,740 rupees ka payment 1st December ko due tha, toh aap yeh payment kab tak kar payenge?",
+   "latency_ms": 5772.74,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13713",
+      "customer_name": "Dinesh Solunke",
+      "lender": "Sunrise Finance",
+      "amount_due": 13740,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Mera beta online pay kar de to chalega?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan bilkul, aapka beta online pay kar sakta hai, aur aap bataiye yeh payment aap kis date tak kar denge?",
+   "latency_ms": 6342.711,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Badhiya, 18 December ko payment ho jayega.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine 18 December ki promise note kar li hai, dhanyawad.",
+   "latency_ms": 7200.721,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 13740,
+      "date": "2026-12-18"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13713",
+      "amount": 13740,
+      "date": "2026-12-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Sunrise Finance me call karne ke liye shukriya, namaste!",
+   "latency_ms": 2328.141,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay on 2026-12-18 recorded, call ended by customer"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay on 2026-12-18 recorded, call ended by customer"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

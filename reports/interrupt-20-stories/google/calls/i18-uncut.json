@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i18-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:07:57+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rukhsar Alam?",
+   "latency_ms": 3.614,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main hi Rukhsar Alam hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Rukhsar ji, your payment of 4,685 rupees was due on December 4th, so when can you make this payment?",
+   "latency_ms": 3715.224,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13676",
+      "customer_name": "Rukhsar Alam",
+      "lender": "Sunrise Finance",
+      "amount_due": 4685,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Aapki branch Sunday ko khuli rehti hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "No, our branches are closed on Sundays, but you can make your payment online anytime.",
+   "latency_ms": 2265.281,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, main 11 December ko payment kar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I have noted that you will pay 4,685 rupees on December 11th.",
+   "latency_ms": 8718.516,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4685,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13676",
+      "amount": 4685,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and thank you for speaking with Sunrise Finance!",
+   "latency_ms": 5649.061,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

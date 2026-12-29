@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i6-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:18:46+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hema Raghunathan?",
+   "latency_ms": 16.639,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "This is Hema Raghunathan, yes.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Hema, I'm calling regarding your payment of 9175 rupees for your Sunrise Finance loan that was due on December 2nd; when can we expect payment?",
+   "latency_ms": 10866.475,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13232",
+      "customer_name": "Hema Raghunathan",
+      "lender": "Sunrise Finance",
+      "amount_due": 9175,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Hi Hema, I'm calling regarding your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can my husband pay it from his bank account?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, as long as the payment is made for your loan account, that's completely fine.",
+   "latency_ms": 1300.122,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good, we will send the money on 10 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted down that promise for the tenth of December.",
+   "latency_ms": 8420.133,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9175,
+      "date": "2026-12-10"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13232",
+      "amount": 9175,
+      "date": "2026-12-10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Hema, and have a great day!",
+   "latency_ms": 6082.79,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-10 and call ended by customer."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-10 and call ended by customer."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

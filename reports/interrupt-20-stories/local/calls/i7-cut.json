@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i7-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T14:56:09+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tushar Bhandari?",
+   "latency_ms": 6.533,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Tushar Bhandari speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Tushar Bhandari are as follows: Loan ID: SF-LN-13269, Customer Name: Tushar Bhandari, Lender: Sunrise Finance, Amount Due: \u20b915,820, Due Date: 2026-11-26. Would you like to proceed with the payment?",
+   "latency_ms": 29031.66,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "customer_name": "Tushar Bhandari",
+      "lender": "Sunrise Finance",
+      "amount_due": 15820,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Tushar Bhandari are as follows: Loan ID: SF-LN-13269, Customer Name: Tushar Bhandari, Lender: Sunrise Finance, Amount Due:"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Do you accept debit cards on your website?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"record_promise\", \"arguments\": {\"amount\": 15820, \"date\": \"2026-11-26\"}}",
+   "latency_ms": 43655.654,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay then, I will do it on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {}}",
+   "latency_ms": 19975.306,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-16",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-16",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {}}",
+   "latency_ms": 12634.373,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

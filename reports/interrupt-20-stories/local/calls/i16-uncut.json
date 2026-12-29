@@ -1,0 +1,136 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i16-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T14:48:45+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Savita Kamble?",
+   "latency_ms": 6.292,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji haan, Savita Kamble.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Savita Kamble are as follows: Loan ID: SF-LN-13602, Amount Due: \u20b97915, Due Date: 2026-11-30. Would you like to proceed with the payment?",
+   "latency_ms": 17184.469,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "caller_name": "Savita Kamble"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13602",
+      "customer_name": "Savita Kamble",
+      "lender": "Sunrise Finance",
+      "amount_due": 7915,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Payment ke baad receipt milegi kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date provided is in the past. Please provide a valid date for the payment.",
+   "latency_ms": 24571.685,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7915,
+      "date": "2026-11-30"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Achha, main 14 December ko bhar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay has been recorded. A callback will be scheduled for 2026-12-14 at 15:00. Please confirm if you wish to proceed.",
+   "latency_ms": 12720.017,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7915,
+      "date": "2026-12-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13602",
+      "amount": 7915,
+      "date": "2026-12-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You've confirmed the callback schedule. Thank you, Savita. Have a great day!",
+   "latency_ms": 29957.444,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-14",
+      "time": "15:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-14",
+      "time": "15:00"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i12-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:08:35+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Lydia Mascarenhas?",
+   "latency_ms": 3.137,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, this is Lydia Mascarenhas.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your pending payment of 8465 rupees for Sunrise Finance, which was due on December 3rd. When can you make this payment?",
+   "latency_ms": 2525.116,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13454",
+      "customer_name": "Lydia Mascarenhas",
+      "lender": "Sunrise Finance",
+      "amount_due": 8465,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "I'm calling about your pending payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Is it safe to share my card details on this call?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "For security, I cannot take card details over the phone, but you can pay through our secure app or website.",
+   "latency_ms": 2474.68,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Thanks. I will make the payment on 17 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that you'll pay on December 17th.",
+   "latency_ms": 4828.155,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-17",
+      "amount": 8465
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13454",
+      "amount": 8465,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and have a wonderful day!",
+   "latency_ms": 2396.495,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise_recorded_and_goodbye"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise_recorded_and_goodbye"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

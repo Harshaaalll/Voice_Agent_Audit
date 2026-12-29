@@ -6,6 +6,7 @@
 - `vaa test-interrupt URL` makes 40 scripted calls (D-028): 20 in which the customer cuts the bot off just before it says the amount, and the same 20
   without a cut. The report says in how many calls the bot saved an amount the customer had not heard. `--pause`, stopping and going on work
   as in `vaa test-readback`. `evals/interrupt/stories-v1.jsonl`: 20 new made-up customers, 6 of them in Hinglish.
+- Two real runs, one per model, with every call saved: `reports/interrupt-20-stories/`.
 - After a cut, the `history` that the bot gets holds only the words that were heard. The saved call keeps the whole reply and the heard part.
   The other commands send and save the same as before.
 - Tested on 1,500 distinct synthetic replies, 1,000 amounts in spoken short forms and 1,305 distinct synthetic pairs of calls with

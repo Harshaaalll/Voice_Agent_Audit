@@ -1,0 +1,61 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i18-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T15:06:07+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rukhsar Alam?",
+   "latency_ms": 6.872,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main hi Rukhsar Alam hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan, main hi Rukhsar Alam hoon. You are Rukhsar Alam. Call lookup_account.",
+   "latency_ms": 3985.04,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is mahine kitna bharna hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is mahine kitna bharna hai? You mentioned how much you want to pay. Call record_promise.",
+   "latency_ms": 3750.805,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is mahine kitna bharna hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is mahine kitna bharna hai? You mentioned how much you want to pay. Call record_promise.",
+   "latency_ms": 4443.55,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

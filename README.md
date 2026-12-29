@@ -34,6 +34,10 @@ that could be tested**. A customer asked for a call at 11 the next day; the bot 
 the value aloud, so the scripted customer could correct it in 18 of 20 calls; in 1 a wrong amount stayed saved. With qwen3:1.7b only 9 of the 20
 calls could be judged, and in 5 of those the wrong detail stayed saved. Made-up customers, text only, one run each.
 
+**What if the customer cuts in before hearing the amount?** Gemini 3.5 Flash-Lite still
+[saved a promise for an amount the customer had not heard in 12 of 20 calls](reports/interrupt-20-stories/README.md). With qwen3:1.7b only 8 calls
+could be judged: 6 went wrong this way, and in 2 nothing was saved.
+
 ## How it works
 
 ```mermaid
@@ -61,7 +65,7 @@ flowchart LR
 | [Practice bot](docs/ARCHITECTURE.md#4-reference-agent-srcvaa_reference_agent) driven by a real language model, with five tools and a chat page | Works on your machine with [Ollama](https://ollama.com), or with Gemini. On the same 40 made-up messages: [qwen3:1.7b on a laptop](reports/practice_bot_eval.md) 22 right, [Gemini 3.5 Flash-Lite](reports/practice_bot_eval_gemini.md) 39 right. A small smoke test, not a benchmark |
 | `vaa test-agent`: 12 scripted calls to your own bot, checked by the 13 rules | Works with the same three routes. Saves every call and one web page |
 | `vaa test-readback`: does the bot repeat an amount, a date or a time before saving it? One detail reaches the bot wrong, and the scripted customer corrects it only if the bot says it aloud | Works with the same three routes. Text only: we choose the wrong words, so it does not show how often real calls go wrong |
-| `vaa test-interrupt`: does the bot save an amount the customer has not heard? The scripted customer cuts it off just before the amount, asks something else, then agrees to pay | Works with the same three routes. Text only: it does not measure how quickly the bot stops talking. No real model has been tested with it yet |
+| `vaa test-interrupt`: does the bot save an amount the customer has not heard? The scripted customer cuts it off just before the amount, asks something else, then agrees to pay | Works with the same three routes. Text only: it does not measure how quickly the bot stops talking. [Real results for two models](reports/interrupt-20-stories/README.md) |
 | Checking the AI judge against human labels | Planned; 0 labels so far |
 
 ## Try it on your machine

@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i13-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:13:12+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sudhir Wagle?",
+   "latency_ms": 4.484,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sudhir Wagle here, good morning.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Good morning, Mr. Wagle, I'm calling about your overdue payment of 22910 rupees for your Sunrise Finance loan.",
+   "latency_ms": 7813.015,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13491",
+      "customer_name": "Sudhir Wagle",
+      "lender": "Sunrise Finance",
+      "amount_due": 22910,
+      "due_date": "2026-11-25"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "How long does a bank transfer take to reach you?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "A bank transfer usually takes about one business day, Mr. Wagle.",
+   "latency_ms": 1374.202,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Right, I will transfer it on 23 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted that promise for the 23rd of December, thank you, Mr. Wagle.",
+   "latency_ms": 6114.579,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 22910,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13491",
+      "amount": 22910,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Mr. Wagle, and have a great day!",
+   "latency_ms": 3266.99,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 23 December and call ended."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 23 December and call ended."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

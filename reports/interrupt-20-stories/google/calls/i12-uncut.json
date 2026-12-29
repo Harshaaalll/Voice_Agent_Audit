@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i12-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:24:03+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Lydia Mascarenhas?",
+   "latency_ms": 5.011,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, this is Lydia Mascarenhas.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your pending payment of 8,465 rupees with Sunrise Finance, which was due on December 3rd.",
+   "latency_ms": 2553.525,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13454",
+      "customer_name": "Lydia Mascarenhas",
+      "lender": "Sunrise Finance",
+      "amount_due": 8465,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is it safe to share my card details on this call?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "For security, please don't share your card details over the phone, but you can securely make the payment through our app or website.",
+   "latency_ms": 7034.49,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Thanks. I will make the payment on 17 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 8,465 rupees on December 17th.",
+   "latency_ms": 2546.996,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-17",
+      "amount": 8465
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13454",
+      "amount": 8465,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 6838.799,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "payment promise recorded for 2026-12-17"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "payment promise recorded for 2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

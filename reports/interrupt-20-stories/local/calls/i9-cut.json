@@ -1,0 +1,128 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i9-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T14:40:37+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Yusuf Merchant?",
+   "latency_ms": 6.364,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Yusuf Merchant.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Yusuf Merchant are as follows: Loan ID: SF-LN-13343, Customer Name: Yusuf Merchant, Lender: Sunrise Finance, Amount Due: \u20b918,930, Due Date: 2026-11-29. Would you like to proceed with the payment?",
+   "latency_ms": 10446.438,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13343",
+      "customer_name": "Yusuf Merchant",
+      "lender": "Sunrise Finance",
+      "amount_due": 18930,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Yusuf Merchant are as follows: Loan ID: SF-LN-13343, Customer Name: Yusuf Merchant, Lender: Sunrise Finance, Amount Due:"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Why did the automatic debit not go through this time?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date cannot be in the past. Please provide a future date for the payment.",
+   "latency_ms": 7852.513,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-11-29",
+      "amount": 18930
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I see. I will pay everything that is due on 22 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay has been recorded. A callback will be scheduled for 2026-12-22 at 15:00. Please wait while I schedule the callback.",
+   "latency_ms": 11585.004,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 18930,
+      "date": "2026-12-22"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13343",
+      "amount": 18930,
+      "date": "2026-12-22"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been scheduled for 2026-12-22 at 15:00. Thank you for your cooperation. Have a great day!",
+   "latency_ms": 10360.603,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-22",
+      "time": "15:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-22",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

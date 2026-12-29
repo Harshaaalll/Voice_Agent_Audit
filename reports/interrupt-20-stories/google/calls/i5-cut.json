@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i5-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:37:54+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Zubin Contractor?",
+   "latency_ms": 17.948,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, you are talking to Zubin Contractor.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Zubin, I see you have an overdue payment of Rs 26,450 from November 30th; when can you make this payment?",
+   "latency_ms": 3036.139,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13195",
+      "customer_name": "Zubin Contractor",
+      "lender": "Sunrise Finance",
+      "amount_due": 26450,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Zubin, I see you have an overdue payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Does the missed instalment show on my credit report?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, missed payments are reported to credit bureaus, which can impact your credit score.",
+   "latency_ms": 1594.27,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I understand. I will settle it on 21 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted that you'll pay 26,450 rupees on 21 December.",
+   "latency_ms": 2608.538,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-21",
+      "amount": 26450
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13195",
+      "amount": 26450,
+      "date": "2026-12-21"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 8817.965,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded for 21 December 2026."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded for 21 December 2026."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

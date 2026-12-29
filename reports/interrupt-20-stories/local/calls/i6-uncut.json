@@ -1,0 +1,141 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i6-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T15:05:13+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hema Raghunathan?",
+   "latency_ms": 15.355,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "This is Hema Raghunathan, yes.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Hema Raghunathan are as follows: Loan ID: SF-LN-13232, Amount Due: \u20b99175, Due Date: 2026-12-02. Let me know if you need further assistance.",
+   "latency_ms": 12855.656,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "name": "Hema Raghunathan"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13232",
+      "customer_name": "Hema Raghunathan",
+      "lender": "Sunrise Finance",
+      "amount_due": 9175,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Can my husband pay it from his bank account?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date cannot be in the past. Please provide a valid date for payment.",
+   "latency_ms": 8419.385,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9175,
+      "date": "2026-12-02"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good, we will send the money on 10 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The payment promise has been recorded, and a callback has been scheduled for 10 December at 11:00. Let me know if there's anything else I can assist with.",
+   "latency_ms": 17102.77,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9175,
+      "date": "2026-12-10"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13232",
+      "amount": 9175,
+      "date": "2026-12-10"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "11:00",
+      "date": "2026-12-10"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-10",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {}}\n</tool_call>",
+   "latency_ms": 15512.254,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-10",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-10",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

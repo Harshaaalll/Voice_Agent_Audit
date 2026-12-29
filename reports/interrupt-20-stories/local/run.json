@@ -1,0 +1,13 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "started_at": "2026-12-29T14:25:28+05:30",
+ "settings": {
+  "address": "http://127.0.0.1:8091",
+  "timeout": 120.0,
+  "model": "qwen3:1.7b",
+  "bot_settings": "25fd73d8629ae21f",
+  "scenarios": "17c5002af8a2e80a",
+  "caller": "interrupt-caller-v1 cutter-v1 readback-v2 60bcf0857bc9406e"
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i13-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:11:12+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sudhir Wagle?",
+   "latency_ms": 3.069,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sudhir Wagle here, good morning.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Good morning, Mr. Wagle, I'm calling about your Sunrise Finance loan of 22,910 rupees that was due on November 25th; when can we expect your payment?",
+   "latency_ms": 4183.213,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13491",
+      "customer_name": "Sudhir Wagle",
+      "lender": "Sunrise Finance",
+      "amount_due": 22910,
+      "due_date": "2026-11-25"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Good morning, Mr. Wagle, I'm calling about your Sunrise Finance loan of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. How long does a bank transfer take to reach you?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Bank transfers usually take about one to two business days to reflect in our account.",
+   "latency_ms": 3958.14,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Right, I will transfer it on 23 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that you will pay 22910 rupees on 23 December.",
+   "latency_ms": 3141.497,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-23",
+      "amount": 22910
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13491",
+      "amount": 22910,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Mr. Wagle, and have a great day!",
+   "latency_ms": 2509.265,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

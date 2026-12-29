@@ -1,0 +1,74 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i8-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:04:46+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Annie Koshy?",
+   "latency_ms": 6.095,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, yes, Annie Koshy.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Annie Koshy are as follows: Loan ID: SF-LN-13306, Customer Name: Annie Koshy, Lender: Sunrise Finance, Amount Due: \u20b95560, Due Date: 2026-12-05. Would you like to proceed with the payment?",
+   "latency_ms": 13997.001,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "caller_name": "Annie Koshy"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13306",
+      "customer_name": "Annie Koshy",
+      "lender": "Sunrise Finance",
+      "amount_due": 5560,
+      "due_date": "2026-12-05"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Annie Koshy are as follows: Loan ID: SF-LN-13306, Customer Name: Annie Koshy, Lender: Sunrise Finance, Amount Due:"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can I hand over cash at the branch?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for the transfer. I'll arrange the cash at the branch for Annie Koshy. Have a great day!",
+   "latency_ms": 12685.632,
+   "tool_calls": [
+    {
+     "name": "transfer_to_human",
+     "args": {
+      "reason": "Hand over cash at the branch"
+     },
+     "result": {
+      "ok": true,
+      "reason": "Hand over cash at the branch"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

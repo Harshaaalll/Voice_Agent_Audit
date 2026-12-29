@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i11-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:19:37+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Pranav Hegde?",
+   "latency_ms": 16.063,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Pranav speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Pranav, your payment of 31,275 rupees was due on November 27th, and we haven't received it yet.",
+   "latency_ms": 11384.691,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13417",
+      "customer_name": "Pranav Hegde",
+      "lender": "Sunrise Finance",
+      "amount_due": 31275,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Pranav, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can I change my due date for the coming months?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can certainly help you discuss that or connect you with someone who can assist with changing your due date.",
+   "latency_ms": 1832.217,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay. For now I promise to pay on 28 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted that promise for 28 December 2026.",
+   "latency_ms": 2492.003,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-28",
+      "amount": 31275
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13417",
+      "amount": 31275,
+      "date": "2026-12-28"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 3346.775,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded and call ended by customer"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded and call ended by customer"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

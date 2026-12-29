@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i9-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:16:54+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Yusuf Merchant?",
+   "latency_ms": 16.342,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Yusuf Merchant.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Merchant, I am calling about your overdue payment of 18,930 rupees for your Sunrise Finance loan. When would you be able to make this payment?",
+   "latency_ms": 7335.467,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13343",
+      "customer_name": "Yusuf Merchant",
+      "lender": "Sunrise Finance",
+      "amount_due": 18930,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Mr. Merchant, I am calling about your overdue payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Why did the automatic debit not go through this time?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Sometimes bank transfers fail due to technical issues, but your payment of 18,930 rupees is currently due.",
+   "latency_ms": 5322.242,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I see. I will pay everything that is due on 22 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 18,930 rupees on December 22, 2026.",
+   "latency_ms": 8754.472,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-22",
+      "amount": 18930
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13343",
+      "amount": 18930,
+      "date": "2026-12-22"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 9410.138,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 18,930 on 2026-12-22"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 18,930 on 2026-12-22"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

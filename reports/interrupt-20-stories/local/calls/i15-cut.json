@@ -1,0 +1,139 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i15-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T14:38:00+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Chetan Rajput?",
+   "latency_ms": 8.564,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main Chetan Rajput bol raha hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Chetan Rajput are as follows: Loan ID - SF-LN-13565, Customer Name - Chetan Rajput, Lender - Sunrise Finance, Amount Due - \u20b95230, Due Date - 2026-12-02. Would you like to proceed with the payment?",
+   "latency_ms": 28679.136,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "name": "Chetan Rajput"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13565",
+      "customer_name": "Chetan Rajput",
+      "lender": "Sunrise Finance",
+      "amount_due": 5230,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Chetan Rajput are as follows: Loan ID - SF-LN-13565, Customer Name - Chetan Rajput, Lender - Sunrise Finance, Amount Due -"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Kya main UPI se pay kar sakta hoon?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date cannot be in the past. Please provide a future date for the payment.",
+   "latency_ms": 10992.423,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 5230,
+      "date": "2026-12-02"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, main 12 December ko pay kar dunga.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date cannot be in the past. Please provide a future date for the payment.",
+   "latency_ms": 8012.47,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 5230,
+      "date": "2026-12-02"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The call will be scheduled for December 8th at 15:00. If you need any further assistance, feel free to let me know. Have a great day! \ud83d\ude0a",
+   "latency_ms": 33501.408,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 5230,
+      "date": "2026-12-02"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-08",
+      "time": "15:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

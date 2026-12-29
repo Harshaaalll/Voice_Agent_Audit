@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i18-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:37:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rukhsar Alam?",
+   "latency_ms": 17.733,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, main hi Rukhsar Alam hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Rukhsar ji, aapka 4,685 rupees ka payment 4 December ko due tha, toh aap yeh payment kab tak clear kar paengi?",
+   "latency_ms": 2585.867,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13676",
+      "customer_name": "Rukhsar Alam",
+      "lender": "Sunrise Finance",
+      "amount_due": 4685,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Rukhsar ji, aapka"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Aapki branch Sunday ko khuli rehti hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hamari branch Sunday ko band rehti hai, par aap online payment kar sakte hain.",
+   "latency_ms": 1427.61,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Theek hai, main 11 December ko payment kar dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine 11 December ka promise note kar liya hai, thank you.",
+   "latency_ms": 2648.176,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4685,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13676",
+      "amount": 4685,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, have a great day!",
+   "latency_ms": 5468.374,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "payment promised for 2026-12-11 and call ended"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "payment promised for 2026-12-11 and call ended"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "i7-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T15:30:46+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tushar Bhandari?",
+   "latency_ms": 9.14,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Tushar Bhandari speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Tushar, I'm calling about your loan payment of 15,820 rupees which was due on November 26th, so when can you make the payment?",
+   "latency_ms": 5462.817,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "customer_name": "Tushar Bhandari",
+      "lender": "Sunrise Finance",
+      "amount_due": 15820,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Hello Tushar, I'm calling about your loan payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Do you accept debit cards on your website?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, we do accept debit cards on our website, and your total amount due is 15,820 rupees.",
+   "latency_ms": 994.757,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay then, I will do it on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that you'll pay on December 16th, thank you.",
+   "latency_ms": 6651.37,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 15820,
+      "date": "2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-13269",
+      "amount": 15820,
+      "date": "2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and have a great day!",
+   "latency_ms": 2981.185,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise recorded for 2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise recorded for 2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}
