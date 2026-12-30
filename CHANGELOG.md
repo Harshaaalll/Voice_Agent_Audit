@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Go-live checklist on the website
+- New page `/checklist`: 12 questions before a phone bot calls real people, each with a link to our test for it or "Only you can check this". It counts
+  answers and gives no verdict. Answers stay in the browser, and the page says so when they cannot be saved. Tested on 1,500 distinct synthetic answer states.
+
 ### A practice bot that checks before saving, and new stories to measure it
 - `python -m vaa_reference_agent --model NAME --check-first` (or `AGENT_CHECK_FIRST=1`) changes one rule of the bot's instructions (D-029): say the
   amount and the date, ask if that is right, and save the promise only after a yes. Off by default; then the instructions, the

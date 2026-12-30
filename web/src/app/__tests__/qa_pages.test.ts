@@ -1,4 +1,4 @@
-// Tester's checks for the eight-page site, written from the spec (R3-R5, C1-C7), not from the builder's code.
+// Tester's checks for the site's pages, written from the spec (R3-R5, C1-C7), not from the builder's code.
 import { describe, expect, it } from 'vitest'
 import { resolveUrl } from '../routes'
 import { clickTarget } from '../navigation'
@@ -7,7 +7,7 @@ import { RULES } from '../../content/rules'
 import { CHECK_THRESHOLDS, PERSONAS, SEED_SCENARIOS, defaultBotConfig, runSuite } from '../../engine'
 
 // ---------- an independent resolver: split into segments, look the page up by name ----------
-const NAMES = ['how-it-works', 'callers', 'rules', 'test-studio', 'bot-studio', 'monitor', 'connect']
+const NAMES = ['how-it-works', 'callers', 'rules', 'checklist', 'test-studio', 'bot-studio', 'monitor', 'connect']
 const LEGACY = new Map([['', '/'], ['studio', '/test-studio'], ['bot', '/bot-studio'], ['monitor', '/monitor']])
 
 function decodeStrict(s: string): string | null {
@@ -84,7 +84,7 @@ describe('resolver against an independent oracle', () => {
     // the mix is not lopsided: every page and the not-found answer are all well represented
     const by = new Map<string | null, number>()
     for (const c of CASES) by.set(oracle(...c).path, (by.get(oracle(...c).path) ?? 0) + 1)
-    expect(by.size).toBe(9)
+    expect(by.size).toBe(10)
     for (const [p, n] of by) expect(n, String(p)).toBeGreaterThanOrEqual(20)
   })
   it('a click never yields an address outside the table, whatever the href', () => {

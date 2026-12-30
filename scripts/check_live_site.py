@@ -62,6 +62,7 @@ ROUTES = (
     _page("/how-it-works", "How it works · Voice Agent Audit"),
     _page("/callers", "AI callers · Voice Agent Audit"),
     _page("/rules", "Rules · Voice Agent Audit"),
+    _page("/checklist", "Go-live checklist · Voice Agent Audit"),
     _page("/test-studio", "Test Studio · Voice Agent Audit"),
     _page("/bot-studio", "Bot Studio · Voice Agent Audit"),
     _page("/monitor", "Monitor · Voice Agent Audit"),

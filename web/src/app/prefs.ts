@@ -51,8 +51,8 @@ export const setTourDone = () => write(KEYS.tourDone, '1')
 export const savedReduceMotion = () => read(KEYS.reduceMotion) === '1'
 export const saveReduceMotion = (on: boolean) => write(KEYS.reduceMotion, on ? '1' : null)
 
-// ---------- the answers of the labelling page ----------
-// Not preferences: here the page must know when something could not be read or saved. `clearSavedData` leaves them alone.
+// ---------- the answers of the labelling page and of the go-live checklist ----------
+// Not preferences: here a page must know when something could not be read or saved. `clearSavedData` leaves them alone.
 
 /** Null when nothing is saved. Throws when the browser blocks storage. */
 export function readKept(key: string): string | null {

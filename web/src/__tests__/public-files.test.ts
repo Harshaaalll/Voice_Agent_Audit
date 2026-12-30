@@ -43,7 +43,7 @@ describe('robots.txt and sitemap.xml', () => {
   })
   it('sitemap lists only real, crawlable pages (no hash routes)', () => {
     const locs = [...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-    const pages = ['/', '/how-it-works', '/callers', '/rules', '/test-studio', '/bot-studio', '/monitor', '/connect', '/privacy.html']
+    const pages = ['/', '/how-it-works', '/callers', '/rules', '/checklist', '/test-studio', '/bot-studio', '/monitor', '/connect', '/privacy.html']
     expect(locs).toEqual(pages.map((p) => SITE + p))
     expect(locs.some((l) => l!.includes('#'))).toBe(false)
   })
@@ -61,6 +61,12 @@ describe('privacy.html matches the code', () => {
     expect(keys.match(/'vaa\.\w+'/g)).toEqual(["'vaa.theme'", "'vaa.tourDone'", "'vaa.reduceMotion'"])
     expect(p).toMatch(/three small preferences/)
     for (const what of ['theme', 'guided tour', 'reduce-motion']) expect(p).toContain(what)
+  })
+  it('names the other two things that are kept: the checklist answers and the labels', () => {
+    const keepers = Object.entries(sources).filter(([f, s]) => /\bkeep\b[^\n]*from '.*\/app\/prefs'/.test(s) && !f.endsWith('/app/prefs.ts')).map(([f]) => f.split('/').slice(-2).join('/'))
+    expect(keepers.sort()).toEqual(['checklist/store.ts', 'label/store.ts'])
+    expect(p).toContain('Your answers on the Go-live checklist')
+    expect(p).toContain('labelling made-up calls')
   })
   it('no cookies, no analytics, and the only network call is Google Gemini', () => {
     expect(all).not.toMatch(/document\.cookie|sendBeacon|XMLHttpRequest|gtag\(|google-analytics|plausible|posthog|sentry/i)

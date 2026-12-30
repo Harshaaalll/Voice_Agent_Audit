@@ -1,0 +1,28 @@
+/* The go-live checklist: rows with thin dividers, like the guide pages. */
+.check-sum { max-width: 72ch; margin-bottom: var(--sp-8); padding: var(--sp-4); border: 1px solid var(--border-strong); border-radius: var(--r-md); }
+.check-sum > * + * { margin-top: var(--sp-2); }
+.check-sum .pill { margin-top: var(--sp-3); }
+.check-count { font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.check-item { min-width: 0; margin: 0; padding: var(--sp-4) 0; border: 0; border-bottom: 1px solid var(--border);
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--sp-1) var(--sp-8); align-items: start; }
+/* floated: a normal legend takes no part in the grid */
+.check-item legend { float: left; padding: 0; font-weight: 600; }
+.check-how { color: var(--text-muted); font-size: var(--fs-sm); max-width: 70ch; }
+.check-how a { display: inline-block; padding: var(--sp-1) 0; }
+
+.check-options { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.check-options label { position: relative; display: block; cursor: pointer; }
+.check-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.check-options span { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 46px; padding: 0 4px; font-size: 15px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-md); }
+.check-options label:hover span { border-color: var(--accent); }
+.check-options input:checked + span { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); font-weight: 600; }
+.check-options input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check-options i { display: none; font-style: normal; }
+.check-options input:checked + span i { display: inline; }
+
+@media (max-width: 767px) {
+  .check-item { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .check-options { grid-column: auto; grid-row: auto; }
+}

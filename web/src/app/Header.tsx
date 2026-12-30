@@ -66,8 +66,7 @@ export function Header(props: {
         <nav className="nav" aria-label="Main">
           {ROUTES.map((l) => (
             <a key={l.id} {...link(l)} aria-label={l.label}>
-              <span className="nav-full">{l.label}</span>
-              <span className="nav-short">{l.short}</span>
+              {l.short}
               {props.route === l.id && <motion.span layoutId="nav-underline" className="nav-underline" transition={spring} />}
             </a>
           ))}

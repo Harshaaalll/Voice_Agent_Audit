@@ -10,6 +10,7 @@ const PAGES: [route: Route, path: string][] = [
   ['how', '/how-it-works'],
   ['callers', '/callers'],
   ['rules', '/rules'],
+  ['checklist', '/checklist'],
   ['studio', '/test-studio'],
   ['bot', '/bot-studio'],
   ['monitor', '/monitor'],
@@ -172,9 +173,9 @@ describe('URL resolver, seeded cases', () => {
 })
 
 describe('the page table', () => {
-  it('holds exactly the eight pages, each with its own words', () => {
+  it('holds exactly the nine pages, each with its own words', () => {
     expect(ROUTES.map((r) => [r.id, r.path])).toEqual(PAGES)
-    for (const key of ['path', 'id', 'label', 'short', 'title', 'description'] as const) expect(new Set(ROUTES.map((r) => r[key])).size, key).toBe(8)
+    for (const key of ['path', 'id', 'label', 'short', 'title', 'description'] as const) expect(new Set(ROUTES.map((r) => r[key])).size, key).toBe(9)
     for (const r of ROUTES) expect(titleFor(r.id)).toBe(r.title)
   })
   it('matchPath is the same mapping the build and preview server use', () => {

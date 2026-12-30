@@ -10,7 +10,7 @@ const go = (href: string, click = {}, more = {}) => clickTarget({ ...plain, ...c
 
 describe('link clicks', () => {
   it('a plain click on a known page stays in the app', () => {
-    for (const p of ['/', '/how-it-works', '/callers', '/rules', '/test-studio', '/bot-studio', '/monitor', '/connect']) expect(go(p), p).toBe(p)
+    for (const p of ['/', '/how-it-works', '/callers', '/rules', '/checklist', '/test-studio', '/bot-studio', '/monitor', '/connect']) expect(go(p), p).toBe(p)
     expect(go('/rules/')).toBe('/rules')
     expect(go('rules')).toBe('/rules')
     expect(go('/monitor', {}, { target: '_self' })).toBe('/monitor')

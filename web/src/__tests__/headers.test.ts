@@ -98,7 +98,7 @@ describe('vercel.json', () => {
 describe('the built pages', () => {
   it('are all looked at', () => {
     expect(Object.keys(pages).sort()).toEqual(
-      ['404.html', 'privacy.html', 'index.html', ...['how-it-works', 'callers', 'rules', 'test-studio', 'bot-studio', 'monitor', 'connect', 'label'].map((p) => `${p}/index.html`)].sort(),
+      ['404.html', 'privacy.html', 'index.html', ...['how-it-works', 'callers', 'rules', 'checklist', 'test-studio', 'bot-studio', 'monitor', 'connect', 'label'].map((p) => `${p}/index.html`)].sort(),
     )
   })
 

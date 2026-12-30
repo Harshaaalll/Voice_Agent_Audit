@@ -177,3 +177,15 @@ Written down before any call is made:
   stories that count in both runs.
 - What could get worse, shown next to it: calls with no promise saved, and uncut calls without the right promise at the end.
 - One run per version. A difference of a few calls can be chance, and we say so. A worse or equal result is published too.
+- Deviations, written down before any 'after' call: the laptop was short of memory and finished 9 of its first 40 calls, so Gemini went first. Google's
+  free limit was reached after 3 of the 40 'before' calls, so these runs are spread over more than one day. Rule, stories and measures are unchanged.
+
+## D-030 Voice: count real mishearings first, then a talking page on the laptop (2026-12-29)
+Debated by three seats; chosen by the user. Starts after the D-029 runs.
+- First: a computer voice speaks amounts, dates and times, a small free speech program on the laptop writes down what it hears, and we count what comes out
+  wrong. Those real mistakes then feed `vaa test-readback`, whose wrong words were chosen by us until now (D-027). This is a narrow exception to "no
+  audio on the 8 GB laptop" (D-001).
+- A computer voice is not a person on a phone line: the numbers say nothing about real calls, and the report says so.
+- Then: push to talk on the practice bot's own page, on the user's machine only. What was heard is shown and can be corrected before it is sent.
+- The public site keeps the microphone blocked: browser speech recognition may send the voice to the browser's maker, which breaks our privacy text.
+- Not now: cutting in by voice, WebRTC, speech recognition on the public site, any "voice tested" claim.

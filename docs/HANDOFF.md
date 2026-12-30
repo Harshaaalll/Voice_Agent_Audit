@@ -1,4 +1,4 @@
-# Handoff: state of the project (2026-12-28)
+# Handoff: state of the project (2026-12-30)
 
 Read this first when starting a new coding-agent session on this repo.
 
@@ -14,7 +14,7 @@ Read this first when starting a new coding-agent session on this repo.
 - Practice bot in its own package `src/vaa_reference_agent` (D-019, D-021): rule-based stub by default, a local model with
   five tools and a chat page with `--model`.
 - `vaa check-agent URL` (D-020): connection check with a 1,532-case synthetic dataset.
-- Live site split into 8 real pages, checked on the live address (all 8 return 200, unknown paths 404).
+- Live site split into real pages (9 since W9), first checked on the live address with 8 (all 8 return 200, unknown paths 404).
 - Short README with a recorded demo; older details moved to `docs/LEGACY.md`.
 
 ## Next steps
@@ -31,7 +31,10 @@ Read this first when starting a new coding-agent session on this repo.
    Next builds, chosen by the user on 2026-12-29, one at a time, design first: read-back test (done, both real runs in
    `reports/readback-20-stories/`; the approved Gemini run is used up); p95 reply time and "stop asking a failing Gemini" (done); interruption test
    (D-028: done, both real runs in `reports/interrupt-20-stories/`; the approved Gemini run is used up); go-live
-   checklist page; talk to the bot by voice. Known flaw to fix in a next caller version: in the read-back test the customer stays silent when the
+   checklist page (W9, `/checklist`: done). Before/after test of the check-first rule (D-029): the laptop half is done, the Gemini half
+   (80 calls, approved once) is running in parts because of the free limit; publish both together, whatever they show. Until then do
+   not change the interruption test, its stories or the practice bot. Then voice (D-030): count real mishearings first, then a talking
+   page on the laptop only. Known flaw to fix in a next caller version: in the read-back test the customer stays silent when the
    bot says a third value.
 4. A results page on the live site that uses only numbers from `reports/`.
 5. User action: delete the old Vercel project `voice-agent-audit` (not the `-y1g9` one).
@@ -41,7 +44,7 @@ Read this first when starting a new coding-agent session on this repo.
 - Use the PM / Builder / Tester loop (`.claude/skills/pm-builder-tester/SKILL.md`, rules in `CLAUDE.md`); log each round in
   `docs/loop-log.md`. Parallel agents are welcome when their files do not overlap.
 - The main session commits, pushes and updates `main` when local checks and CI are green. Short commit messages, no
-  co-author lines.
+  co-author lines. At most 15 commits a day in total across all of the user's projects (rule in `CLAUDE.md`).
 - Test each feature on 1,000+ distinct synthetic cases. Show a screen for every iteration. Keep replies short.
 - Report only measured numbers; label mock or unreviewed results.
 - The repo is public: no employer names, prompts, numbers or code; only fictional lenders ("Sunrise Finance").

@@ -50,8 +50,9 @@ export function Connect() {
       <header className="guide-head">
         <h1>Check that your own bot can connect</h1>
         <p className="banner banner-info">
-          <strong>Full testing of your own bot is not available yet.</strong> Today a command on your computer can check that we could talk to
-          it. It does not judge how good the answers are.
+          <strong>Your own bot is tested on your computer, not on this site.</strong> The check on this page only shows that it can connect. Then{' '}
+          <a href="https://github.com/Harshaaalll/Voice_Agent_Audit/blob/main/README.md#what-works-today">three more commands</a> test how it behaves on
+          fake calls.
         </p>
       </header>
 

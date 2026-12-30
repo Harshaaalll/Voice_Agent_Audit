@@ -301,6 +301,9 @@ options of every request, caller lines included. 3 times in a row no answer (tim
 names the key) or unknown model (404), and nothing more is asked in that run. An answer, also an unusable one, ends a row. A key removed or
 replaced during the run stops it too (`onKeyChange`), and Monitor's Stop is asked before every request. Requests already sent are not called back.
 
+Website, go-live checklist (`/checklist`, `web/src/features/checklist/`): answers only in localStorage (`vaa.checklist`), read again before every write so that two
+open tabs do not lose answers. The question ids are part of the saved text: never change or reuse one.
+
 ## 9. Hinglish module
 Designed (100 code-switched utterances, WER small vs medium, TTS pronunciation flags) but **skipped** on the 8 GB tier.
 

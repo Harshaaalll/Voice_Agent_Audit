@@ -124,7 +124,7 @@ describe('smoke render: Bot Studio and Monitor (W-int)', () => {
   })
   it('App header links to every page', () => {
     const html = renderToString(h(App))
-    for (const path of ['/', '/how-it-works', '/callers', '/rules', '/test-studio', '/bot-studio', '/monitor', '/connect']) expect(html).toContain(`href="${path}"`)
+    for (const path of ['/', '/how-it-works', '/callers', '/rules', '/checklist', '/test-studio', '/bot-studio', '/monitor', '/connect']) expect(html).toContain(`href="${path}"`)
     expect(html).not.toContain('href="#/')
   })
 })

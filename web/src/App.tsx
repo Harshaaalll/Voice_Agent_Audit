@@ -26,6 +26,7 @@ const MonitorPage = lazy(() => import('./app/MonitorPage'))
 const HowItWorks = lazy(() => import('./features/guide/HowItWorks').then((m) => ({ default: m.HowItWorks })))
 const Callers = lazy(() => import('./features/guide/Callers').then((m) => ({ default: m.Callers })))
 const Rules = lazy(() => import('./features/guide/Rules').then((m) => ({ default: m.Rules })))
+const Checklist = lazy(() => import('./features/checklist/Checklist').then((m) => ({ default: m.Checklist })))
 const Connect = lazy(() => import('./features/guide/Connect').then((m) => ({ default: m.Connect })))
 // Hidden page for the project owner. Its chats load with it and with no other page.
 const LabelPage = lazy(() => import('./app/LabelPage'))
@@ -43,7 +44,7 @@ const Tour = lazy(() => import('./features/tour/Tour').then((m) => ({ default: m
 import { TOUR_CLOSED, tourReducer, tourView, type TourAction, type TourContext } from './features/tour/tourModel'
 import { ReduceMotionContext } from './ui/motion'
 
-const GUIDE: Partial<Record<PageId, ReactNode>> = { how: <HowItWorks />, callers: <Callers />, rules: <Rules />, connect: <Connect />, label: <LabelPage /> }
+const GUIDE: Partial<Record<PageId, ReactNode>> = { how: <HowItWorks />, callers: <Callers />, rules: <Rules />, checklist: <Checklist />, connect: <Connect />, label: <LabelPage /> }
 
 export function tourContext(ctl: StudioController): TourContext {
   const s = ctl.state

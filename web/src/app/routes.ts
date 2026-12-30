@@ -6,7 +6,7 @@ export interface PageRoute {
   id: string
   /** Name in the menu, the footer and wherever the page is named. */
   label: string
-  /** Shorter name for the header on narrower desktops. */
+  /** Shorter name for the header. Nine pages only just fit at 1024 px. */
   short: string
   group: 'learn' | 'use'
   /** Browser tab and search result title. */
@@ -54,6 +54,15 @@ export const ROUTES = [
     group: 'learn',
     title: 'Rules · Voice Agent Audit',
     description: 'The rules checked on every simulated call, in plain words: what each rule means, how it is checked and how to fix a break.',
+  },
+  {
+    path: '/checklist',
+    id: 'checklist',
+    label: 'Go-live checklist',
+    short: 'Checklist',
+    group: 'learn',
+    title: 'Go-live checklist · Voice Agent Audit',
+    description: 'Twelve questions to answer before a voice bot calls real people. Some you can test with this project, some only you can check.',
   },
   {
     path: '/test-studio',

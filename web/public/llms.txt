@@ -18,6 +18,7 @@ Limits:
 - [How it works](https://voice-agent-audit-y1g9.vercel.app/how-it-works): From fake call to verdict in three steps: what Green, Yellow, Red and "not enough evidence" mean, and what the demo cannot do.
 - [AI callers](https://voice-agent-audit-y1g9.vercel.app/callers): Meet the fake customers who test a bot: angry, confused, Hinglish, wrong person and more. What each one says and what the bot must do.
 - [Rules](https://voice-agent-audit-y1g9.vercel.app/rules): The rules checked on every simulated call, in plain words: what each rule means, how it is checked and how to fix a break.
+- [Go-live checklist](https://voice-agent-audit-y1g9.vercel.app/checklist): Twelve questions to answer before a voice bot calls real people. Some you can test with this project, some only you can check.
 - [Test Studio](https://voice-agent-audit-y1g9.vercel.app/test-studio): Pick fake callers, run them against the built-in demo bot in text, and see the exact turn where a rule broke.
 - [Bot Studio](https://voice-agent-audit-y1g9.vercel.app/bot-studio): Change the demo bot's script, limits and tools in plain forms, chat with it, save versions and roll back.
 - [Monitor](https://voice-agent-audit-y1g9.vercel.app/monitor): Paste or upload call transcripts and check them with the same rules. See what fails most and whether it is getting worse.

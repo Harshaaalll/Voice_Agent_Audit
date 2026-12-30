@@ -196,7 +196,7 @@ def run(capsys: pytest.CaptureFixture[str], case: Case, *argv: str) -> tuple[int
 
 def test_exit_codes_and_words(capsys: pytest.CaptureFixture[str]) -> None:
     code, out, _ = run(capsys, Case())
-    assert (code, out) == (0, f"Checked {SITE}: 20 answers\nResult: all good\n")
+    assert (code, out) == (0, f"Checked {SITE}: 21 answers\nResult: all good\n")
     code, out, _ = run(capsys, Case(answers={"/rules": [(good("/rules"), 4.0)]}), SITE + "/")
     assert code == 0
     assert "SLOW   /rules took 4.0 s (only a warning)" in out

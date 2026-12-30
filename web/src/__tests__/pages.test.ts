@@ -1,4 +1,4 @@
-// The eight pages: the file the build writes for each, and what the pages say.
+// The nine pages: the file the build writes for each, and what the pages say.
 import { describe, expect, it } from 'vitest'
 import { createElement as h, type ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -12,6 +12,7 @@ import { HowItWorks } from '../features/guide/HowItWorks'
 import { Callers } from '../features/guide/Callers'
 import { Rules } from '../features/guide/Rules'
 import { COMMANDS, CONNECT_CHECKS, Connect, TURN_REPLY, TURN_REQUEST } from '../features/guide/Connect'
+import { Checklist } from '../features/checklist/Checklist'
 import { Studio } from '../features/studio/Studio'
 import { staticController } from '../features/studio/useStudio'
 import { initialStudioState } from '../features/studio/studioState'
@@ -43,6 +44,7 @@ const PAGES: Record<PageId, () => ReactElement> = {
   how: () => h(HowItWorks),
   callers: () => h(Callers),
   rules: () => h(Rules),
+  checklist: () => h(Checklist, { shelf: { read: () => null, write: () => true } }),
   studio: () => h(Studio, { ctl: staticController(initialStudioState()) }),
   bot: () => h(BotStudio),
   monitor: () => h(Monitor),
@@ -67,9 +69,9 @@ describe('generated files', () => {
       for (const re of [/rel="canonical" href="([^"]*)"/g, /property="og:url" content="([^"]*)"/g]) expect(one(out, re)).toBe(SITE + r.path)
       expect(out).toContain('<script type="module" src="/src/main.tsx">')
     }
-    expect(new Set(built.map((b) => b.out)).size).toBe(8)
+    expect(new Set(built.map((b) => b.out)).size).toBe(9)
     expect(built.map((b) => fileFor(b.r))).toEqual([
-      'index.html', 'how-it-works/index.html', 'callers/index.html', 'rules/index.html', 'test-studio/index.html', 'bot-studio/index.html', 'monitor/index.html', 'connect/index.html',
+      'index.html', 'how-it-works/index.html', 'callers/index.html', 'rules/index.html', 'checklist/index.html', 'test-studio/index.html', 'bot-studio/index.html', 'monitor/index.html', 'connect/index.html',
     ])
   })
   it('titles, descriptions and addresses are unique, and descriptions have a usable length', () => {
@@ -189,10 +191,12 @@ describe('How it works and Home', () => {
 
 describe('Connect page', () => {
   const t = text(h(Connect))
-  it('says first that full testing is not available yet', () => {
+  it('says first where your own bot is tested', () => {
     expect(t).toContain('Check that your own bot can connect')
-    expect(t.indexOf('Full testing of your own bot is not available yet.')).toBeGreaterThan(0)
-    expect(t.indexOf('Full testing of your own bot is not available yet.')).toBeLessThan(t.indexOf('git clone'))
+    const where = t.indexOf('Your own bot is tested on your computer, not on this site.')
+    expect(where).toBeGreaterThan(0)
+    expect(where).toBeLessThan(t.indexOf('git clone'))
+    expect(t).not.toContain('not available yet')
     expect(t).not.toMatch(/pip install|pypi/i)
   })
   it('shows the endpoints, the example and the five checks by the names the command prints', () => {
@@ -245,9 +249,14 @@ describe('honest words on every page', () => {
     return bad
   }
   const NOT_TESTED = 'Interruptions (audio only)' // the rule's name in the Test Studio; it is listed there as not run
+  // The checklist asks the reader about their own bot on a real phone line. These are questions, not claims about this site.
+  const ASKED = ['Can your phone bot call real people?', 'On a real phone line', 'Does a person read real calls every week?']
+  it('the checklist words left out below are on that page and on no other', () => {
+    for (const s of ASKED) expect(all.filter((p) => p.t.includes(s)).map((p) => p.name), s).toEqual(['/checklist'])
+  })
   it.each(BANNED)('no page claims: %s', (_why, pattern) => {
     for (const { name, t } of all)
-      for (const sentence of t.split(/\n|(?<=[.!?])\s/)) if (sentence !== NOT_TESTED) expect(claims(sentence, pattern), `${name}: ${sentence}`).toEqual([])
+      for (const sentence of t.split(/\n|(?<=[.!?])\s/)) if (sentence !== NOT_TESTED && !(name === '/checklist' && ASKED.includes(sentence))) expect(claims(sentence, pattern), `${name}: ${sentence}`).toEqual([])
   })
   it('the banned list does catch the old claims', () => {
     const old = ['AI callers phone your collections bot.', 'The AI callers talk to your bot.', '$ vaa run --bot priya --callers 12', 'Certified', 'Post-production', 'RBI compliant',
@@ -260,6 +269,6 @@ describe('honest words on every page', () => {
       for (const [why, p] of BANNED) expect(claims(s, p), `${why}: ${s}`).toEqual([])
   })
   it('no emoji icons on the new pages and Home', () => {
-    for (const p of pages.filter((x) => ['/', '/how-it-works', '/callers', '/rules', '/connect'].includes(x.name))) expect(p.t, p.name).not.toMatch(/\p{Emoji_Presentation}/u)
+    for (const p of pages.filter((x) => ['/', '/how-it-works', '/callers', '/rules', '/checklist', '/connect'].includes(x.name))) expect(p.t, p.name).not.toMatch(/\p{Emoji_Presentation}/u)
   })
 })
