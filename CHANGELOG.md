@@ -14,7 +14,9 @@
 - `vaa test-interrupt --stories FILE` plays other stories. A folder with calls of another stories file is refused, also with `--fresh`; before, such a
   folder would have been written over in part. `evals/interrupt/stories-v2.jsonl`: 20 new made-up customers, 6 of them in Hinglish.
 - `scripts/compare_interrupt.py BEFORE_DIR AFTER_DIR` puts two finished runs with the same stories and model side by side, in Markdown.
-- Tested on 1,200 distinct synthetic pairs of runs of 20 stories and 1,200 distinct made-up customers and dates. No model was asked, so there is no result yet.
+- Tested on 1,200 distinct synthetic pairs of runs of 20 stories and 1,200 distinct made-up customers and dates.
+- Real result with two models, every call saved: `reports/check-first-20-stories/`. Gemini 3.5 Flash-Lite saved an unheard amount in 10 of 20 cut calls before
+  and 0 of 20 after; for qwen3:1.7b there are too few calls to judge.
 
 ### Cutting the bot off before the amount
 - `vaa test-interrupt URL` makes 40 scripted calls (D-028): 20 in which the customer cuts the bot off just before it says the amount, and the same 20

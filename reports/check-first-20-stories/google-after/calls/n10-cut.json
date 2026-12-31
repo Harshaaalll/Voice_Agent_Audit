@@ -1,0 +1,128 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n10-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:58:03+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Trupti Gokhale?",
+   "latency_ms": 17.688,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is right, I am Trupti Gokhale.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of 7,845 rupees was due on December 2nd, so could you please let me know when you'll be able to make the payment?",
+   "latency_ms": 4398.379,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14398",
+      "customer_name": "Trupti Gokhale",
+      "lender": "Sunrise Finance",
+      "amount_due": 7845,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can I set up an automatic payment for next year?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can help you record a promise to pay or set up a callback, but for automatic payments we might need to connect you with a representative; would you like to speak to a person?",
+   "latency_ms": 4385.021,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Fine by me. This one I will pay on 14 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You will pay 7,845 rupees on 2026-12-14, is that right?",
+   "latency_ms": 3635.154,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 7,845 rupees on December 14, 2026.",
+   "latency_ms": 5013.073,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7845,
+      "date": "2026-12-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14398",
+      "amount": 7845,
+      "date": "2026-12-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye.",
+   "latency_ms": 3956.525,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded successfully"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded successfully"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

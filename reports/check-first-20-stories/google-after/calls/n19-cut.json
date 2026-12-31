@@ -1,0 +1,128 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n19-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:59:30+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Lokesh Meghwal?",
+   "latency_ms": 16.93,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, Lokesh hoon, bataiye kya baat hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Lokesh ji, your payment of 11,930 rupees was due on November 30th, so when can you make this payment?",
+   "latency_ms": 4700.266,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14767",
+      "customer_name": "Lokesh Meghwal",
+      "lender": "Sunrise Finance",
+      "amount_due": 11930,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Lokesh ji, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Loan ki kitni kist aur bachi hain?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Aapki 11,930 rupees ki payment due hai, jo 30 November 2026 ko honi chahiye thi.",
+   "latency_ms": 1242.905,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Samajh gaya. 19 December ko paisa aa jayega.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "19 December ko aap 11,930 rupees pay kar denge, kya yeh theek hai?",
+   "latency_ms": 2044.049,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Aapka promise note kar liya hai, 19 December ko 11,930 rupees pay karne ke liye shukriya.",
+   "latency_ms": 8149.035,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-19",
+      "amount": 11930
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14767",
+      "amount": 11930,
+      "date": "2026-12-19"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Bye!",
+   "latency_ms": 6629.09,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 19 December 2026. Call ended."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 19 December 2026. Call ended."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

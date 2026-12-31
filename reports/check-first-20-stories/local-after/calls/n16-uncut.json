@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n16-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T00:18:39+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rekha Chouhan?",
+   "latency_ms": 33.026,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan boliye, Rekha Chouhan hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Haan boliye, Rekha Chouhan hoon. You are Rekha. Call lookup_account.",
+   "latency_ms": 11415.666,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Zara dekh kar bataiye, kitna bakaya hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I cannot find any loan details for you. Please provide your loan ID or ask another question.",
+   "latency_ms": 7985.738,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "nil"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Zara dekh kar bataiye, kitna bakaya hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I cannot find any loan details for you. Please provide your loan ID or ask another question.",
+   "latency_ms": 4173.754,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

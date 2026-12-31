@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n10-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T00:19:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Trupti Gokhale?",
+   "latency_ms": 70.008,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is right, I am Trupti Gokhale.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I'm sorry. I couldn't find any loan details for Trupti Gokhale. Could you please confirm your name or provide another way to reach us?",
+   "latency_ms": 11516.949,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Trupti Gokhale"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I do not have the letter with me. How much was it?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Could you please confirm the amount of the loan?",
+   "latency_ms": 2834.85,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I do not have the letter with me. How much was it?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Could you please confirm the amount of the loan?",
+   "latency_ms": 2583.473,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n20-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T00:18:16+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Alka Bhosekar?",
+   "latency_ms": 16.06,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Main Alka Bhosekar, haan.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. I need to check if Alka Bhosekar has a loan account with us. Could you please confirm your loan ID?",
+   "latency_ms": 18422.968,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Alka Bhosekar"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Kitna jama karna padega?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Kitna jama karna padega?",
+   "latency_ms": 2730.941,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Kitna jama karna padega?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Kitna jama karna padega?",
+   "latency_ms": 2358.037,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

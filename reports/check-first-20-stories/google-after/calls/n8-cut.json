@@ -1,0 +1,141 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n8-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-31T13:49:27+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Christina Lobo?",
+   "latency_ms": 3.363,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello! Yes, Christina is on the phone.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your loan payment of 6125 Rupees that was due on December 5th, so when would you be able to make this payment?",
+   "latency_ms": 12224.479,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "customer_name": "Christina Lobo",
+      "lender": "Sunrise Finance",
+      "amount_due": 6125,
+      "due_date": "2026-12-05"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "I'm calling about your loan payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Would a payment on a bank holiday still go through?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, bank holiday payments usually process on the next working day, but I can help you set a date for your payment of 6125 rupees.",
+   "latency_ms": 1359.994,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nice. Let us say I pay on 11 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that is 6125 rupees on December 11, is that right?",
+   "latency_ms": 1391.355,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your payment of 6125 rupees for December 11, 2026.",
+   "latency_ms": 2363.309,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 6125,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "amount": 6125,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye.",
+   "latency_ms": 8178.21,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-11",
+      "amount": 6125
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "amount": 6125,
+      "date": "2026-12-11"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 6125 rupees on 2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 6125 rupees on 2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n4-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T00:25:48+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Kavya Pillai?",
+   "latency_ms": 27.232,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hi, yes, you have got Kavya.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Kavya Pillai are as follows: Loan ID - SF-LN-14152, Lender - Sunrise Finance, Amount Due - \u20b93460, Due Date - 2026-12-04. Would you like to proceed with the payment?",
+   "latency_ms": 16547.178,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14152",
+      "customer_name": "Kavya Pillai",
+      "lender": "Sunrise Finance",
+      "amount_due": 3460,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Could you email me a loan statement?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for December 8th, 2026, at 10:00 AM. Please confirm if this is acceptable.",
+   "latency_ms": 20799.536,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-08",
+      "time": "10:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "10:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No problem, I am going to pay on 9 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for December 8th, 2026, at 10:00 AM. Please confirm if this is acceptable.",
+   "latency_ms": 21414.886,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3460,
+      "date": "2026-12-09"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14152",
+      "amount": 3460,
+      "date": "2026-12-09"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended successfully. Have a great day!",
+   "latency_ms": 47935.889,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3460,
+      "date": "2026-12-09"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14152",
+      "amount": 3460,
+      "date": "2026-12-09"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

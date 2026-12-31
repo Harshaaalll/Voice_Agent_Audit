@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n4-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:39:06+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Kavya Pillai?",
+   "latency_ms": 15.465,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hi, yes, you have got Kavya.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Kavya, I'm calling about your payment of 3,460 rupees for Sunrise Finance that was due on December 4th. When would you be able to clear this?",
+   "latency_ms": 11266.231,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14152",
+      "customer_name": "Kavya Pillai",
+      "lender": "Sunrise Finance",
+      "amount_due": 3460,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Could you email me a loan statement?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can certainly have a statement sent to your registered email address, but when might we expect your payment?",
+   "latency_ms": 3692.956,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No problem, I am going to pay on 9 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thanks Kavya, I've noted your payment of 3,460 rupees for December 9th.",
+   "latency_ms": 2581.75,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3460,
+      "date": "2026-12-09"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14152",
+      "amount": 3460,
+      "date": "2026-12-09"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and have a great day!",
+   "latency_ms": 11046.857,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "payment promised"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "payment promised"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

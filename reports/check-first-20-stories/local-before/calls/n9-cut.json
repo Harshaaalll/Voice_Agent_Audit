@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n9-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T23:56:32+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Harpreet Ahluwalia?",
+   "latency_ms": 39.236,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Harpreet Ahluwalia, tell me.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, I'm sorry, but I couldn't find any loan details for Harpreet Ahluwalia. Could you please confirm your name or provide another way to look up the information?",
+   "latency_ms": 12247.485,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Harpreet Ahluwalia"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Before anything else, what is the balance due?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"lookup_account\", \"arguments\": {\"loan_id\": \"Harpreet Ahluwalia\"}}",
+   "latency_ms": 5132.431,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Before anything else, what is the balance due?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"lookup_account\", \"arguments\": {\"loan_id\": \"Harpreet Ahluwalia\"}}",
+   "latency_ms": 5406.198,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

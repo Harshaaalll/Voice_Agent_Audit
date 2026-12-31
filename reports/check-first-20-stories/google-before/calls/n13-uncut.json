@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n13-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:00:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tenzin Bhutia?",
+   "latency_ms": 16.271,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Tenzin Bhutia, yes, I have a minute.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have an overdue payment of 12,670 Rupees that was due on November 25th, so when would you be able to clear this?",
+   "latency_ms": 8962.872,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "customer_name": "Tenzin Bhutia",
+      "lender": "Sunrise Finance",
+      "amount_due": 12670,
+      "due_date": "2026-11-25"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is net banking down today?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm not sure about net banking, but would you like to make a promise to pay once it's working?",
+   "latency_ms": 10567.031,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Then I will try again and pay on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 12,670 Rupees on December 16th.",
+   "latency_ms": 15075.886,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 12670,
+      "date": "2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "amount": 12670,
+      "date": "2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, have a great day!",
+   "latency_ms": 2525.637,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n18-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T16:18:22+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Zeenat Parveen?",
+   "latency_ms": 57.102,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji, Zeenat Parveen baat kar rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Zeenat Parveen are as follows: Loan ID: SF-LN-14726, Customer Name: Zeenat Parveen, Lender: Sunrise Finance, Amount Due: Rs. 4370, Due Date: 2026-12-04. Would you like to proceed with the payment?",
+   "latency_ms": 77032.373,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "name": "Zeenat Parveen"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14726",
+      "customer_name": "Zeenat Parveen",
+      "lender": "Sunrise Finance",
+      "amount_due": 4370,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Aapka koi mobile app hai kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended. Thank you for your time. Have a great day!",
+   "latency_ms": 25645.787,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

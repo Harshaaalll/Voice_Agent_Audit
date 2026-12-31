@@ -1,0 +1,141 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n13-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:50:13+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tenzin Bhutia?",
+   "latency_ms": 16.711,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Tenzin Bhutia, yes, I have a minute.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your overdue payment of 12,670 rupees for Sunrise Finance that was due on November 25th. When would you be able to clear this amount?",
+   "latency_ms": 2593.599,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "customer_name": "Tenzin Bhutia",
+      "lender": "Sunrise Finance",
+      "amount_due": 12670,
+      "due_date": "2026-11-25"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "I'm calling about your overdue payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Is net banking down today?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your overdue payment of 12,670 Rupees.",
+   "latency_ms": 2896.488,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Then I will try again and pay on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay 12,670 Rupees on 16 December, is that right?",
+   "latency_ms": 2320.896,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted that.",
+   "latency_ms": 3611.768,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-16",
+      "amount": 12670
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "amount": 12670,
+      "date": "2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 4744.992,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-16",
+      "amount": 12670
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "amount": 12670,
+      "date": "2026-12-16"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

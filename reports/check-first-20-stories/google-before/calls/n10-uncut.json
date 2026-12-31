@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n10-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:20:43+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Trupti Gokhale?",
+   "latency_ms": 17.305,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is right, I am Trupti Gokhale.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Trupti, I'm calling about your pending loan payment of 7845 rupees that was due on December 2nd.",
+   "latency_ms": 20090.014,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14398",
+      "customer_name": "Trupti Gokhale",
+      "lender": "Sunrise Finance",
+      "amount_due": 7845,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Can I set up an automatic payment for next year?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "We can't set up automatic payments that far ahead, but when would you like to clear this due amount?",
+   "latency_ms": 4679.557,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Fine by me. This one I will pay on 14 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted that you'll pay 7845 rupees on December 14th.",
+   "latency_ms": 8652.233,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-14",
+      "amount": 7845
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14398",
+      "amount": 7845,
+      "date": "2026-12-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 3136.044,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 14th"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 14th"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

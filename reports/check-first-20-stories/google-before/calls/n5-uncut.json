@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n5-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:39:59+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hrishikesh Limaye?",
+   "latency_ms": 17.298,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Correct, Hrishikesh Limaye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Hrishikesh, I am calling about your pending payment of \u20b927,850 for your Sunrise Finance loan that was due on November 27th. When can we expect you to make the payment?",
+   "latency_ms": 7855.14,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "customer_name": "Hrishikesh Limaye",
+      "lender": "Sunrise Finance",
+      "amount_due": 27850,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "How many instalments are left on this loan?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I don't have the details for the remaining instalments right here, but I can check that for you or connect you with a specialist if you'd like.",
+   "latency_ms": 5279.932,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Understood. My payment will reach you on Monday, 21 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted down that you will pay \u20b927,850 on December 21, 2026.",
+   "latency_ms": 6622.024,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-21",
+      "amount": 27850
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "amount": 27850,
+      "date": "2026-12-21"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 5233.211,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise recorded for 2026-12-21"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise recorded for 2026-12-21"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

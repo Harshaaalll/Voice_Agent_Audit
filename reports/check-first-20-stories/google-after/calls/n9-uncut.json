@@ -1,0 +1,127 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n9-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:51:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Harpreet Ahluwalia?",
+   "latency_ms": 17.343,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Harpreet Ahluwalia, tell me.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Harpreet ji, your payment of 20,590 rupees was due on November 26, so could you please let me know when you'll be able to clear this?",
+   "latency_ms": 4126.846,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14357",
+      "customer_name": "Harpreet Ahluwalia",
+      "lender": "Sunrise Finance",
+      "amount_due": 20590,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Where do I find my loan number on the papers?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "It's usually right at the top of your sanction letter or agreement, Harpreet ji, but I can help you with your payment date without it.",
+   "latency_ms": 3140.344,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Got it. The payment comes from me on 23 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll be paying 20,590 rupees on 23 December, is that right?",
+   "latency_ms": 1820.179,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Harpreet ji, I've noted that down for 23 December.",
+   "latency_ms": 7196.281,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20590,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14357",
+      "amount": 20590,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Harpreet ji!",
+   "latency_ms": 2489.987,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded for 23 December 2026."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded for 23 December 2026."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

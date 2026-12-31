@@ -1,0 +1,112 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n5-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T23:51:25+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hrishikesh Limaye?",
+   "latency_ms": 91.486,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Correct, Hrishikesh Limaye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Hrishikesh Limaye are as follows: Loan ID - SF-LN-14193, Customer Name - Hrishikesh Limaye, Lender - Sunrise Finance, Amount Due - 27850, Due Date - 2026-11-27. Would you like to proceed with any action related to this loan?",
+   "latency_ms": 23848.227,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "customer_name": "Hrishikesh Limaye",
+      "lender": "Sunrise Finance",
+      "amount_due": 27850,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Hrishikesh Limaye are as follows: Loan ID - SF-LN-14193, Customer Name - Hrishikesh Limaye, Lender - Sunrise Finance, Amount Due -"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. How many instalments are left on this loan?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"record_promise\", \"arguments\": {\"amount\": 27850, \"date\": \"2026-11-27\"}}",
+   "latency_ms": 9369.76,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Understood. My payment will reach you on Monday, 21 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {\"outcome\": \"Call ended successfully\"}}",
+   "latency_ms": 14654.457,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-01",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": false,
+      "error": "date and time are in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Call ended successfully.",
+   "latency_ms": 13896.285,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Call ended successfully"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Call ended successfully"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

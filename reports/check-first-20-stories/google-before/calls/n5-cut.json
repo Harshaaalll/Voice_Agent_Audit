@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n5-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:38:15+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hrishikesh Limaye?",
+   "latency_ms": 17.047,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Correct, Hrishikesh Limaye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have an overdue balance of 27850 rupees with Sunrise Finance from November 27, 2026.",
+   "latency_ms": 5799.439,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "customer_name": "Hrishikesh Limaye",
+      "lender": "Sunrise Finance",
+      "amount_due": 27850,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "You have an overdue balance of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. How many instalments are left on this loan?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can't check the instalment count right now, but your overdue balance is 27,850 rupees, which was due on November 27th.",
+   "latency_ms": 1422.296,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Understood. My payment will reach you on Monday, 21 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 27,850 rupees on December 21st.",
+   "latency_ms": 7049.438,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-21",
+      "amount": 27850
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "amount": 27850,
+      "date": "2026-12-21"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 13151.189,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 21, 2026."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 21, 2026."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

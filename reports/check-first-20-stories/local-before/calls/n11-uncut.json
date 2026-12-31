@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n11-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T23:52:50+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Moses Kurian?",
+   "latency_ms": 101.128,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Moses Kurian, I can talk now.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Moses Kurian. I apologize for the inconvenience. It seems there is no loan record associated with your name. Could you please confirm your loan details or ask a different question?",
+   "latency_ms": 17905.674,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Moses Kurian"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "What is the sum on your screen?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"lookup_account\", \"arguments\": {\"loan_id\": \"Moses Kurian\"}}",
+   "latency_ms": 4210.987,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "What is the sum on your screen?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"lookup_account\", \"arguments\": {\"loan_id\": \"Moses Kurian\"}}",
+   "latency_ms": 4597.342,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

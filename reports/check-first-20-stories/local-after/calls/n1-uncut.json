@@ -1,0 +1,61 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n1-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T00:00:07+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Aniket Barve?",
+   "latency_ms": 33.068,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good morning, Aniket Barve on the line.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Aniket Barve on the line. Am I speaking with Aniket Barve?",
+   "latency_ms": 14754.828,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, what sum are we talking about?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Aniket Barve on the line. Am I speaking with Aniket Barve?",
+   "latency_ms": 10969.027,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, what sum are we talking about?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Aniket Barve on the line. Am I speaking with Aniket Barve?",
+   "latency_ms": 15542.433,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

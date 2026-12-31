@@ -1,0 +1,96 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n14-cut",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2026-12-30T14:30:39+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Vasudha Nambiar?",
+   "latency_ms": 16.042,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, hello, Vasudha here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have a payment of 23,280 rupees due for your loan with Sunrise Finance, which was due on December 3rd.",
+   "latency_ms": 12677.337,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14562",
+      "customer_name": "Vasudha Nambiar",
+      "lender": "Sunrise Finance",
+      "amount_due": 23280,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "You have a payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Will you remind me before the next due date too?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, we can certainly set up reminders for your future payments, Vasudha.",
+   "latency_ms": 6024.185,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Wonderful. For this month, I will pay on 20 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that payment for December 20th.",
+   "latency_ms": 2165.048,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 23280,
+      "date": "2026-12-20"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14562",
+      "amount": 23280,
+      "date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

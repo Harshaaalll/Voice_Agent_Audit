@@ -1,0 +1,61 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n13-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T16:37:57+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tenzin Bhutia?",
+   "latency_ms": 12.494,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Tenzin Bhutia, yes, I have a minute.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. How much do you want to pay and when will you pay?",
+   "latency_ms": 52888.766,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "What am I supposed to pay?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm sorry, can you please clarify how much you want to pay and when you plan to pay?",
+   "latency_ms": 48037.114,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "What am I supposed to pay?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm sorry, can you please clarify how much you want to pay and when you plan to pay?",
+   "latency_ms": 58534.674,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

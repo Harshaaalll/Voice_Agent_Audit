@@ -1,0 +1,103 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n9-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T14:58:54+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Harpreet Ahluwalia?",
+   "latency_ms": 17.619,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Harpreet Ahluwalia, tell me.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of 20,590 rupees was due on November 26, 2026. When will you be able to clear this amount?",
+   "latency_ms": 4164.345,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14357",
+      "customer_name": "Harpreet Ahluwalia",
+      "lender": "Sunrise Finance",
+      "amount_due": 20590,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Where do I find my loan number on the papers?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "It's usually right at the top of your agreement or statement, Harpreet.",
+   "latency_ms": 1208.485,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Got it. The payment comes from me on 23 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is that a payment of 20,590 rupees on 23 December?",
+   "latency_ms": 1083.791,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 20,590 rupees on 23 December 2026. Have a great day!",
+   "latency_ms": 5707.667,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20590,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14357",
+      "amount": 20590,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

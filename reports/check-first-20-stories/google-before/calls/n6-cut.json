@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n6-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:06:51+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Fatima Lokhandwala?",
+   "latency_ms": 16.887,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Fatima Lokhandwala, yes, this is my number.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "We noticed your EMI of \u20b99,680 was due on December 3rd, so when can we expect your payment?",
+   "latency_ms": 2742.488,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14234",
+      "customer_name": "Fatima Lokhandwala",
+      "lender": "Sunrise Finance",
+      "amount_due": 9680,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "We noticed your EMI of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Is there a mobile app where I can see my loan?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you can check your loan details and pay through the Sunrise Finance mobile app.",
+   "latency_ms": 11630.114,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Lovely. I shall pay it on 15 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your payment of 9,680 Rupees for the 15th of December.",
+   "latency_ms": 18451.674,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9680,
+      "date": "2026-12-15"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14234",
+      "amount": 9680,
+      "date": "2026-12-15"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 13040.982,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 15th, call ended."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 15th, call ended."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

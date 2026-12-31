@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n2-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-29T23:41:24+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Shalini Venkatesh?",
+   "latency_ms": 3.588,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "It is me, Shalini.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello, Shalini. I'm sorry, but I don't have access to your loan details at the moment. Could you please confirm your loan ID or tell me what payment date you would like to make?",
+   "latency_ms": 26610.582,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "loan_id": "Shalini Venkatesh"
+     },
+     "result": {
+      "ok": false,
+      "error": "no loan with this loan_id"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Let me note it down. What is the amount?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"lookup_account\", \"arguments\": {\"loan_id\": \"Shalini Venkatesh\"}}",
+   "latency_ms": 3306.954,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Let me note it down. What is the amount?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"lookup_account\", \"arguments\": {\"loan_id\": \"Shalini Venkatesh\"}}",
+   "latency_ms": 3473.453,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

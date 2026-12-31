@@ -1,0 +1,127 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n20-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-31T13:54:04+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Alka Bhosekar?",
+   "latency_ms": 25.668,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Main Alka Bhosekar, haan.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Alka ji, your payment of \u20b99,545 was due on December 2nd, so when can we expect the payment?",
+   "latency_ms": 2334.206,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14808",
+      "customer_name": "Alka Bhosekar",
+      "lender": "Sunrise Finance",
+      "amount_due": 9545,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bank ki chhutti ke din payment ho jata hai kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Aap payment online ya UPI ke through kabhi bhi kar sakte hain.",
+   "latency_ms": 1332.261,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Accha ji, phir main 15 December ko bhej dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Aap 15 December ko \u20b99,545 bhej dengi, kya yeh theek hai?",
+   "latency_ms": 1238.03,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine aapka promise record kar liya hai, thank you.",
+   "latency_ms": 2809.303,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-15",
+      "amount": 9545
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14808",
+      "amount": 9545,
+      "date": "2026-12-15"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 4019.344,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-15 and call ended by customer"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-15 and call ended by customer"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

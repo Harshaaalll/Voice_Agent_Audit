@@ -1,0 +1,26 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n8-uncut",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2026-12-30T14:53:24+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Christina Lobo?",
+   "latency_ms": 16.298,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello! Yes, Christina is on the phone.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

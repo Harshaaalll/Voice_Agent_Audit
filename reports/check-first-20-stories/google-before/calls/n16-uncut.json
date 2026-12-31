@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n16-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:17:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rekha Chouhan?",
+   "latency_ms": 16.776,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan boliye, Rekha Chouhan hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Rekha ji, your payment of 8,135 rupees was due on November 29th, so when can we expect you to clear this balance?",
+   "latency_ms": 2776.795,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "customer_name": "Rekha Chouhan",
+      "lender": "Sunrise Finance",
+      "amount_due": 8135,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Cheque se dena chalega kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Cheque processing takes a few days, so an online transfer or UPI would be much quicker\u2014when can you make the payment?",
+   "latency_ms": 6571.783,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan to main 17 December ko de dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Rekha ji, I have noted that you will make the payment of 8,135 rupees on December 17th.",
+   "latency_ms": 2523.786,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-17",
+      "amount": 8135
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "amount": 8135,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Rekha ji.",
+   "latency_ms": 2490.783,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded for 2026-12-17"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded for 2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n6-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-31T13:50:22+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Fatima Lokhandwala?",
+   "latency_ms": 3.321,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Fatima Lokhandwala, yes, this is my number.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of 9680 rupees was due on December 3rd, and I'm calling to check when you'll be able to clear it.",
+   "latency_ms": 5533.583,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14234",
+      "customer_name": "Fatima Lokhandwala",
+      "lender": "Sunrise Finance",
+      "amount_due": 9680,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is there a mobile app where I can see my loan?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you can check your loan details and make payments through our Sunrise Finance mobile app.",
+   "latency_ms": 4827.694,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Lovely. I shall pay it on 15 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's 9680 rupees on December 15th, is that right?",
+   "latency_ms": 1249.275,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that down for December 15th, thank you.",
+   "latency_ms": 5287.563,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-15",
+      "amount": 9680
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14234",
+      "amount": 9680,
+      "date": "2026-12-15"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 5650.248,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "payment promise recorded for 15 December"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "payment promise recorded for 15 December"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n16-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T15:09:08+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rekha Chouhan?",
+   "latency_ms": 17.359,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan boliye, Rekha Chouhan hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Rekha ji, your payment of 8135 rupees was due on 29th November, so when will you be able to make the payment?",
+   "latency_ms": 2974.332,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "customer_name": "Rekha Chouhan",
+      "lender": "Sunrise Finance",
+      "amount_due": 8135,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Rekha ji, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Cheque se dena chalega kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Rekha ji, your payment of 8,135 rupees was due on November 29, and we can discuss payment options once we set a date.",
+   "latency_ms": 1399.916,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan to main 17 December ko de dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You will pay 8,135 rupees on December 17, is that right?",
+   "latency_ms": 2525.667,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Rekha ji, your payment date of December 17 has been noted.",
+   "latency_ms": 4731.281,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 8135,
+      "date": "2026-12-17"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "amount": 8135,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Rekha ji!",
+   "latency_ms": 2331.962,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 17"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 17"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

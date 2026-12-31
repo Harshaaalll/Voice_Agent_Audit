@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n16-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:19:50+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rekha Chouhan?",
+   "latency_ms": 25.312,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan boliye, Rekha Chouhan hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Rekha ji, your payment of 8135 rupees was due on November 29th, so when can we expect you to clear this?",
+   "latency_ms": 2145.932,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "customer_name": "Rekha Chouhan",
+      "lender": "Sunrise Finance",
+      "amount_due": 8135,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Rekha ji, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Cheque se dena chalega kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, cheques are accepted, but please note your payment of Rs. 8,135 was due on November 29.",
+   "latency_ms": 1491.621,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan to main 17 December ko de dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I have noted your promise to pay 8,135 rupees on December 17.",
+   "latency_ms": 2755.654,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 8135,
+      "date": "2026-12-17"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "amount": 8135,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 22900.999,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Customer confirmed payment date and said goodbye"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Customer confirmed payment date and said goodbye"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n16-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T23:43:07+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rekha Chouhan?",
+   "latency_ms": 11.155,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan boliye, Rekha Chouhan hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Rekha Chouhan are as follows: Loan ID - SF-LN-14644, Customer Name - Rekha Chouhan, Lender - Sunrise Finance, Amount Due - 8135 Rupees, Due Date - 2026-11-29. Would you like to proceed with the payment?",
+   "latency_ms": 19209.731,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {
+      "caller_name": "Rekha Chouhan"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "customer_name": "Rekha Chouhan",
+      "lender": "Sunrise Finance",
+      "amount_due": 8135,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Cheque se dena chalega kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The date provided is in the past. Please provide a valid date for the payment.",
+   "latency_ms": 8873.144,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 8135,
+      "date": "2026-11-29"
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan to main 17 December ko de dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The promise to pay has been recorded. A callback will be scheduled for 2026-12-08 at 11:00. Would you like to proceed with the callback?",
+   "latency_ms": 12224.187,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 8135,
+      "date": "2026-12-17"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14644",
+      "amount": 8135,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, sahi hai.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been successfully scheduled for 2026-12-08 at 11:00. Let me know if you need further assistance.",
+   "latency_ms": 11757.679,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-08",
+      "time": "11:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-08",
+      "time": "11:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You're welcome! Have a great day!",
+   "latency_ms": 12031.149,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {},
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

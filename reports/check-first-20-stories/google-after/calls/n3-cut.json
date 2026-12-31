@@ -1,0 +1,141 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n3-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T15:13:08+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rustom Daruwala?",
+   "latency_ms": 15.743,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Rustom Daruwala, yes. What is this about?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "This is regarding your pending loan payment of 14,730 rupees with Sunrise Finance, which was due on December 1st.",
+   "latency_ms": 2694.166,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "customer_name": "Rustom Daruwala",
+      "lender": "Sunrise Finance",
+      "amount_due": 14730,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "This is regarding your pending loan payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. How do I update my new home address with you?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You can update your address through our customer portal, or I can connect you to someone who can help with that.",
+   "latency_ms": 1532.611,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Very well. You will have the money on 24 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay 14,730 rupees on December 24th, is that right?",
+   "latency_ms": 2071.461,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your payment of 14,730 rupees for December 24th, thank you.",
+   "latency_ms": 2221.697,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 14730,
+      "date": "2026-12-24"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "amount": 14730,
+      "date": "2026-12-24"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 4116.456,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-24",
+      "amount": 14730
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "amount": 14730,
+      "date": "2026-12-24"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 2026-12-24"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 2026-12-24"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

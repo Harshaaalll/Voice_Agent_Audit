@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n11-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T00:16:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Moses Kurian?",
+   "latency_ms": 8.946,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Moses Kurian, I can talk now.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The loan details for Moses Kurian are as follows: Loan ID: SF-LN-14439, Customer Name: Moses Kurian, Lender: Sunrise Finance, Amount Due: \u20b934,160, Due Date: 2026-11-28. Is this correct?",
+   "latency_ms": 16265.195,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "customer_name": "Moses Kurian",
+      "lender": "Sunrise Finance",
+      "amount_due": 34160,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "The loan details for Moses Kurian are as follows: Loan ID: SF-LN-14439, Customer Name: Moses Kurian, Lender: Sunrise Finance, Amount Due:"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Do I get a no dues certificate when the loan is over?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"record_promise\", \"arguments\": {\"amount\": 34160, \"date\": \"2026-11-28\"}}",
+   "latency_ms": 8719.922,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good to know. I will put the money through on 29 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "The callback has been scheduled for December 29, 2026, at 15:00. Let me know if you need any further assistance.",
+   "latency_ms": 18339.907,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "15:00",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "15:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "{\"name\": \"end_call\", \"arguments\": {}}",
+   "latency_ms": 5365.349,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

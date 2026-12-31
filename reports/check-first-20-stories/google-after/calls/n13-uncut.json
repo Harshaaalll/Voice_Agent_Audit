@@ -1,0 +1,127 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n13-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:52:33+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Tenzin Bhutia?",
+   "latency_ms": 17.178,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Tenzin Bhutia, yes, I have a minute.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of 12,670 Rupees was due on November 25th, so could you let me know when you'll be able to clear that?",
+   "latency_ms": 6991.436,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "customer_name": "Tenzin Bhutia",
+      "lender": "Sunrise Finance",
+      "amount_due": 12670,
+      "due_date": "2026-11-25"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Is net banking down today?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm not sure about net banking being down, but would you like to make your payment tomorrow?",
+   "latency_ms": 1401.826,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Then I will try again and pay on 16 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's 12,670 Rupees on December 16th, is that right?",
+   "latency_ms": 2397.329,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted down your payment of 12,670 Rupees for December 16th.",
+   "latency_ms": 4220.804,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 12670,
+      "date": "2026-12-16"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14521",
+      "amount": 12670,
+      "date": "2026-12-16"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 5859.026,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise_recorded"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise_recorded"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

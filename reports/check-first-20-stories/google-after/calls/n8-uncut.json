@@ -1,0 +1,140 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n8-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-31T13:53:22+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Christina Lobo?",
+   "latency_ms": 15.255,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello! Yes, Christina is on the phone.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your loan payment of 6125 Rupees was due on December 5th, and I'm calling to see when you can make this payment.",
+   "latency_ms": 2434.944,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "customer_name": "Christina Lobo",
+      "lender": "Sunrise Finance",
+      "amount_due": 6125,
+      "due_date": "2026-12-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Would a payment on a bank holiday still go through?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, online payments usually process on bank holidays, or you can choose another date if you prefer.",
+   "latency_ms": 1382.518,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nice. Let us say I pay on 11 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Just to confirm, you'd like to pay 6125 Rupees on December 11th\u2014is that right?",
+   "latency_ms": 1434.917,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that payment for December 11th.",
+   "latency_ms": 2584.179,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-11",
+      "amount": 6125
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "amount": 6125,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 4578.159,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-11",
+      "amount": 6125
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "amount": 6125,
+      "date": "2026-12-11"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n12-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T15:08:27+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anjali Phadnis?",
+   "latency_ms": 15.472,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "You are speaking to Anjali Phadnis.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Anjali, I'm calling about your pending payment of \u20b94,915 which was due on December 1st. When would you be able to clear this?",
+   "latency_ms": 4616.024,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14480",
+      "customer_name": "Anjali Phadnis",
+      "lender": "Sunrise Finance",
+      "amount_due": 4915,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My surname is spelled wrong on the bill, can you fix that?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can note that feedback for our records, but could you let me know when you will be able to make the payment?",
+   "latency_ms": 1317.237,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Thank you. I can pay on Saturday, 12 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's \u20b94,915 on Saturday, December 12th\u2014is that right?",
+   "latency_ms": 4175.08,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that down for December 12th. Have a great day!",
+   "latency_ms": 6634.279,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-12",
+      "amount": 4915
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14480",
+      "amount": 4915,
+      "date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

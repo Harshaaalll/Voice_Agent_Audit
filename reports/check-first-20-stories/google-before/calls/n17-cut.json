@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n17-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:22:11+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sukhwinder Bajwa?",
+   "latency_ms": 16.13,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sukhwinder Bajwa, haan ji, kahiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Sukhwinder ji, your payment of 16,480 rupees was due on November 27, so when can we expect you to make the payment?",
+   "latency_ms": 12393.733,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14685",
+      "customer_name": "Sukhwinder Bajwa",
+      "lender": "Sunrise Finance",
+      "amount_due": 16480,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Sukhwinder ji, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Naya address kaise update karwana hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "To update your new address, I can connect you with a representative who can help you right away.",
+   "latency_ms": 6399.79,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sahi hai, 22 December tak kar dunga payment.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Sukhwinder ji, I have recorded your promise to pay by December 22nd.",
+   "latency_ms": 13358.923,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-22",
+      "amount": 16480
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14685",
+      "amount": 16480,
+      "date": "2026-12-22"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Sukhwinder ji, and have a good day.",
+   "latency_ms": 2553.53,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Customer confirmed payment date and ended call."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Customer confirmed payment date and ended call."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

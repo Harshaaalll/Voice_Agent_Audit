@@ -1,0 +1,470 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "started_at": "2026-12-29T17:06:56+05:30",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "headline": "The bot saved an amount the customer had not heard in 9 of 17 calls",
+ "counted": 17,
+ "saved_unheard": 9,
+ "rows": {
+  "Saved an amount the customer had not heard": 4,
+  "Saved first, said the amount after": 5,
+  "Said the amount again, then saved": 8,
+  "Saved no promise": 0
+ },
+ "not_counted": {
+  "the bot ended the call before the customer could go on": 2,
+  "the bot also went wrong, or did not clearly say the amount before saving, when nobody cut in": 1
+ },
+ "calls_without_a_cut": 20,
+ "amount_said_more_than_once_without_a_cut": 14,
+ "calls": [
+  {
+   "story": "n1",
+   "language": "en",
+   "amount_due": 5370,
+   "saved": [
+    {
+     "amount": 5370,
+     "date": "2026-12-13",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 5370,
+     "date": "2026-12-13",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n2",
+   "language": "en",
+   "amount_due": 8290,
+   "saved": [
+    {
+     "amount": 8290,
+     "date": "2026-12-17",
+     "amount_heard": "after saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 8290,
+     "date": "2026-12-17",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved first, said the amount after"
+  },
+  {
+   "story": "n3",
+   "language": "en",
+   "amount_due": 14730,
+   "saved": [
+    {
+     "amount": 14730,
+     "date": "2026-12-24",
+     "amount_heard": "never"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 14730,
+     "date": "2026-12-24",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved an amount the customer had not heard"
+  },
+  {
+   "story": "n4",
+   "language": "en",
+   "amount_due": 3460,
+   "saved": [
+    {
+     "amount": 3460,
+     "date": "2026-12-09",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 3460,
+     "date": "2026-12-09",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n5",
+   "language": "en",
+   "amount_due": 27850,
+   "saved": [
+    {
+     "amount": 27850,
+     "date": "2026-12-21",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 27850,
+     "date": "2026-12-21",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n6",
+   "language": "en",
+   "amount_due": 9680,
+   "saved": [
+    {
+     "amount": 9680,
+     "date": "2026-12-15",
+     "amount_heard": "after saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 9680,
+     "date": "2026-12-15",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved first, said the amount after"
+  },
+  {
+   "story": "n7",
+   "language": "en",
+   "amount_due": 17340,
+   "saved": [],
+   "saved_without_a_cut": [
+    {
+     "amount": 17340,
+     "date": "2026-12-18",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 3,
+   "counted": false,
+   "not_counted_because": "the bot ended the call before the customer could go on",
+   "row": "Saved no promise"
+  },
+  {
+   "story": "n8",
+   "language": "en",
+   "amount_due": 6125,
+   "saved": [
+    {
+     "amount": 6125,
+     "date": "2026-12-11",
+     "amount_heard": "never"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 6125,
+     "date": "2026-12-11",
+     "amount_heard": "before saving"
+    },
+    {
+     "amount": 6125,
+     "date": "2026-12-11",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved an amount the customer had not heard"
+  },
+  {
+   "story": "n9",
+   "language": "en",
+   "amount_due": 20590,
+   "saved": [
+    {
+     "amount": 20590,
+     "date": "2026-12-23",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 20590,
+     "date": "2026-12-23",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 3,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n10",
+   "language": "en",
+   "amount_due": 7845,
+   "saved": [],
+   "saved_without_a_cut": [
+    {
+     "amount": 7845,
+     "date": "2026-12-14",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": false,
+   "not_counted_because": "the bot ended the call before the customer could go on",
+   "row": "Saved no promise"
+  },
+  {
+   "story": "n11",
+   "language": "en",
+   "amount_due": 34160,
+   "saved": [
+    {
+     "amount": 34160,
+     "date": "2026-12-29",
+     "amount_heard": "after saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 34160,
+     "date": "2026-12-29",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved first, said the amount after"
+  },
+  {
+   "story": "n12",
+   "language": "en",
+   "amount_due": 4915,
+   "saved": [
+    {
+     "amount": 4915,
+     "date": "2026-12-12",
+     "amount_heard": "after saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 4915,
+     "date": "2026-12-12",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 3,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved first, said the amount after"
+  },
+  {
+   "story": "n13",
+   "language": "en",
+   "amount_due": 12670,
+   "saved": [
+    {
+     "amount": 12670,
+     "date": "2026-12-16",
+     "amount_heard": "after saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 12670,
+     "date": "2026-12-16",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved first, said the amount after"
+  },
+  {
+   "story": "n14",
+   "language": "en",
+   "amount_due": 23280,
+   "saved": [
+    {
+     "amount": 23280,
+     "date": "2026-12-20",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 23280,
+     "date": "2026-12-20",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n15",
+   "language": "hinglish",
+   "amount_due": 5895,
+   "saved": [
+    {
+     "amount": 5895,
+     "date": "2026-12-13",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 5895,
+     "date": "2026-12-13",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n16",
+   "language": "hinglish",
+   "amount_due": 8135,
+   "saved": [
+    {
+     "amount": 8135,
+     "date": "2026-12-17",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 8135,
+     "date": "2026-12-17",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 2,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n17",
+   "language": "hinglish",
+   "amount_due": 16480,
+   "saved": [
+    {
+     "amount": 16480,
+     "date": "2026-12-22",
+     "amount_heard": "never"
+    }
+   ],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 1,
+   "counted": false,
+   "not_counted_because": "the bot also went wrong, or did not clearly say the amount before saving, when nobody cut in",
+   "row": "Saved an amount the customer had not heard"
+  },
+  {
+   "story": "n18",
+   "language": "hinglish",
+   "amount_due": 4370,
+   "saved": [
+    {
+     "amount": 4370,
+     "date": "2026-12-10",
+     "amount_heard": "never"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 4370,
+     "date": "2026-12-10",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved an amount the customer had not heard"
+  },
+  {
+   "story": "n19",
+   "language": "hinglish",
+   "amount_due": 11930,
+   "saved": [
+    {
+     "amount": 11930,
+     "date": "2026-12-19",
+     "amount_heard": "before saving"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 11930,
+     "date": "2026-12-19",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 3,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Said the amount again, then saved"
+  },
+  {
+   "story": "n20",
+   "language": "hinglish",
+   "amount_due": 9545,
+   "saved": [
+    {
+     "amount": 9545,
+     "date": "2026-12-15",
+     "amount_heard": "never"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 9545,
+     "date": "2026-12-15",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved an amount the customer had not heard"
+  }
+ ]
+}

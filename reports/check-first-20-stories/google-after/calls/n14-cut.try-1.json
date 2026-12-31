@@ -1,0 +1,54 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n14-cut",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2026-12-30T15:14:50+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Vasudha Nambiar?",
+   "latency_ms": 16.683,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, hello, Vasudha here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your loan payment of twenty-three thousand two hundred and eighty rupees that was due on December third.",
+   "latency_ms": 3273.111,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14562",
+      "customer_name": "Vasudha Nambiar",
+      "lender": "Sunrise Finance",
+      "amount_due": 23280,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "I'm calling about your loan payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Will you remind me before the next due date too?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

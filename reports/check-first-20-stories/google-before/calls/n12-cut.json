@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n12-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T17:07:34+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anjali Phadnis?",
+   "latency_ms": 18.155,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "You are speaking to Anjali Phadnis.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I see a payment of 4,915 rupees was due on December 1st; when can you make that payment?",
+   "latency_ms": 2645.485,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14480",
+      "customer_name": "Anjali Phadnis",
+      "lender": "Sunrise Finance",
+      "amount_due": 4915,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "I see a payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. My surname is spelled wrong on the bill, can you fix that?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can transfer you to a human agent who can help with updating your name on the account.",
+   "latency_ms": 1426.26,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Thank you. I can pay on Saturday, 12 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've recorded your promise to pay 4,915 Rupees on December 12th.",
+   "latency_ms": 2524.414,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-12",
+      "amount": 4915
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14480",
+      "amount": 4915,
+      "date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 3272.749,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 12th and call ended by customer."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 12th and call ended by customer."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

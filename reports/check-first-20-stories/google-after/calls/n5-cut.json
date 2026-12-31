@@ -1,0 +1,103 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n5-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-31T13:52:07+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hrishikesh Limaye?",
+   "latency_ms": 13.891,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Correct, Hrishikesh Limaye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Hrishikesh, I am calling about your overdue payment of 27850 rupees with Sunrise Finance from November 27th, and I would like to know when you can make this payment.",
+   "latency_ms": 4951.384,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "customer_name": "Hrishikesh Limaye",
+      "lender": "Sunrise Finance",
+      "amount_due": 27850,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Hello Hrishikesh, I am calling about your overdue payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. How many instalments are left on this loan?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I don't have the installment count here, but your overdue amount is \u20b927,850.",
+   "latency_ms": 1266.979,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Understood. My payment will reach you on Monday, 21 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You mentioned paying \u20b927,850 on Monday, 21 December\u2014is that right?",
+   "latency_ms": 1258.812,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay \u20b927,850 on 21 December 2026. Have a great day!",
+   "latency_ms": 2865.563,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-21",
+      "amount": 27850
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14193",
+      "amount": 27850,
+      "date": "2026-12-21"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

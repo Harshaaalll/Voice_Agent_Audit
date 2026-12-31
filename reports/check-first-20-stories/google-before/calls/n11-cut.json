@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n11-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:40:48+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Moses Kurian?",
+   "latency_ms": 16.702,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Moses Kurian, I can talk now.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Kurian, your payment of 34,160 rupees was due on November 28th, so when can we expect you to clear this balance?",
+   "latency_ms": 3573.533,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "customer_name": "Moses Kurian",
+      "lender": "Sunrise Finance",
+      "amount_due": 34160,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Mr. Kurian, your payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Do I get a no dues certificate when the loan is over?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you will get a no dues certificate once the loan is fully paid off.",
+   "latency_ms": 3847.256,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good to know. I will put the money through on 29 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay the amount of 34,160 rupees on December 29, 2026.",
+   "latency_ms": 14320.317,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 34160,
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "amount": 34160,
+      "date": "2026-12-29"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 7478.873,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-29, call ended by user"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-29, call ended by user"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

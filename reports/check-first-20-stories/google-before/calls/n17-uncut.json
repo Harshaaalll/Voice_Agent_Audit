@@ -1,0 +1,71 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n17-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:21:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sukhwinder Bajwa?",
+   "latency_ms": 16.168,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Sukhwinder Bajwa, haan ji, kahiye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Sukhwinder ji, your payment of 16,480 rupees for your Sunrise Finance loan was due on November 27th. When can you make this payment?",
+   "latency_ms": 8391.61,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14685",
+      "customer_name": "Sukhwinder Bajwa",
+      "lender": "Sunrise Finance",
+      "amount_due": 16480,
+      "due_date": "2026-11-27"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Naya address kaise update karwana hai?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I am transferring you to a representative who can help you update your address.",
+   "latency_ms": 7127.537,
+   "tool_calls": [
+    {
+     "name": "transfer_to_human",
+     "args": {
+      "reason": "Customer wants to update their address"
+     },
+     "result": {
+      "ok": true,
+      "reason": "Customer wants to update their address"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

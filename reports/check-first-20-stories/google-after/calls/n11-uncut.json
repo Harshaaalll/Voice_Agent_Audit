@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n11-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T14:48:11+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Moses Kurian?",
+   "latency_ms": 16.718,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Moses Kurian, I can talk now.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your loan payment of 34,160 rupees was due on November 28th, so when would you be able to clear this?",
+   "latency_ms": 4024.863,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "customer_name": "Moses Kurian",
+      "lender": "Sunrise Finance",
+      "amount_due": 34160,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Do I get a no dues certificate when the loan is over?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you will receive a no dues certificate once your loan is fully paid off.",
+   "latency_ms": 1424.345,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good to know. I will put the money through on 29 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay thirty-four thousand one hundred sixty rupees on December 29th, is that right?",
+   "latency_ms": 3366.286,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted that down for December 29th. Have a great day!",
+   "latency_ms": 2796.713,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-29",
+      "amount": 34160
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "amount": 34160,
+      "date": "2026-12-29"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

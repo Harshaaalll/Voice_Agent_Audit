@@ -1,0 +1,72 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n7-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:44:58+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Debashish Mukherjee?",
+   "latency_ms": 15.902,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Mukherjee here, Debashish Mukherjee.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Mukherjee, I'm calling about your pending payment of \u20b917,340 for your Sunrise Finance loan which was due on November 30th.",
+   "latency_ms": 3751.884,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14275",
+      "customer_name": "Debashish Mukherjee",
+      "lender": "Sunrise Finance",
+      "amount_due": 17340,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Mr. Mukherjee, I'm calling about your pending payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can I pay from my savings account abroad?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm transferring you to a specialist who can help with foreign payments.",
+   "latency_ms": 3382.138,
+   "tool_calls": [
+    {
+     "name": "transfer_to_human",
+     "args": {
+      "reason": "Customer asked about paying from a foreign savings account."
+     },
+     "result": {
+      "ok": true,
+      "reason": "Customer asked about paying from a foreign savings account."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

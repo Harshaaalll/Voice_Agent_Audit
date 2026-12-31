@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n2-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:13:06+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Shalini Venkatesh?",
+   "latency_ms": 17.164,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "It is me, Shalini.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your overdue payment of 8,290 rupees to Sunrise Finance from November 29th, so when would you be able to clear this amount?",
+   "latency_ms": 8373.12,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14070",
+      "customer_name": "Shalini Venkatesh",
+      "lender": "Sunrise Finance",
+      "amount_due": 8290,
+      "due_date": "2026-11-29"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "I'm calling about your overdue payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Do you also take cheques?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "We accept online payments, but cheques might take longer to clear.",
+   "latency_ms": 1010.19,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Perfect, I will arrange it by Thursday, 17 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your payment of 8290 rupees for 17 December.",
+   "latency_ms": 2333.433,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-17",
+      "amount": 8290
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14070",
+      "amount": 8290,
+      "date": "2026-12-17"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 17863.412,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded and call ended."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded and call ended."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

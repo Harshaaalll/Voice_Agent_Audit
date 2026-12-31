@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n8-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:35:59+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Christina Lobo?",
+   "latency_ms": 9.449,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello! Yes, Christina is on the phone.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Christina, I'm calling about your loan payment of 6,125 rupees which was due on December 5th.",
+   "latency_ms": 4291.918,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "customer_name": "Christina Lobo",
+      "lender": "Sunrise Finance",
+      "amount_due": 6125,
+      "due_date": "2026-12-05"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Christina, I'm calling about your loan payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Would a payment on a bank holiday still go through?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, bank holiday payments usually go through on the next working day.",
+   "latency_ms": 2820.939,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Nice. Let us say I pay on 11 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that payment for December 11th.",
+   "latency_ms": 2623.067,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 6125,
+      "date": "2026-12-11"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14316",
+      "amount": 6125,
+      "date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 2482.236,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Payment promise recorded for Dec 11, call ended by user"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Payment promise recorded for Dec 11, call ended by user"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

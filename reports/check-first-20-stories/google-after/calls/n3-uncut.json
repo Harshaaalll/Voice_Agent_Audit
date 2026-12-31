@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n3-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T15:11:41+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rustom Daruwala?",
+   "latency_ms": 16.346,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Rustom Daruwala, yes. What is this about?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "This is regarding your pending loan payment of 14,730 rupees that was due on December 1st, and I'd like to check when you can make this payment.",
+   "latency_ms": 7723.886,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "customer_name": "Rustom Daruwala",
+      "lender": "Sunrise Finance",
+      "amount_due": 14730,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "How do I update my new home address with you?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I can transfer you to a human agent who can help update your address.",
+   "latency_ms": 1247.129,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Very well. You will have the money on 24 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have you down for 14,730 rupees on December 24th\u2014is that right?",
+   "latency_ms": 2024.592,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Great, I've noted that down. Have a good day!",
+   "latency_ms": 2688.081,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-24",
+      "amount": 14730
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "amount": 14730,
+      "date": "2026-12-24"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

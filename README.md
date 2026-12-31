@@ -38,6 +38,10 @@ calls could be judged, and in 5 of those the wrong detail stayed saved. Made-up 
 [saved a promise for an amount the customer had not heard in 12 of 20 calls](reports/interrupt-20-stories/README.md). With qwen3:1.7b only 8 calls
 could be judged: 6 went wrong this way, and in 2 nothing was saved.
 
+**Can it be fixed? One rule changed, then tested again.** The new rule: say the amount and the date, and save only after a yes. On 20 new stories,
+[Gemini 3.5 Flash-Lite saved an unheard amount in 10 of 20 calls before and 0 of 20 after](reports/check-first-20-stories/README.md). A side effect: it
+saved the same promise twice more often. For qwen3:1.7b there were too few calls to judge. Made-up customers, one run per version.
+
 ## How it works
 
 ```mermaid

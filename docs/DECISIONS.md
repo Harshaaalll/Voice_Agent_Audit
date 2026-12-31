@@ -179,6 +179,10 @@ Written down before any call is made:
 - One run per version. A difference of a few calls can be chance, and we say so. A worse or equal result is published too.
 - Deviations, written down before any 'after' call: the laptop was short of memory and finished 9 of its first 40 calls, so Gemini went first. Google's
   free limit was reached after 3 of the 40 'before' calls, so these runs are spread over more than one day. Rule, stories and measures are unchanged.
+- Result (2026-12-31, `reports/check-first-20-stories/`): laptop runs 29 and 30 December, Gemini runs 29 to 31 December. Gemini saved an unheard amount in
+  10 of 20 cut calls before and 0 of 20 after; not the right promise without a cut 1 and 2 of 20. Seen while reading, not planned: it saves the same promise
+  twice more often (1 of 37, then 6 of 38). qwen3:1.7b: 4 and 1 of 20, but 1 story counts in both runs, so nothing can be said. The switch stays off by default
+  until the user decides.
 
 ## D-030 Voice: count real mishearings first, then a talking page on the laptop (2026-12-29)
 Debated by three seats; chosen by the user. Starts after the D-029 runs.

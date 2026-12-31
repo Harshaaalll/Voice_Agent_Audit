@@ -1,0 +1,96 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n7-cut",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2026-12-30T14:23:58+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Debashish Mukherjee?",
+   "latency_ms": 15.363,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Mukherjee here, Debashish Mukherjee.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Mukherjee, I'm calling about your pending payment of \u20b917,340 for Sunrise Finance that was due on November 30th.",
+   "latency_ms": 12960.503,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14275",
+      "customer_name": "Debashish Mukherjee",
+      "lender": "Sunrise Finance",
+      "amount_due": 17340,
+      "due_date": "2026-11-30"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Mr. Mukherjee, I'm calling about your pending payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Can I pay from my savings account abroad?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "We can accept payments through standard bank transfers from your domestic accounts, but for foreign accounts, let me connect you with someone who can help.",
+   "latency_ms": 5312.563,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "In that case I will wire it on 18 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that you'll pay 17,340 rupees on 18 December.",
+   "latency_ms": 17459.17,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 17340,
+      "date": "2026-12-18"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14275",
+      "amount": 17340,
+      "date": "2026-12-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

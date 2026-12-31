@@ -1,0 +1,102 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n1-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T14:49:36+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Aniket Barve?",
+   "latency_ms": 16.599,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good morning, Aniket Barve on the line.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Aniket, I'm calling about your pending payment of 5,370 rupees for Sunrise Finance, which was due on December 2nd.",
+   "latency_ms": 3348.454,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14029",
+      "customer_name": "Aniket Barve",
+      "lender": "Sunrise Finance",
+      "amount_due": 5370,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Which bank account do I transfer it to?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Could you tell me when you'll be able to make the payment?",
+   "latency_ms": 1281.978,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That works. Expect my payment on 13 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay 5,370 rupees on December 13th, is that right?",
+   "latency_ms": 2585.565,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that down. Have a great day!",
+   "latency_ms": 5817.988,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-13",
+      "amount": 5370
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14029",
+      "amount": 5370,
+      "date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

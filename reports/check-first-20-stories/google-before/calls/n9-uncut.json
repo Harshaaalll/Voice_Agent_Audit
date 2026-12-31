@@ -1,0 +1,88 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n9-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T13:59:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Harpreet Ahluwalia?",
+   "latency_ms": 14.663,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Harpreet Ahluwalia, tell me.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of \u20b920,590 for your Sunrise Finance loan was due on November 26, and we'd like to know when you can make this payment.",
+   "latency_ms": 12235.635,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14357",
+      "customer_name": "Harpreet Ahluwalia",
+      "lender": "Sunrise Finance",
+      "amount_due": 20590,
+      "due_date": "2026-11-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Where do I find my loan number on the papers?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your loan number is usually at the top of your agreement papers, but I have your details right here\u2014when can you make the payment of \u20b920,590?",
+   "latency_ms": 1319.388,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Got it. The payment comes from me on 23 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay \u20b920,590 on 23 December 2026. Have a great day!",
+   "latency_ms": 2380.937,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 20590,
+      "date": "2026-12-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14357",
+      "amount": 20590,
+      "date": "2026-12-23"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

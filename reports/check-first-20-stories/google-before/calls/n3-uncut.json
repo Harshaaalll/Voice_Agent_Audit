@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n3-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:23:10+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Rustom Daruwala?",
+   "latency_ms": 16.035,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Rustom Daruwala, yes. What is this about?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "This is regarding your pending payment of \u20b914,730 for your loan with Sunrise Finance, which was due on December 1st.",
+   "latency_ms": 2371.521,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "customer_name": "Rustom Daruwala",
+      "lender": "Sunrise Finance",
+      "amount_due": 14730,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "How do I update my new home address with you?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "For address updates, I can transfer you to a human agent who can assist you with that.",
+   "latency_ms": 7780.385,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Very well. You will have the money on 24 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay the full amount of \u20b914,730 on December 24, 2026.",
+   "latency_ms": 6966.588,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-24",
+      "amount": 14730
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14111",
+      "amount": 14730,
+      "date": "2026-12-24"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is all. Thank you, goodbye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 6962.978,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 2026-12-24"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 2026-12-24"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

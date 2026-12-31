@@ -1,0 +1,114 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n18-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:37:22+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Zeenat Parveen?",
+   "latency_ms": 15.383,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji, Zeenat Parveen baat kar rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Zeenat ji, aapka 4,370 rupees ka payment 4th December ko due tha, aap ise kab tak clear kar dengi?",
+   "latency_ms": 5899.177,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14726",
+      "customer_name": "Zeenat Parveen",
+      "lender": "Sunrise Finance",
+      "amount_due": 4370,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Zeenat ji, aapka"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Aapka koi mobile app hai kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Ji haan, hamara mobile app hai jisse aap payment kar sakti hain.",
+   "latency_ms": 5425.718,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bahut achha, main 10 December ko pay karungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine 10 December note kar liya hai, shukriya!",
+   "latency_ms": 8851.938,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4370,
+      "date": "2026-12-10"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14726",
+      "amount": 4370,
+      "date": "2026-12-10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Alvida, aapka din shubh ho!",
+   "latency_ms": 8830.138,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "promise_recorded"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "promise_recorded"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

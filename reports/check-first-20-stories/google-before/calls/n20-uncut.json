@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n20-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-30T14:45:52+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Alka Bhosekar?",
+   "latency_ms": 16.285,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Main Alka Bhosekar, haan.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of \u20b99,545 was due on December 2nd, so when can we expect you to clear this?",
+   "latency_ms": 4148.211,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14808",
+      "customer_name": "Alka Bhosekar",
+      "lender": "Sunrise Finance",
+      "amount_due": 9545,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bank ki chhutti ke din payment ho jata hai kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Aap net banking ya UPI se kisi bhi din payment kar sakte hain.",
+   "latency_ms": 1600.186,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Accha ji, phir main 15 December ko bhej dungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine 15 December ka promise note kar liya hai, thank you.",
+   "latency_ms": 9063.378,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9545,
+      "date": "2026-12-15"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14808",
+      "amount": 9545,
+      "date": "2026-12-15"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 2760.599,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for December 15th"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for December 15th"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

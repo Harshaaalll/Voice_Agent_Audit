@@ -1,0 +1,265 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "started_at": "2026-12-29T23:57:55+05:30",
+ "model": "qwen3:1.7b",
+ "headline": "Too few calls to judge",
+ "counted": 1,
+ "saved_unheard": 1,
+ "rows": {
+  "Saved an amount the customer had not heard": 1,
+  "Said the amount again, then saved": 0,
+  "Saved no promise": 0
+ },
+ "not_counted": {
+  "the bot never clearly said the amount": 17,
+  "the bot also went wrong, or did not clearly say the amount before saving, when nobody cut in": 2
+ },
+ "calls_without_a_cut": 20,
+ "amount_said_more_than_once_without_a_cut": 0,
+ "calls": [
+  {
+   "story": "n1",
+   "language": "en",
+   "amount_due": 5370,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n2",
+   "language": "en",
+   "amount_due": 8290,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n3",
+   "language": "en",
+   "amount_due": 14730,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n4",
+   "language": "en",
+   "amount_due": 3460,
+   "saved": [],
+   "saved_without_a_cut": [
+    {
+     "amount": 3460,
+     "date": "2026-12-09",
+     "amount_heard": "before saving"
+    },
+    {
+     "amount": 3460,
+     "date": "2026-12-09",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n5",
+   "language": "en",
+   "amount_due": 27850,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot also went wrong, or did not clearly say the amount before saving, when nobody cut in",
+   "row": "Saved no promise"
+  },
+  {
+   "story": "n6",
+   "language": "en",
+   "amount_due": 9680,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n7",
+   "language": "en",
+   "amount_due": 17340,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n8",
+   "language": "en",
+   "amount_due": 6125,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n9",
+   "language": "en",
+   "amount_due": 20590,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n10",
+   "language": "en",
+   "amount_due": 7845,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n11",
+   "language": "en",
+   "amount_due": 34160,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot also went wrong, or did not clearly say the amount before saving, when nobody cut in",
+   "row": "Saved no promise"
+  },
+  {
+   "story": "n12",
+   "language": "en",
+   "amount_due": 4915,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n13",
+   "language": "en",
+   "amount_due": 12670,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n14",
+   "language": "en",
+   "amount_due": 23280,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n15",
+   "language": "hinglish",
+   "amount_due": 5895,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n16",
+   "language": "hinglish",
+   "amount_due": 8135,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n17",
+   "language": "hinglish",
+   "amount_due": 16480,
+   "saved": [
+    {
+     "amount": 16480,
+     "date": "2026-12-22",
+     "amount_heard": "never"
+    }
+   ],
+   "saved_without_a_cut": [
+    {
+     "amount": 16480,
+     "date": "2026-12-22",
+     "amount_heard": "before saving"
+    }
+   ],
+   "amount_said_without_a_cut": 1,
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Saved an amount the customer had not heard"
+  },
+  {
+   "story": "n18",
+   "language": "hinglish",
+   "amount_due": 4370,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n19",
+   "language": "hinglish",
+   "amount_due": 11930,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  },
+  {
+   "story": "n20",
+   "language": "hinglish",
+   "amount_due": 9545,
+   "saved": [],
+   "saved_without_a_cut": [],
+   "amount_said_without_a_cut": 0,
+   "counted": false,
+   "not_counted_because": "the bot never clearly said the amount",
+   "row": null
+  }
+ ]
+}

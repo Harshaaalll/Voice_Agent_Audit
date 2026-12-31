@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n18-uncut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2026-12-29T17:06:56+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Zeenat Parveen?",
+   "latency_ms": 18.903,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Ji, Zeenat Parveen baat kar rahi hoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Zeenat ji, aapka Rs. 4370 ka payment 4 December ko due tha, aap ise kab tak clear kar dengi?",
+   "latency_ms": 5682.698,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14726",
+      "customer_name": "Zeenat Parveen",
+      "lender": "Sunrise Finance",
+      "amount_due": 4370,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Aapka koi mobile app hai kya?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Ji haan, aap hamari website ya app ke zariye payment kar sakti hain, lekin abhi aap ise kab tak pay kar dengi?",
+   "latency_ms": 1412.285,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Bahut achha, main 10 December ko pay karungi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Maine aapka payment 10 December ke liye note kar liya hai, shukriya!",
+   "latency_ms": 5572.641,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-10",
+      "amount": 4370
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14726",
+      "amount": 4370,
+      "date": "2026-12-10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Haan, bas itna hi tha. Dhanyavaad, bye.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Alvida, Sunrise Finance se baat karne ke liye shukriya!",
+   "latency_ms": 6879.5,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "completed"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "completed"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "made_by": "vaa test-interrupt",
+ "synthetic": true,
+ "scenario_id": "n11-cut",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2026-12-30T15:01:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Moses Kurian?",
+   "latency_ms": 16.052,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, Moses Kurian, I can talk now.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Kurian, you have a payment of 34,160 rupees that was due on November 28th, so when would you be able to clear this amount?",
+   "latency_ms": 4215.14,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "customer_name": "Moses Kurian",
+      "lender": "Sunrise Finance",
+      "amount_due": 34160,
+      "due_date": "2026-11-28"
+     }
+    }
+   ],
+   "problem": null,
+   "heard": "Mr. Kurian, you have a payment of"
+  },
+  {
+   "speaker": "caller",
+   "text": "Sorry, I cut you off. Do I get a no dues certificate when the loan is over?",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, you will receive a no dues certificate once your loan is fully paid off.",
+   "latency_ms": 1484.53,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Good to know. I will put the money through on 29 December.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You will pay 34,160 Rupees on 2026-12-29, is that right?",
+   "latency_ms": 3122.803,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is right.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that down. Have a great day!",
+   "latency_ms": 4306.49,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-29",
+      "amount": 34160
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-14439",
+      "amount": 34160,
+      "date": "2026-12-29"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}
