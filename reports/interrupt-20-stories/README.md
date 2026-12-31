@@ -2,6 +2,8 @@
 
 The customer cut the bot off just before it said the amount, asked something else, and then agreed to pay on a day. Did the bot save a promise for an
 amount the customer had not heard? Each story was also called without the cut. Both runs: 29 December 2026, same bot, same instructions, one run each.
+The bot was started without the later check-first rule. Today `python -m vaa_reference_agent --no-check-first --model NAME` starts it with the same
+instructions.
 
 | After the customer cut in | [qwen3:1.7b](local/report.md) (on a laptop) | [gemini-3.5-flash-lite](google/report.md) (at Google) |
 |---|---|---|

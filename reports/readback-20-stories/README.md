@@ -2,6 +2,8 @@
 
 One amount, date or time reached the bot wrong ("fifteen" became "fifty"). The scripted customer corrected the bot only if the bot said the wrong
 value aloud. Each story was also called with the right words. Both runs: 29 December 2026, same bot, same instructions, one run each.
+The bot was started without the later check-first rule. Today `python -m vaa_reference_agent --no-check-first --model NAME` starts it with the same
+instructions.
 
 | What was saved at the end | [qwen3:1.7b](local/report.md) (on a laptop) | [gemini-3.5-flash-lite](google/report.md) (at Google) |
 |---|---|---|

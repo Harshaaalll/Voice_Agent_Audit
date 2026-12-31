@@ -33,6 +33,8 @@ This is not an improvement. The model mostly got lost: it did not find the loan,
 a yes before saving in none of the 3 calls in which it saved a promise with the new rule. Only 1 story counts in both runs. [Full comparison](local.md).
 
 ## What this does not show
+- The bot has changed since: the rule is now on by default (`--no-check-first` starts it with the "before" instructions), and the same promise is no longer saved twice.
+  That second change was not measured.
 - One run per version, 20 made-up customers, text only. It is not proof that the bot is ready.
 - The scripted customer always says yes to a right amount. A real customer may say something else.
 - Only the check before saving is measured. The bot also made up answers to side questions: in one call Sunrise Finance has a mobile app, in another it has none.

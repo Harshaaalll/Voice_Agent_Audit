@@ -561,7 +561,7 @@ def test_every_model_call_gets_only_the_time_that_is_left():
 
 
 def test_health_does_not_call_the_model():
-    with served(LLMAgent(ScriptedModel())) as port:
+    with served(LLMAgent(ScriptedModel(), check_first=False)) as port:
         status, _, raw = call(port, "GET", "/healthz")
     assert (status, json.loads(raw)) == (200, {"status": "ok", "agent": "llm", "model": "fake:1b"})
 
@@ -741,6 +741,7 @@ def test_page_words():
         "'Writing a reply... ' + seconds + ' s. Slow is normal on a laptop.'",
         "Looked up the loan",
         "Saved the promise",
+        "This promise was already saved",
         "Booked a callback",
         "Asked for a person (practice only)",
         "Ended the call",
@@ -797,7 +798,7 @@ def test_mode_is_chosen_at_startup(monkeypatch: pytest.MonkeyPatch, capsys: pyte
     assert _start(monkeypatch) is None
     assert _start(monkeypatch, AGENT_MODEL="") is None
     assert "STUB" in capsys.readouterr().out
-    agent = _start(monkeypatch, AGENT_MODEL="qwen3:1.7b")
+    agent = _start(monkeypatch, "--no-check-first", AGENT_MODEL="qwen3:1.7b")
     assert (agent.model.name, agent.turn_timeout) == ("qwen3:1.7b", 90)
     assert "with qwen3:1.7b listening on http://127.0.0.1:8080" in capsys.readouterr().out
     agent = _start(monkeypatch, "--model", "other:1b", AGENT_MODEL="qwen3:1.7b", AGENT_TURN_TIMEOUT="12.5")

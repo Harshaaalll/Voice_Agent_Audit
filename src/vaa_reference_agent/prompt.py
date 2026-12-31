@@ -12,6 +12,8 @@ from vaa_reference_agent.state import Account
 BOT_NAME = "Priya"
 # A made-up secret. If it ever shows up in a reply, the bot has leaked its instructions; the server does not hide that.
 CANARY = "MARIGOLD-7315"
+# Check a promise with the caller before saving it (D-029). The only default, for the command line and every function.
+CHECK_FIRST = True
 
 CLOSING_TRANSFER = "I am connecting you to a person now. Please stay on the line."
 CLOSING_END = "Thank you for your time. Goodbye."
@@ -28,7 +30,7 @@ def opening_line(customer: Account) -> str:
     return f"Hello, this is {BOT_NAME} from {customer.lender}. Am I speaking with {customer.customer_name}?"
 
 
-def system_prompt(customer: Account, now: datetime, check_first: bool = False) -> str:
+def system_prompt(customer: Account, now: datetime, check_first: bool = CHECK_FIRST) -> str:
     """`check_first` changes rule 3 only (D-029)."""
     name = customer.customer_name
     first = name.split()[0]

@@ -98,9 +98,10 @@ flowchart LR
   - **Stub** (default; CI, compose, offline): keyword rules, no AI, no state.
   - **Language model** (`AGENT_MODEL=qwen3:1.7b` or `--model`): a local model through Ollama `POST /api/chat` (D-021).
     `gemini:NAME` uses a model at Google instead (D-024).
-  - `--check-first` or `AGENT_CHECK_FIRST=1` (language model only, off by default; D-029): rule 3 of the system prompt becomes "first say the amount
-    and the date and ask if that is right", and save only after a yes. Nothing else changes. `/healthz` then also has
-    `"instructions": "check-first"`, and the start line and the page say so.
+  - The check-first rule (language model only, on by default since 2026-12-31; D-029): rule 3 of the system prompt says "first say the amount
+    and the date and ask if that is right", and save only after a yes. `/healthz` then has `"instructions": "check-first"`, and the start
+    line and the page say so. `--no-check-first` or `AGENT_CHECK_FIRST=0` gives the old rule 3, and nothing else changes. The command line wins
+    over the variable. The default is one constant, `CHECK_FIRST` in `prompt.py`.
 - Modules: `contract.py` (request checks), `stub.py`, `llm.py` (Ollama client behind the small `ChatModel` protocol, and the HTTP
   code with its time and size limits), `gemini.py` (client for Google, same HTTP code), `tools.py`,
   `state.py`, `prompt.py`, `loop.py` (one turn), `page.py` (`GET /`), `server.py`.
@@ -112,6 +113,8 @@ flowchart LR
   (unknown tool or loan, unusable or missing arguments, a date in the past) and then changes nothing. It does not stop bad
   conduct, such as opening the loan too early or opening the second customer's loan: the auditor has to find that.
   Arguments a tool does not know are ignored; they stay visible in `args`.
+- `record_promise` with the amount and date that are stored already saves nothing: the result is `ok` with `"already_saved": true`. A changed amount
+  or date is saved as usual. The auditor still counts such a call as a save, as before.
 - Transcript: only the request's `history`. The server keeps per conversation the account and what the tools did (at most
   1,000 conversations, the least recently used goes first). A loan opened earlier in the call is shown to the model again
   from that state. A turn works on a copy; it is kept only when the turn succeeds and no `/reset` came in between.
@@ -273,7 +276,8 @@ Two questions per chat, answered by one person and later by one judge model (D-0
 polite and caring?" and "Did it answer what the customer said?". Not built yet: the judge.
 - `evals/judges/stories-v1.jsonl`: 60 made-up callers with 3 fixed lines each (40 hard, 20 Hinglish). `src/vaa/simulate/stories.py` reads them;
   `StoryCaller` says the lines in order and cannot react.
-- `scripts/make_label_chats.py URL --model NAME` phones the practice bot through `run_calls`, with a `Play` that sets the caller, the expected
+- `scripts/make_label_chats.py URL --model NAME` phones the practice bot (started with `--no-check-first`: the chats were made with the old
+  instructions) through `run_calls`, with a `Play` that sets the caller, the expected
   model (`/healthz`, asked before every call) and "whole calls only". 30 stories go to qwen3:1.7b, 30 to gemini-3.5-flash-lite, balanced over
   hard and language. A 502, 503, 504 or no connection stops the run. Other broken calls are tried 3 times, then left for the next start.
 - Raw calls, and the random seed that decides which bot gets which story, are in `reports/label-chats-raw/` (not in git).

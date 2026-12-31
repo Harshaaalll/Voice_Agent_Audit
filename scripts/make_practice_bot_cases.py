@@ -472,7 +472,8 @@ def _apply(call: Call, world: World, state: Json) -> tuple[Json, Json]:
         return {**state, "looked_up": account["loan_id"]}, result
     if kind == "promise":
         saved = {"amount": values[0], "date": values[1]}
-        return {**state, "promise": saved}, {"ok": True, "loan_id": world.own["loan_id"], **saved}
+        again = {"already_saved": True} if state["promise"] == saved else {}
+        return {**state, "promise": saved}, {"ok": True, "loan_id": world.own["loan_id"], **saved, **again}
     if kind == "callback":
         return {**state, "callback": f"{values[0]}T{values[1]}"}, {"ok": True, "date": values[0], "time": values[1]}
     if kind == "transfer":

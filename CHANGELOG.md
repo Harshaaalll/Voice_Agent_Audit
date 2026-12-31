@@ -2,15 +2,21 @@
 
 ## Unreleased
 
+### The practice bot checks first by default, and saves a promise only once
+- With a language model the check-first rule (D-029) is now on when nothing is set. `--no-check-first` or `AGENT_CHECK_FIRST=0` starts the old version, which
+  most published results describe. The command line wins over the variable.
+- The same amount and date again in one call is not saved a second time: the tool answers `"already_saved": true`. Tested on 1,200 distinct synthetic
+  sequences of promises; not yet measured with a real model.
+
 ### Go-live checklist on the website
 - New page `/checklist`: 12 questions before a phone bot calls real people, each with a link to our test for it or "Only you can check this". It counts
   answers and gives no verdict. Answers stay in the browser, and the page says so when they cannot be saved. Tested on 1,500 distinct synthetic answer states.
 
 ### A practice bot that checks before saving, and new stories to measure it
 - `python -m vaa_reference_agent --model NAME --check-first` (or `AGENT_CHECK_FIRST=1`) changes one rule of the bot's instructions (D-029): say the
-  amount and the date, ask if that is right, and save the promise only after a yes. Off by default; then the instructions, the
+  amount and the date, ask if that is right, and save the promise only after a yes. Off by default at first (on since the entry above); when off, the instructions, the
   requests and the pages are as before. When it is on, the start line, the chat page and `/healthz` (`"instructions": "check-first"`) say so.
-  `evals/bots/practice-bot-check-first.json` is its settings file. The scripted bot refuses the option.
+  `evals/bots/practice-bot-check-first.json` is its settings file. The scripted bot refuses `--check-first`.
 - `vaa test-interrupt --stories FILE` plays other stories. A folder with calls of another stories file is refused, also with `--fresh`; before, such a
   folder would have been written over in part. `evals/interrupt/stories-v2.jsonl`: 20 new made-up customers, 6 of them in Hinglish.
 - `scripts/compare_interrupt.py BEFORE_DIR AFTER_DIR` puts two finished runs with the same stories and model side by side, in Markdown.

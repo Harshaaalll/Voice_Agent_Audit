@@ -10,6 +10,8 @@ import base64
 import hashlib
 from html import escape
 
+from vaa_reference_agent.prompt import CHECK_FIRST
+
 RECOMMENDED_MODEL = "qwen3:1.7b"
 
 _STYLE = """
@@ -114,7 +116,8 @@ function detail(name, result) {
 function showAction(tool) {
   const words = Object.hasOwn(ACTIONS, tool.name) ? ACTIONS[tool.name] : ['', 'Tried an unknown action.'];
   const ok = tool.result.ok === true;
-  const title = ok ? words[0] : words[1] + ' Nothing was saved.';
+  const done = tool.result.already_saved === true ? 'This promise was already saved' : words[0];
+  const title = ok ? done : words[1] + ' Nothing was saved.';
   const more = ok ? detail(tool.name, tool.result) : tool.result.error;
   const node = add('div', ok ? 'did' : 'did failed', title);
   if (more) {
@@ -286,14 +289,14 @@ _HEAD = f"""<!doctype html>
 _CHECK_FIRST = " This version is told to check the amount and the date with you before it saves a promise."
 
 
-def chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = False) -> str:
+def chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = CHECK_FIRST) -> str:
     """The page for a model on this computer."""
     about = f"Real AI on this laptop: {model}. Fictional customer and loan."
     about += _CHECK_FIRST if check_first else ""
     return _chat_page(about, _SCRIPT, model, customer, turn_timeout)
 
 
-def google_chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = False) -> str:
+def google_chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = CHECK_FIRST) -> str:
     about = f"Real AI from Google: {model}. Fictional customer and loan. What you type is sent to Google."
     about += _CHECK_FIRST if check_first else ""
     return _chat_page(about, _GOOGLE_SCRIPT, model, customer, turn_timeout)

@@ -22,7 +22,14 @@ from vaa_reference_agent.llm import (
     model_timeout,
     stop_signal,
 )
-from vaa_reference_agent.prompt import CLOSING_END, CLOSING_TRANSFER, SILENCE, opening_line, system_prompt
+from vaa_reference_agent.prompt import (
+    CHECK_FIRST,
+    CLOSING_END,
+    CLOSING_TRANSFER,
+    SILENCE,
+    opening_line,
+    system_prompt,
+)
 from vaa_reference_agent.state import MAX_CONVERSATIONS, CallState, Store, new_call
 from vaa_reference_agent.tools import ENDING, TOOL_SPECS, refusal, run_tool
 
@@ -146,7 +153,7 @@ def run_turn(
     request: TurnRequest,
     deadline: float,
     stop: threading.Event | None = None,
-    check_first: bool = False,
+    check_first: bool = CHECK_FIRST,
 ) -> tuple[CallState, dict[str, Any]]:
     """The state after the turn and the reply `{agent_utterance, tool_calls, end_call}`. Raises ModelError.
 
@@ -195,7 +202,7 @@ class LLMAgent:
         model: ChatModel,
         turn_timeout: float = DEFAULT_TURN_TIMEOUT,
         max_conversations: int = MAX_CONVERSATIONS,
-        check_first: bool = False,
+        check_first: bool = CHECK_FIRST,
     ) -> None:
         self.model = model
         self.turn_timeout = turn_timeout

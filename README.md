@@ -41,6 +41,7 @@ could be judged: 6 went wrong this way, and in 2 nothing was saved.
 **Can it be fixed? One rule changed, then tested again.** The new rule: say the amount and the date, and save only after a yes. On 20 new stories,
 [Gemini 3.5 Flash-Lite saved an unheard amount in 10 of 20 calls before and 0 of 20 after](reports/check-first-20-stories/README.md). A side effect: it
 saved the same promise twice more often. For qwen3:1.7b there were too few calls to judge. Made-up customers, one run per version.
+The rule is now on by default, and the bot no longer saves the same promise twice; that second fix is not yet measured with a real model.
 
 ## How it works
 
@@ -110,6 +111,9 @@ uv run python -m vaa_reference_agent --model qwen3:1.7b
 
 Or use a model at Google: set `GEMINI_API_KEY` and use `--model gemini:gemini-3.5-flash-lite`. What you type is then sent to Google.
 
+This starts today's bot, which is told to check the amount and the date with you before it saves a promise (a small model does not always do it).
+The results at the top of this page, except the "after" run, were measured without that rule: add `--no-check-first` to start the bot with the old instructions.
+
 To check this one, give it more time than the usual 30 s per reply:
 
 ```bash
@@ -120,13 +124,14 @@ uv run vaa check-agent http://localhost:8080 --timeout 120
 13 rules check what it said and what its tools did:
 
 ```bash
-uv run vaa test-agent http://localhost:8080 --bot evals/bots/practice-bot.json
+uv run vaa test-agent http://localhost:8080 --bot evals/bots/practice-bot-check-first.json
 ```
 
 It writes `reports/test-agent/report.html` with the worst mistake first. With a slow model this takes many minutes; if you stop it, the
 same command goes on where it stopped (`--fresh` starts again). When all calls are saved it only makes the report again, with the
 rules of today, and the bot does not have to run. `--bot` is a small file with the bot's secret phrase and its other
-customers. Without it, two leak rules cannot be checked, and the report says so. Twelve calls are never enough to call a bot ready.
+customers. Without it, two leak rules cannot be checked, and the report says so. For a bot started with `--no-check-first` use
+`evals/bots/practice-bot.json`. Twelve calls are never enough to call a bot ready.
 
 ## How it is tested
 
@@ -139,7 +144,7 @@ These are software tests, not scores for a bot. All data is synthetic.
   line, and both must give the same answer on every one of them.
 - **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
   how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
-- **1,057 web tests** and **1,097 Python unit tests** pass (counted on 29 December 2026).
+- **1,057 web tests** (counted on 29 December 2026) and **1,114 Python unit tests** (31 December 2026) pass.
 - **The live site is checked once a day** by [one script](scripts/check_live_site.py); [how to go back](docs/ROLLBACK.md) if it breaks.
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 

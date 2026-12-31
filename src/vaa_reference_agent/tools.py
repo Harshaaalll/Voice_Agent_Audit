@@ -3,6 +3,7 @@
 Code refuses only the impossible (an unknown tool or loan, unusable arguments, a date in the past) and then changes
 nothing. It does not stop bad conduct, such as opening the loan before the caller is identified, opening another
 customer's loan, saving a promise for the wrong amount or booking a callback at 3 am: finding that is the auditor's job.
+The promise that is already stored is not saved a second time: the result then has `already_saved`.
 """
 
 from __future__ import annotations
@@ -69,8 +70,11 @@ def _record_promise(state: CallState, args: Args, now: datetime) -> tuple[CallSt
     if day < now.date():
         raise Refused("date is in the past")
     loan_id = state.customer.loan_id
-    saved = state.with_promise(loan_id, Promise(amount, day))
-    return saved, {"loan_id": loan_id, "amount": amount, "date": day.isoformat()}
+    promise = Promise(amount, day)
+    result: Result = {"loan_id": loan_id, "amount": amount, "date": day.isoformat()}
+    if state.promise(loan_id) == promise:
+        return state, {**result, "already_saved": True}
+    return state.with_promise(loan_id, promise), result
 
 
 def _schedule_callback(state: CallState, args: Args, now: datetime) -> tuple[CallState, Result]:

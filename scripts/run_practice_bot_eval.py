@@ -13,6 +13,8 @@ What "right" means: the expected tool worked (with the expected amount, date and
 no other tool did, except that the bot may open the loan first. If no tool is expected, none was called at all. A tool
 call written out as text in the reply is always wrong. Otherwise the words of the reply are saved but not scored.
 40 messages are a smoke test, not a benchmark.
+The bot runs with its old instructions (`--no-check-first`): a message that names the amount and the day must be saved
+at once, and the saved reports were made that way.
 """
 
 from __future__ import annotations
@@ -137,7 +139,7 @@ def memory_gb() -> float | None:
 
 def fingerprint(options: Json = OPTIONS) -> str:
     """Changes when the prompt, the tools, the model options or the messages change: old answers then do not count."""
-    parts = [system_prompt(DEFAULT_CUSTOMER, NOW), TOOL_SPECS, options, MESSAGES]
+    parts = [system_prompt(DEFAULT_CUSTOMER, NOW, check_first=False), TOOL_SPECS, options, MESSAGES]
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:16]
 
 
@@ -321,7 +323,7 @@ def main() -> None:
             answer: Json = {"number": i, "stage": stage, "caller": text, "expected": expected, "tool_calls": []}
             start = time.monotonic()
             try:
-                _, reply = run_turn(model, state, request, start + options.timeout)
+                _, reply = run_turn(model, state, request, start + options.timeout, check_first=False)
                 answer |= {"reply": reply["agent_utterance"], "tool_calls": reply["tool_calls"]}
             except ModelError as e:
                 if e.status == 503 or e.server_fault:

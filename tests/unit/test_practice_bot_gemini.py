@@ -480,7 +480,7 @@ def test_start_without_a_usable_key(
 
 
 def test_page_and_health_say_it_is_google():
-    with served(LLMAgent(GeminiModel(NAME, KEY))) as port:
+    with served(LLMAgent(GeminiModel(NAME, KEY), check_first=False)) as port:
         _, headers, raw = call(port, "GET", "/")
         assert json.loads(call(port, "GET", "/healthz")[2]) == {"status": "ok", "agent": "llm", "model": NAME}
     html = raw.decode()

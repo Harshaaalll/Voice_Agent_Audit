@@ -183,6 +183,8 @@ Written down before any call is made:
   10 of 20 cut calls before and 0 of 20 after; not the right promise without a cut 1 and 2 of 20. Seen while reading, not planned: it saves the same promise
   twice more often (1 of 37, then 6 of 38). qwen3:1.7b: 4 and 1 of 20, but 1 story counts in both runs, so nothing can be said. The switch stays off by default
   until the user decides.
+- Decision (user, 2026-12-31): on by default; `--no-check-first` starts it with the old instructions, which all results except "after" describe. The bot
+  also no longer saves the same promise twice in one call, with both versions: the tool answers `already_saved`. That fix has not been measured with a real model.
 
 ## D-030 Voice: count real mishearings first, then a talking page on the laptop (2026-12-29)
 Debated by three seats; chosen by the user. Starts after the D-029 runs.

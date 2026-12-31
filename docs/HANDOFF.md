@@ -32,9 +32,9 @@ Read this first when starting a new coding-agent session on this repo.
    `reports/readback-20-stories/`; the approved Gemini run is used up); p95 reply time and "stop asking a failing Gemini" (done); interruption test
    (D-028: done, both real runs in `reports/interrupt-20-stories/`; the approved Gemini run is used up); go-live
    checklist page (W9, `/checklist`: done). Before/after test of the check-first rule (D-029): done, both models in
-   `reports/check-first-20-stories/`; the approved Gemini run is used up. Open: should the rule be on by default, and should the bot be kept from saving
-   the same promise twice? Next: voice (D-030): count real mishearings first, then a talking
-   page on the laptop only. Known flaw to fix in a next caller version: in the read-back test the customer stays silent when the
+   `reports/check-first-20-stories/`; the approved Gemini run is used up. Since 2026-12-31 the rule is on by default (`--no-check-first` for the old
+   bot) and the bot does not save the same promise twice; the second is not measured with a real model. Next: voice (D-030):
+   count real mishearings first, then a talking page on the laptop only. Known flaw to fix in a next caller version: in the read-back test the customer stays silent when the
    bot says a third value.
 4. A results page on the live site that uses only numbers from `reports/`.
 5. User action: delete the old Vercel project `voice-agent-audit` (not the `-y1g9` one).

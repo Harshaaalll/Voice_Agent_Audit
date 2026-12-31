@@ -1,8 +1,8 @@
 """Reference agent HTTP server (stdlib only, no web framework), for the scripted stub and the bot with a language model.
 
 `AGENT_MODEL` (or `--model`) decides once, at startup: empty = the stub, `gemini:...` = that model at Google (key in
-`GEMINI_API_KEY`), otherwise that model through Ollama. `AGENT_CHECK_FIRST=1` (or `--check-first`) tells the model to
-check a promise with the caller before saving it (D-029).
+`GEMINI_API_KEY`), otherwise that model through Ollama. The model is told to check a promise
+with the caller before saving it, unless `AGENT_CHECK_FIRST=0` (or `--no-check-first`) is given (D-029).
 Routes (adapter contract v1): `GET /healthz`, `POST /turn`, `POST /reset`; and `GET /`, a small page for people.
 Errors (always a JSON body `{"error": ...}`):
   400 invalid UTF-8/JSON or nesting too deep · 404 unknown route · 405 wrong method (with an `Allow` header;
@@ -43,6 +43,7 @@ from vaa_reference_agent.llm import (
 )
 from vaa_reference_agent.loop import DEFAULT_TURN_TIMEOUT, LLMAgent
 from vaa_reference_agent.page import CONTENT_SECURITY_POLICY, chat_page, google_chat_page, stub_page
+from vaa_reference_agent.prompt import CHECK_FIRST
 from vaa_reference_agent.state import DEFAULT_CUSTOMER
 from vaa_reference_agent.stub import reply
 
@@ -281,17 +282,23 @@ def _turn_timeout(text: str) -> float:
     return seconds
 
 
-def _check_first_from_env() -> bool:
+def _check_first_from_env() -> bool | None:
+    """None when it is not set."""
     text = os.environ.get("AGENT_CHECK_FIRST", "").strip()
     if text not in ("", "0", "1"):  # a wrong value must not quietly start the other version
         raise ConfigError("AGENT_CHECK_FIRST must be 1 (on) or 0 (off)")
-    return text == "1"
+    return text == "1" if text else None
 
 
-def agent_from_env(model: str, check_first: bool = False) -> LLMAgent | None:
-    """The bot for this model name, or None (= the stub) when it is empty. Raises ConfigError for unusable settings."""
+def agent_from_env(model: str, check_first: bool | None = None) -> LLMAgent | None:
+    """The bot for this model name, or None (= the stub) when it is empty. Raises ConfigError for unusable settings.
+
+    `check_first` is the command line's choice, None when it made none; then the environment decides.
+    """
     name = model.strip()
-    check_first = _check_first_from_env() or check_first
+    from_env = _check_first_from_env()  # a wrong value is refused even when the command line decides
+    if check_first is None:
+        check_first = from_env
     if not name:
         if check_first:
             raise ConfigError(
@@ -305,7 +312,7 @@ def agent_from_env(model: str, check_first: bool = False) -> LLMAgent | None:
     else:
         client = OllamaModel(name, check_base_url(os.environ.get("AGENT_LLM_BASE_URL") or DEFAULT_BASE_URL))
     timeout = _turn_timeout(os.environ.get("AGENT_TURN_TIMEOUT") or str(DEFAULT_TURN_TIMEOUT))
-    return LLMAgent(client, timeout, check_first=check_first)
+    return LLMAgent(client, timeout, check_first=CHECK_FIRST if check_first is None else check_first)
 
 
 def main(argv: Sequence[str] = ()) -> None:
@@ -316,7 +323,7 @@ def main(argv: Sequence[str] = ()) -> None:
         "browser to talk to it.",
         epilog="Environment: AGENT_HOST (127.0.0.1), AGENT_PORT (8080), AGENT_MODEL (empty), AGENT_LLM_BASE_URL "
         f"({DEFAULT_BASE_URL}), AGENT_TURN_TIMEOUT ({DEFAULT_TURN_TIMEOUT:g} seconds), AGENT_LOG=1 to log requests, "
-        "AGENT_CHECK_FIRST=1 for --check-first, "
+        "AGENT_CHECK_FIRST=1 for --check-first or 0 for --no-check-first, "
         f"{KEY_VARIABLE} for a {PREFIX} model.",
     )
     parser.add_argument(
@@ -329,9 +336,9 @@ def main(argv: Sequence[str] = ()) -> None:
     )
     parser.add_argument(
         "--check-first",
-        action="store_true",
-        help="tell the model to say the amount and the date and ask if that is right before it saves a promise. Same "
-        "as AGENT_CHECK_FIRST=1. Needs a model.",
+        action=argparse.BooleanOptionalAction,
+        help="tell the model to say the amount and the date and ask if that is right before it saves a promise, or "
+        "not. On by default with a model. Same as AGENT_CHECK_FIRST=1 or 0.",
     )
     options = parser.parse_args(argv)
     try:

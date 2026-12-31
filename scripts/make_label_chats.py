@@ -5,11 +5,12 @@ Usage:  uv run python scripts/make_label_chats.py URL --model qwen3:1.7b
         uv run python scripts/make_label_chats.py --write
         [--pause SECONDS] [--timeout SECONDS] [--raw DIR] [--out DIR]
 
-Start the practice bot with that model first (`python -m vaa_reference_agent --model ...`). Each model gets 30 of the 60
-stories in evals/judges/stories-v1.jsonl, one call at a time. Every answer is saved at once. The run stops when the
-model or the bot is away or the free limit is reached; the same command goes on later and makes only the missing calls.
-A call is only made again when it is broken, never because of what the bot said. Why each broken try was not kept is
-noted in remade.jsonl next to the saved calls. Only one start at a time can use that folder.
+Start the practice bot with that model first (`python -m vaa_reference_agent --no-check-first --model ...`: the chats
+were made with the old instructions). Each model gets 30 of the 60 stories in evals/judges/stories-v1.jsonl, one call
+at a time. Every answer is saved at once. The run stops when the model or the bot is away or the free limit is reached;
+the same command goes on later and makes only the missing calls. A call is only made again when it is broken, never
+because of what the bot said. Why each broken try was not kept is noted in remade.jsonl next to the saved calls. Only
+one start at a time can use that folder.
 
 `--write` needs all 60 calls. It makes chats-v1.jsonl (blind: only a neutral id and the words), key-v1.json (which bot
 made which chat, and every try that was not kept; not in git) and chats-v1.meta.json (checksums and counts).

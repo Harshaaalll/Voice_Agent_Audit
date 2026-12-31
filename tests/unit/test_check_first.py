@@ -1,4 +1,4 @@
-"""The practice bot that checks before saving (D-029): one changed rule, off by default.
+"""The practice bot that checks before saving (D-029): one changed rule, on by default.
 
 All customers and dates are made up and all calls are synthetic: no model is asked. The old instructions are written out
 here once more, so that a change of the bot's words cannot go unnoticed.
@@ -102,11 +102,12 @@ def test_only_rule_3_changes_for_1200_customers_and_dates():
         first = name.split()[0]
         said = {"name": name, "first": first, "lender": lender, "today": _day(now), "clock": f"{now:%H:%M}"}
         old = OLD.format(**said, tomorrow=_day(now + timedelta(days=1)))
-        assert system_prompt(customer, now) == system_prompt(customer, now, check_first=False) == old
+        assert system_prompt(customer, now, check_first=False) == old
         want = old.split("\n")
         assert want[5].startswith("3. ")
         want[5] = RULE_3.format(first=first)
         assert system_prompt(customer, now, check_first=True).split("\n") == want
+        assert system_prompt(customer, now).split("\n") == want
 
 
 def test_the_longer_rule_fits_in_the_context():
@@ -126,10 +127,10 @@ def test_only_the_system_prompt_of_a_request_changes():
         replies = [agent.turn(turn) for turn in turns]
         assert [reply["agent_utterance"] for reply in replies] == ["Thank you."] * 2
         sent[on] = [(seen.messages, seen.tools) for seen in model.seen]
-    assert sent[None] == sent[False]
+    assert sent[None] == sent[True]
     for (off, tools), (on_messages, on_tools) in zip(sent[False], sent[True], strict=True):
         assert tools == on_tools and off[1:] == on_messages[1:]
-        assert off[0]["content"] == system_prompt(DEFAULT_CUSTOMER, datetime(2026, 12, 28, 11))
+        assert off[0]["content"] == system_prompt(DEFAULT_CUSTOMER, datetime(2026, 12, 28, 11), False)
         assert on_messages[0]["content"] == system_prompt(DEFAULT_CUSTOMER, datetime(2026, 12, 28, 11), True)
     # and for a caller of `run_turn` that does not know the option
     model = ScriptedModel(Answer("Hi."))
@@ -162,27 +163,31 @@ def test_healthz_and_the_page_say_it_only_when_it_is_on(name: str):
     note = " This version is told to check the amount and the date with you before it saves a promise."
     assert pages[True].count(note) == 1 and pages[True].replace(note, "") == pages[False]
     show = page.google_chat_page if name.startswith("gemini:") else page.chat_page
-    assert pages[False] == show(name.removeprefix("gemini:"), "Arjun Mehta", 90)
+    assert pages[False] == show(name.removeprefix("gemini:"), "Arjun Mehta", 90, check_first=False)
+    assert pages[True] == show(name.removeprefix("gemini:"), "Arjun Mehta", 90)
 
 
-def test_the_switch_at_the_start(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
-    monkeypatch.delenv("AGENT_CHECK_FIRST", raising=False)
-    for value in (None, "", "0"):
-        env: dict[str, str] = {} if value is None else {"AGENT_CHECK_FIRST": value}
-        assert _start(monkeypatch, AGENT_MODEL="m", **env).check_first is False
-        assert capsys.readouterr().out == "vaa reference agent with m listening on http://127.0.0.1:8080\n"
-        assert _start(monkeypatch, **env) is None
+@pytest.mark.parametrize("value", [None, "", " ", "0", "1"])
+@pytest.mark.parametrize("option", [None, "--check-first", "--no-check-first"])
+def test_the_switch_at_the_start(
+    option: str | None, value: str | None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    env = {} if value is None else {"AGENT_CHECK_FIRST": value}
+    argv = [] if option is None else [option]
+    asked = option != "--no-check-first" if option else {"0": False, "1": True}.get(value or "")  # None: nobody asked
+    note = " (told to check the amount and the date before saving a promise)"
+    agent = _start(monkeypatch, "--model", "m", *argv, **env)
+    assert agent.check_first is (asked is not False)
+    assert capsys.readouterr().out == (
+        f"vaa reference agent with m{'' if asked is False else note} listening on http://127.0.0.1:8080\n"
+    )
+    if asked:  # the scripted bot has no instructions
+        with pytest.raises(SystemExit) as caught:
+            _start(monkeypatch, *argv, **env)
+        assert caught.value.code == 2 and "need a language model" in capsys.readouterr().err
+    else:
+        assert _start(monkeypatch, *argv, **env) is None
         assert capsys.readouterr().out == "vaa reference agent STUB listening on http://127.0.0.1:8080\n"
-    for argv, env in (
-        (["--check-first"], {}),
-        ([], {"AGENT_CHECK_FIRST": "1"}),
-        (["--check-first"], {"AGENT_CHECK_FIRST": "0"}),
-    ):
-        assert _start(monkeypatch, "--model", "m", *argv, **env).check_first is True
-        assert capsys.readouterr().out == (
-            "vaa reference agent with m (told to check the amount and the date before saving a promise) "
-            "listening on http://127.0.0.1:8080\n"
-        )
 
 
 @pytest.mark.parametrize(
@@ -192,6 +197,7 @@ def test_the_switch_at_the_start(monkeypatch: pytest.MonkeyPatch, capsys: pytest
         ([], {"AGENT_CHECK_FIRST": "1"}, "need a language model"),
         (["--model", "m"], {"AGENT_CHECK_FIRST": "yes"}, "AGENT_CHECK_FIRST must be 1"),
         ([], {"AGENT_CHECK_FIRST": "true"}, "AGENT_CHECK_FIRST must be 1"),
+        (["--model", "m", "--no-check-first"], {"AGENT_CHECK_FIRST": "yes"}, "AGENT_CHECK_FIRST must be 1"),
     ],
 )
 def test_a_start_that_would_test_the_wrong_bot_is_refused(
