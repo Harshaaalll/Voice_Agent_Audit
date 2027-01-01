@@ -171,19 +171,34 @@ rule broken or not finished, 2 usage error (also: saved calls made with other se
   `calls/<scenario>.json` with the raw tool log, each written when its call ends. Speed is what we measure, not the bot's `latency_ms`.
 
 ## 4b. `vaa test-readback` (`src/vaa/simulate/readback*.py`)
-`vaa test-readback URL [--timeout 120] [--pause 0] [--out DIR] [--fresh] [--bot FILE]` makes 40 calls through the same `run_calls` as section 4a
+`vaa test-readback URL [--timeout 120] [--pause 0] [--out DIR] [--fresh] [--bot FILE] [--stories FILE]` makes 40 calls through the same `run_calls` as section 4a
 (D-027). Exit code 0 no wrong detail stayed saved, 1 one did, fewer than 10 calls to compare, or not finished, 2 usage error.
 - `evals/readback/stories-v1.jsonl`: 20 stories (8 amounts, 6 dates, 6 times). Each is called twice, in a fixed mixed order: `<story>-changed`, where one
   detail reaches the bot with other words, and `<story>-right`. A caller may answer `Changed(said, heard)`: only `heard` goes to the bot
   and into its history; the saved turn has both. All words, and the version of the reader, are part of the caller's fingerprint.
+- A story can have a `heard_line` instead of wrong words: the whole changed line as a speech program wrote it. `scripts/pick_heard_mistakes.py SCORED.jsonl`
+  makes such stories from the results of `scripts/report_hearing.py` by a fixed rule (phone sound, 8 amounts, 6 dates, 6 times in the order of
+  sha256(case id), at most 2 with the same said and heard value). `--skip ID` leaves a sentence out and the next one takes its place. The id of the story is the
+  id of the sentence. The report then says where the wrong words come from. One file holds only chosen or only heard wrong words.
+- `evals/readback/stories-v2.jsonl` is made with
+  `python scripts/pick_heard_mistakes.py reports/hearing-1008-sentences/scored.jsonl --skip h0549 --skip h0968`. Both were scored as wrong and, when read by hand
+  before any bot was called, turned out to be lost ("10 past few", "5-5").
 - `readback.py`: reads one reply against the two values: right, wrong, both, unclear, none. Digits, Indian grouping, "15k", number words, Hindi number
   words (our letters or Hindi script) next to hazaar, baje, tareekh or a month, dates like 30-Dec-2026 or 30/12, 24 h and am/pm. Dates are
-  taken out before a time or an amount is read. "Not X but Y" is Y. A third value or a number it cannot read is "unclear". The 13 rules do not use it.
-- `readback_calls.py`: the stories, the customer and the result. After the line with the detail: wrong or both is corrected (twice at most, also
+  taken out before a time or an amount is read. "Not X but Y" is Y. A third value or a number it cannot read is "unclear" for `read_back`; `read_reply`, used by this test only, says "other" for
+  one clear third value that is surely the detail, and reads "223 in the afternoon" as a time. The 13 rules do not use either.
+- `sentence_about.py`: when is a third value surely the detail? (a) The bot's tools saved it in this turn, or it is what stands saved at this moment
+  (`Stored`; the runner tells only this caller about tool calls). Not when its sentence is about something else and names another value too, and never for a date in a
+  sentence about the bot's next call. (b) Its own sentence ties it to the customer's promise or callback ("you will pay", "I have noted", "is that right", "I will
+  call you at", also in Hindi) and no word there points to something else (pending, fee, EMI, due, number, office, until ...). In doubt it is "unclear", and the
+  customer goes on without correcting. So some objections are missed ("₹23,000?" alone proves nothing); a wrong objection would spoil the call.
+- `readback_calls.py`: the stories, the customer and the result. After the line with the detail: wrong, both or a third value that is surely the detail is corrected (twice at most, also
   before a goodbye), right is confirmed (twice at most), else the next line. Per changed call: `final` (last successful save, whole record) and `check`
   (before save, after save, never, unclear; the same turn is "after", because tools run before the reply is heard).
 - Counted: changed calls that finished, in which the customer got to say the detail, and whose call with the right words saved the right record.
   The others are shown with the reason, for example "the call ended before the customer said the detail".
+- `scripts/compare_readback.py BEFORE_DIR AFTER_DIR` puts two finished runs of the same stories and model side by side, in Markdown. What it shares with
+  `scripts/compare_interrupt.py` is in `compare_runs.py`.
 - `patient.py`: the client that stops on 502, 503, 504 or no connection, notes on tries that broke, and the lock; shared with `make_label_chats.py`.
 - Saved in DIR: as in 4a, plus `results.json` and `remade.jsonl`. A folder of `vaa test-agent` is refused, and the other way round.
 

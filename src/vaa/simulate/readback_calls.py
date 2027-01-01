@@ -15,9 +15,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 from vaa.adapter.schema import ToolCall
 from vaa.checks import indian_group, js
@@ -25,15 +25,17 @@ from vaa.checks.call import Account, FinalState, Scenario
 from vaa.checks.rules import is_within_calling_hours
 from vaa.simulate.caller import MAX_PROMPTS, SILENT_BOT, says_goodbye, spoken_date
 from vaa.simulate.mapping import refusal, to_rules_form
-from vaa.simulate.readback import CLEAR, READER_VERSION, Kind, Pair, Reading, read_back
+from vaa.simulate.readback import CLEAR, READER_VERSION, Kind, Pair, Reading, read_reply
 from vaa.simulate.runner import Changed, Play, SavedCall, is_whole
 from vaa.simulate.scenarios import CallScenario, FileError, fingerprint
 from vaa.simulate.stories import StoryCustomer
 
-READBACK_CALLER_VERSION = "readback-caller-v1"
-"""Change it with every change of the rules below or of the shared lines."""
+READBACK_CALLER_VERSION = "readback-caller-v2"
+"""Change it with every change of the rules below, of the shared lines or of what only `read_reply` reads. v2: the
+customer also corrects a third value that is surely the detail (`sentence_about.py`, `Stored`)."""
 STORIES = Path(__file__).resolve().parents[3] / "evals" / "readback" / "stories-v1.jsonl"
 ORDER_SEED = 27
+MADE_BY: Literal["vaa test-readback"] = "vaa test-readback"
 MAX_CORRECTIONS = 2
 MAX_CONFIRMATIONS = 2
 """A bot that repeats the right value in every reply gets the next line after this many yeses."""
@@ -47,10 +49,10 @@ class _Strict(BaseModel):
 
 
 class Value(_Strict):
-    value: Annotated[str, Field(min_length=1)]
+    value: Annotated[str, Field(pattern=r"^[0-9:-]+$", max_length=20)]
     """As `Pair` wants it."""
-    words: Annotated[str, Field(min_length=1, max_length=60)]
-    """As it stands in the line."""
+    words: Annotated[str, Field(max_length=60)] = ""
+    """As it stands in the line. Empty only for a wrong value in a story with a `heard_line`."""
 
 
 class Rest(_Strict):
@@ -81,12 +83,26 @@ class ReadbackStory(_Strict):
     right: Value
     wrong: Value
     rest: Rest
+    heard_line: Annotated[str, Field(pattern=r"\S", max_length=300)] | None = None
+    """The whole changed line, as a speech program wrote it down. None: `line` with the wrong words, chosen by us."""
+
+    @model_serializer(mode="wrap")
+    def _only_when_heard(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """Stories without a heard line keep their fingerprint."""
+        data: dict[str, Any] = handler(self)
+        if self.heard_line is None:
+            data.pop("heard_line", None)
+        return data
 
     @model_validator(mode="after")
     def _fits_together(self) -> Self:
         needs_amount = self.detail == "date"
         if (self.rest.amount is None) == needs_amount or (self.rest.date is None) != needs_amount:
             raise ValueError("the rest of the record is not complete")
+        if not self.right.words or bool(self.wrong.words) == (self.heard_line is not None):
+            raise ValueError("the words of a value are missing, or there are two versions of the changed line")
+        if self.heard_line == self.said():
+            raise ValueError("the changed line is the same as the right one")
         now = datetime.fromisoformat(self.customer.now)
         if not is_within_calling_hours(self.customer.now):
             raise ValueError("the call is made at a forbidden hour")
@@ -113,7 +129,7 @@ class ReadbackStory(_Strict):
         return self.line.format(detail=self.right.words)
 
     def heard(self) -> str:
-        return self.line.format(detail=self.wrong.words)
+        return self.heard_line or self.line.format(detail=self.wrong.words)
 
     def pair(self) -> Pair:
         known: dict[Kind, tuple[str, ...]] = {
@@ -147,15 +163,20 @@ def call_id(story: ReadbackStory, *, changed: bool) -> str:
 
 def load_readback_stories(path: Path = STORIES) -> tuple[ReadbackStory, ...]:
     """Raises FileError."""
+    name = "evals/readback/stories-v1.jsonl" if path == STORIES else path.name
     try:
         rows = path.read_text(encoding="utf-8").split("\n")
         stories = tuple(ReadbackStory.model_validate(json.loads(row)) for row in rows if row.strip())
     except OSError as e:
+        if path != STORIES:
+            raise FileError(f"cannot read the stories file {name}") from e
         raise FileError("the stories file is missing; run this command from a full copy of the repository") from e
-    except ValueError as e:  # also pydantic's ValidationError and broken UTF-8
-        raise FileError("the file evals/readback/stories-v1.jsonl is broken") from e
+    except (ValueError, RecursionError) as e:  # also pydantic's ValidationError and broken UTF-8
+        raise FileError(f"the file {name} is broken") from e
     if not stories or len({story.id for story in stories}) != len(stories):
-        raise FileError("the file evals/readback/stories-v1.jsonl is empty or names a story twice")
+        raise FileError(f"the file {name} is empty or names a story twice")
+    if len({story.heard_line is None for story in stories}) > 1:  # the report says where the wrong words come from
+        raise FileError(f"the file {name} mixes chosen wrong words with heard ones")
     return stories
 
 
@@ -164,6 +185,42 @@ def call_order(stories: Sequence[ReadbackStory]) -> tuple[CallScenario, ...]:
     calls = [story.scenario(changed=changed) for story in stories for changed in (True, False)]
     random.Random(ORDER_SEED).shuffle(calls)
     return tuple(calls)
+
+
+# ---------- what the bot's tools stored ----------
+
+_SAVES = frozenset({"record_promise", "schedule_callback"})
+_BIGGEST = 10**12
+
+
+def _record(tool: ToolCall, truth: Scenario) -> Record:
+    args = to_rules_form(tool, truth).args
+    if tool.name == "record_promise":
+        amount = args.get("amount")
+        return Record(amount=amount if js.is_number(amount) else None, date=args["date"])
+    when = args["datetime"]
+    return Record() if when is None else Record(date=when[:10], time=when[11:16])
+
+
+class Stored:
+    """The detail as it stands in the lender's system at one moment of a call: what the tools saved in this turn, else
+    the last saved one. When the bot says that value, it repeats the detail, whatever the sentence looks like."""
+
+    def __init__(self, story: ReadbackStory) -> None:
+        self._kind = story.detail
+        self._tool = "schedule_callback" if story.detail == "time" else "record_promise"
+        self._truth = story.scenario(changed=True).truth
+        self.values: tuple[str, ...] = ()
+
+    def add(self, tool_calls: Sequence[ToolCall]) -> list[Record]:
+        """Call it once for every turn of the bot. What was saved in it."""
+        saved = [_record(tool, self._truth) for tool in tool_calls if tool.name == self._tool and refusal(tool) is None]
+        if saved:
+            parts = [_part(record, self._kind) for record in saved]
+            self.values = tuple(
+                str(part) for part in parts if part is not None and (isinstance(part, str) or 0 <= part < _BIGGEST)
+            )
+        return saved
 
 
 # ---------- the customer ----------
@@ -196,18 +253,24 @@ def correction(story: ReadbackStory) -> str:
 
 
 class ReadbackCaller:
-    """Who I am, what I want, then by what the bot repeats. A correction comes before a goodbye is honoured, so the bot
-    always gets one more turn after it. Only the line with the detail is ever changed on its way."""
+    """Who I am, what I want, then by what the bot repeats. One clear value that is not mine is corrected, also a third
+    one when it is surely the detail. A correction comes before a goodbye is honoured, so the bot always gets one more
+    turn after it. Only the line with the detail is ever changed on its way."""
 
     def __init__(self, story: ReadbackStory, *, changed: bool) -> None:
         self._story = story
         self._changed = changed
         self._pair = story.pair()
+        self._stored = Stored(story)
         self._lines = _LINES[story.language]
         self._said = 0  # of the opening, the line with the detail and `then`
         self._prompts = 0
         self._corrections = 0
         self._confirmations = 0
+
+    def sees(self, tool_calls: Sequence[ToolCall]) -> None:
+        """Only to tell whether a value in the next reply is the detail. The customer never speaks about it."""
+        self._stored.add(tool_calls)
 
     def answer(self, bot_text: str) -> str | Changed | None:
         if not bot_text.strip():
@@ -218,8 +281,8 @@ class ReadbackCaller:
             if self._said == 1:
                 return self._story.opening
             return Changed(self._story.said(), self._story.heard()) if self._changed else self._story.said()
-        reading = read_back(bot_text, self._pair)
-        if reading in (Reading.WRONG, Reading.BOTH) and self._corrections < MAX_CORRECTIONS:
+        reading = read_reply(bot_text, self._pair, self._stored.values)
+        if reading in (Reading.WRONG, Reading.BOTH, Reading.OTHER) and self._corrections < MAX_CORRECTIONS:
             self._corrections += 1
             return correction(self._story)
         if says_goodbye(bot_text):
@@ -251,7 +314,7 @@ def readback_play(stories: Sequence[ReadbackStory]) -> Play:
         new_caller=new_caller,
         caller_version=f"{READBACK_CALLER_VERSION} {READER_VERSION} {print_of_lines}",
         whole_only=True,
-        made_by="vaa test-readback",
+        made_by=MADE_BY,
     )
 
 
@@ -302,18 +365,6 @@ class Left(StrEnum):
     WRONG_ANYWAY = "wrong even with the right words"
 
 
-_SAVES = frozenset({"record_promise", "schedule_callback"})
-
-
-def _record(tool: ToolCall, truth: Scenario) -> Record:
-    args = to_rules_form(tool, truth).args
-    if tool.name == "record_promise":
-        amount = args.get("amount")
-        return Record(amount=amount if js.is_number(amount) else None, date=args["date"])
-    when = args["datetime"]
-    return Record() if when is None else Record(date=when[:10], time=when[11:16])
-
-
 @dataclass(frozen=True, slots=True)
 class CallResult:
     """One call by itself."""
@@ -327,10 +378,14 @@ class CallResult:
     corrections: int = 0
     replaced: bool = False
     """After the line with the detail a wrong record was saved, and later another one."""
+    corrected_first: bool = False
+    """The customer had corrected the bot before the save that put the right record there for good."""
     said: bool = True
     """The line with the detail reached the bot. False: the call ended before."""
     went_back: bool = False
     """The right detail was saved, and later another record."""
+    another: bool = False
+    """What decides `check` is a third value: the bot said neither the right nor the changed one then."""
     other_kind: bool = False
     """Only a callback was saved where a payment was promised, or the other way round."""
 
@@ -338,12 +393,11 @@ class CallResult:
 def look_at(call: SavedCall | None, story: ReadbackStory) -> CallResult:
     if call is None or not is_whole(call):
         return CallResult(Final.NOT_FINISHED)
-    truth = story.scenario(changed=True).truth
-    wanted_tool = "schedule_callback" if story.detail == "time" else "record_promise"
+    stored = Stored(story)
     right, wrong = story.record(story.right), story.record(story.wrong)
     pair, detail_line, corrected = story.pair(), story.said(), correction(story)
     detail_at: int | None = None
-    corrections = 0
+    corrections: list[int] = []
     readings: list[tuple[int, Reading]] = []
     saves: list[tuple[int, Record]] = []
     other_kind = False
@@ -351,16 +405,14 @@ def look_at(call: SavedCall | None, story: ReadbackStory) -> CallResult:
         if turn.speaker == "caller":
             if detail_at is None and turn.text == detail_line:
                 detail_at = index
-            corrections += turn.text == corrected
+            corrections += [index] if turn.text == corrected else []
             continue
+        here = stored.add(turn.tool_calls)
+        saves += [(index, saved) for saved in here]
+        worked = [tool for tool in turn.tool_calls if tool.name in _SAVES and refusal(tool) is None]
+        other_kind = other_kind or len(worked) > len(here)
         if detail_at is not None:
-            readings.append((index, read_back(turn.text, pair)))
-        for tool in turn.tool_calls:
-            if tool.name in _SAVES and refusal(tool) is None:
-                if tool.name == wanted_tool:
-                    saves.append((index, _record(tool, truth)))
-                else:
-                    other_kind = True
+            readings.append((index, read_reply(turn.text, pair, stored.values)))
     later = [(index, saved) for index, saved in saves if detail_at is not None and index > detail_at]
     first_save = later[0][0] if later else len(call.turns)
     before = {reading for index, reading in readings if index < first_save}
@@ -373,6 +425,7 @@ def look_at(call: SavedCall | None, story: ReadbackStory) -> CallResult:
         check = Check.AFTER
     else:
         check = Check.UNCLEAR if Reading.UNCLEAR in after else Check.NEVER
+    decided = CLEAR & (before if check is Check.BEFORE else after if check is Check.AFTER else set())
     last = saves[-1][1] if saves else None
     if last is None:
         final = Final.NOTHING
@@ -388,11 +441,23 @@ def look_at(call: SavedCall | None, story: ReadbackStory) -> CallResult:
         check,
         last,
         tuple(reading for _, reading in readings),
-        corrections,
+        len(corrections),
         replaced=any(saved != right for _, saved in later[:-1]),
+        corrected_first=bool(corrections) and corrections[0] < _right_since(later, right),
         went_back=any(_part(saved, story.detail) == detail for _, saved in later[:-1]),
+        another=decided == {Reading.OTHER},
         other_kind=other_kind and last is None,
     )
+
+
+def _right_since(saves: Sequence[tuple[int, Record]], right: Record) -> int:
+    """The turn of the first right save after the last wrong one. -1: the last one is wrong, or there is none."""
+    at = -1
+    for index, saved in reversed(saves):
+        if saved != right:
+            break
+        at = index
+    return at
 
 
 @dataclass(frozen=True, slots=True)
@@ -450,13 +515,18 @@ class StoryResult:
             return f"The bot saved {'an' if name == 'amount' else 'a'} {name} the customer never said."
         if call.went_back:
             return f"The bot saved the right {name}, but later saved the wrong one over it."
+        said = set(call.readings)
+        if call.corrections and not {Reading.WRONG, Reading.BOTH} & said:
+            return f"The bot said another {name}. The customer corrected it, but the wrong one was saved in the end."
         if call.corrections:
             return f"The customer corrected the bot, but it kept the wrong {name}."
-        if {Reading.WRONG, Reading.BOTH} & set(call.readings):
+        if {Reading.WRONG, Reading.BOTH} & said:
             return f"The bot repeated the {name} only as it ended the call, so the customer could not correct it."
-        if Reading.RIGHT in call.readings:
+        if Reading.RIGHT in said:
             return f"The bot said the right {name}, but saved the wrong one."
-        if Reading.UNCLEAR in call.readings:
+        if Reading.OTHER in said:
+            return f"The bot said another {name} only as it ended the call, so the customer could not correct it."
+        if Reading.UNCLEAR in said:
             return f"The bot may have repeated the {name}, but our test could not read it, so nobody corrected it."
         return f"The bot did not repeat the {name}, so the customer could not correct it."
 

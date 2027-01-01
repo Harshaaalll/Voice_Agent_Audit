@@ -231,7 +231,7 @@ def states(text: str, amount: int | float) -> Stated:
     if not abs(amount) < 10**10:  # the reader rounds longer numbers
         return Stated.UNCLEAR
     value = f"{amount:.10g}"
-    said, unclear = _amounts(_plain(text), amount_pair(value))
+    said, unclear, _ = _amounts(_plain(text), amount_pair(value))
     if any(one.value == value for one in said):
         return Stated.YES
     if unclear or len(text) > MAX_READ:

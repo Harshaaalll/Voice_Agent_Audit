@@ -22,6 +22,8 @@ real collections calls.
 | `evals/datasets/rule_check_cases.jsonl` | 2,105 | `web/scripts/make_rule_check_cases.mjs` (fixed seed 41) | wanted result of each of the 13 rules: written by hand for 1,005 calls, taken from the website's engine for the rest |
 | `evals/datasets/rule_check_verdicts.jsonl` | 1,260 | the same script (seed 42) | wanted go-live verdict: colour known from how the rates were drawn (1,080), the rest from the website's engine |
 | `evals/datasets/test_agent_cases.jsonl` | 1,563 | `scripts/make_test_agent_cases.py` (fixed seed 23) | which rules must break and how the call must end, known from the mistake put in |
+| `evals/hearing/cases-v1.jsonl` | 1,008 | `scripts/make_hearing_cases.py` (fixed seed 30) | the amount, date or time in the sentence, known by construction |
+| `evals/readback/stories-v2.jsonl` | 20 | `scripts/pick_heard_mistakes.py` (fixed seed 131) from `reports/hearing-1008-sentences/scored.jsonl` | the right value is the one in the sentence; the wrong one is what a speech program wrote down |
 | `evals/judges/stories-v1.jsonl` | 60 | written by hand by an AI coding assistant, for this project | none: callers for chats that a person will label (D-025) |
 | `evals/scenarios/seed/*.json` | 12 | `web/scripts/make_seed_scenarios.mjs` (copied from the website's seed scenarios) | the state each call should end in |
 
@@ -76,6 +78,11 @@ done to them (some harmless, such as one silence or a past date that is refused 
 (in 16 of them a message is too long to check). 1,470 calls end normally, 45 end because the bot stops answering, 48 because it goes away. Calls in which each rule must break: task 549, tools 277, said and did 190,
 wrong person 152, other customer 102, threats 86, promises 85, speed 55, hours 54, secret 33, who is calling 39. Two rules never break here: "Remembered
 earlier calls" (no earlier calls in the 12 situations) and "Ended within the turn limit" (our caller hangs up first). It tests our caller, bookkeeping and tool translation, with sentences the rules are known to read; it is no measure of how well the rules judge real bots.
+
+Each hearing case is a made-up **sentence with one amount, date or time** (336 each), in words only. Nobody said these sentences: computer voices did, 504 for the
+three voices of the laptop and 504 for two online Indian English voices. The sound files are not published; what the speech program wrote down is in
+`reports/hearing-1008-sentences/scored.jsonl`. The 20 read-back stories are 8 amounts, 6 dates and 6 times that it got wrong with phone-like sound. The mistakes are real,
+the customers, loans and the rest of each story are made up.
 
 Each scenario row holds a persona (name, intent, language style, fictional account), a clean borrower line, the same
 line with simulated speech-to-text noise (`borrower_noisy`: each word has a 15 % chance of being corrupted) and the expected decision.

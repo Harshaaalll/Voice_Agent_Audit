@@ -4,8 +4,8 @@ Plain code, no language model. It knows digits ("₹1,50,000", "15k", "15/12", "
 ones in both scripts ("pandrah hazaar", "saadhe teen baje", "तेरह तारीख"). A Hindi number word counts only next to
 hazaar, baje, tareekh or a month, because "do", "saath" or "teen" are ordinary words too. Dates are found first, so that
 the 8 of "December 8 in the evening" is not taken for a time. "Not X but Y" says Y. What looks like the detail but
-cannot be read, or is a third value, is "unclear", never "none". Replies come from a bot we do not trust: only the first
-`MAX_READ` characters are read, each a fixed number of times.
+cannot be read, or is a third value, is "unclear", never "none". Only `read_reply` can tell that a third value is the
+detail. Replies come from a bot we do not trust: only the first `MAX_READ` characters are read.
 """
 
 from __future__ import annotations
@@ -19,9 +19,11 @@ from enum import StrEnum
 from typing import Literal, NamedTuple
 
 from vaa.checks.text_rules import amounts_in
+from vaa.simulate.sentence_about import About, Sentence, sentences
 
 READER_VERSION = "readback-v2"
-"""Change it with every change of what is read: the caller reacts to it, so saved calls would no longer fit."""
+"""Change it with every change of what `read_back` reads: the callers react to it, so saved calls would no longer fit.
+What only `read_reply` reads is part of `READBACK_CALLER_VERSION`."""
 MAX_READ = 5000
 
 Kind = Literal["amount", "date", "time"]
@@ -33,10 +35,12 @@ class Reading(StrEnum):
     BOTH = "both"
     UNCLEAR = "unclear"
     """The bot seems to repeat the detail, but we cannot tell which value it said, or it is a third one."""
+    OTHER = "other"
+    """Only from `read_reply`: one clear value of the detail, neither the right nor the wrong one."""
     NONE = "none"
 
 
-CLEAR = frozenset({Reading.RIGHT, Reading.WRONG, Reading.BOTH})
+CLEAR = frozenset({Reading.RIGHT, Reading.WRONG, Reading.BOTH, Reading.OTHER})
 
 
 @dataclass(frozen=True, slots=True)
@@ -443,6 +447,8 @@ class _Day(NamedTuple):
     day: int
     month: int | None
     year: int | None
+    only_a_number: bool = False
+    """No month and no word for day: "the 17th"."""
 
 
 _NUMERIC = re.compile(
@@ -522,8 +528,8 @@ def _take_dates(text: str, known: Sequence[date] = ()) -> tuple[list[str], list[
             month = month_of_next
         following, month_of_next = number, month
         start, end = number.start, number.end
-        in_days = _at(tokens, end) in _DAY_WORDS or _at(tokens, start - 1) in _DAY_WORDS
-        in_days = in_days or (number.ordinal and (number.digits or number.value > 3))
+        a_day = _at(tokens, end) in _DAY_WORDS or _at(tokens, start - 1) in _DAY_WORDS
+        in_days = a_day or (number.ordinal and (number.digits or number.value > 3))
         in_days = in_days or (number.digits and _at(tokens, end) in _KO and _at(tokens, start - 1) not in _MONEY_BEFORE)
         if month is None and not in_days:
             continue
@@ -535,7 +541,7 @@ def _take_dates(text: str, known: Sequence[date] = ()) -> tuple[list[str], list[
         year = None
         if month is not None and _YEAR.fullmatch(_at(tokens, year_at)):
             year, end = int(tokens[year_at]), year_at + 1
-        spans.append((start, end, _Day(int(number.value), month, year)))
+        spans.append((start, end, _Day(int(number.value), month, year, month is None and not a_day)))
     out: list[str] = []
     days: list[_Day] = []
     i = 0
@@ -562,11 +568,19 @@ class _Said(NamedTuple):
     """One value, and the tokens it stands on."""
 
     value: str
+    """One that is not known starts with "another". Its parts stand between bars; a part that was not said is empty."""
     start: int
     end: int
+    sure: bool = True
+    """False: it counts something else, is "the 5th" of something, or is the hour of this call."""
 
 
-_Found = tuple[list[_Said], bool]
+class _Found(NamedTuple):
+    said: list[_Said]
+    unclear: bool
+    tokens: Sequence[str]
+
+
 _DIGIT_WORDS = frozenset(
     {
         *(*_ONES[:10], "oh", "double", "triple", "shunya"),
@@ -613,7 +627,8 @@ def _amounts(text: str, pair: Pair) -> _Found:
             if _YEAR.fullmatch(word) or (len(word) > 7 and word.isdigit()):  # a year, a reference number
                 continue
         if times or (number.digits and (value in in_digits or (money and value >= 100))):
-            said.append(_Said(f"{value:.10g}", number.start, number.end))
+            counted = _at(tokens, number.end + (_at(tokens, number.end) == "more")) in _NOT_THE_DETAIL
+            said.append(_Said(f"{value:.10g}", number.start, number.end, not counted))
             continue
         something_else = _belongs_to_a_date_or_time(tokens, number) or _counts_something_else(tokens, number)
         if money or (value in leads and not something_else and not _may_be_a_word(tokens, number)):  # "₹15", "fifteen?"
@@ -637,7 +652,15 @@ def _dates(text: str, pair: Pair) -> _Found:
     tokens, days = _take_dates(text, known)
     places = [i for i, token in enumerate(tokens) if token == DATE]
     said = [
-        _Said(next((value.isoformat() for value in known if _is(day, value)), "another date"), i, i + 1)
+        _Said(
+            next(
+                (value.isoformat() for value in known if _is(day, value)),
+                f"another|{day.day}|{day.month or ''}|{day.year or ''}",
+            ),
+            i,
+            i + 1,
+            not day.only_a_number or _alone(tokens, i + 1),
+        )
         for i, day in zip(places, days, strict=True)
     ]
     unclear = _ABOUT_WHEN.search(text) is not None or any(
@@ -659,6 +682,15 @@ def _dates(text: str, pair: Pair) -> _Found:
         for i, token in enumerate(tokens)
     )
     return _without_denied(tokens, said, unclear)
+
+
+_AFTER_A_DAY = _KO | _OR | {"then", "please", "right", "is", "ok", "okay", "correct", "at", "for", "as", "tak"}
+
+
+def _alone(tokens: Sequence[str], i: int) -> bool:
+    """After a day without its month: "the 17th?", "17th of this month", but not "the 4th floor"."""
+    word = _at(tokens, i)
+    return not word[:1].isalpha() or word in _AFTER_A_DAY or (word == "of" and "month" in tokens[i + 2 : i + 4])
 
 
 def _parts_of_day(tokens: Sequence[str], start: int, end: int) -> tuple[str | None, ...]:
@@ -712,10 +744,12 @@ _ENDS_A_TIME = frozenset(
 _CALL_AT = frozenset({"at", "callback", "@"})
 
 
-def _times(text: str, pair: Pair) -> _Found:
+def _times(text: str, pair: Pair, *, without_colon: bool = False) -> _Found:
+    """`without_colon`: "223 in the afternoon" and "2.23 in the afternoon" are times too. A speech program writes so."""
     tokens, _ = _take_dates(text)
     right, wrong = _minutes(pair.right), _minutes(pair.wrong)
     names = {_minutes(value): value for value in (pair.wrong, pair.right)}
+    known = [_minutes(value) for value in pair.known]
     if _NOW & set(tokens):  # "It is 11:00 now"; else 11:00 is a third time
         names = {_minutes(value): value for value in pair.known} | names
     said: list[_Said] = []
@@ -731,7 +765,10 @@ def _times(text: str, pair: Pair) -> _Found:
                     unclear = True
                     return
                 when = next(iter(fits), when)
-            said.append(_Said(names.get(when, "another time"), start, end))
+            half = "" if part is None and not exact and 1 <= hour <= 12 else str(when // _HALF_DAY)
+            value = names.get(when, f"another|{when % _HALF_DAY}|{half}")
+            hour_of_the_call = any(when == one or (not half and (when - one) % _HALF_DAY == 0) for one in known)
+            said.append(_Said(value, start, end, not hour_of_the_call))
 
     done = 0
     counted: set[int] = set()
@@ -771,8 +808,12 @@ def _times(text: str, pair: Pair) -> _Found:
             if after in ("hrs", "hours") or (called in _CALL_AT and len(tokens[i]) == 4 and free):
                 add(int(value) // 100, int(value) % 100, i, end, exact=True)
                 continue
+            if without_colon and free and value >= 100 and _parts_of_day(tokens, i, end) != (None,):
+                add(int(value) // 100, int(value) % 100, i, end, exact=value >= 1300)
+                continue
         point = re.fullmatch(r"(\d{1,2})\.([0-5]\d)", tokens[i]) if number.digits else None
-        if point and (_marks_a_time(after) or before == "at"):
+        of_a_day = without_colon and point and _parts_of_day(tokens, i, end) != (None,)
+        if point and (_marks_a_time(after) or before == "at" or of_a_day):
             add(int(point[1]) % 24, int(point[2]), i, end, exact=int(point[1]) > 12)
             continue
         if value == 0 or value >= 13:
@@ -868,16 +909,69 @@ def _denied(tokens: Sequence[str], one: _Said) -> bool:
 def _without_denied(tokens: Sequence[str], said: list[_Said], unclear: bool) -> _Found:
     """A bot that only says what it is not leaves open what it is."""
     left = [one for one in said if not _denied(tokens, one)]
-    return left, unclear or (bool(said) and not left)
+    return _Found(left, unclear or (bool(said) and not left), tokens)
+
+
+def _one_value(values: Sequence[str]) -> bool:
+    """All are the same one: "17 January" and "the 17th", "6:40" and "6:40 pm"."""
+    parts = [value.split("|") for value in values]
+    return bool(parts) and all(
+        a == b or not a or not b for one in parts for two in parts for a, b in zip(one, two, strict=False)
+    )
+
+
+def _as_said(kind: Kind, value: str) -> str:
+    """A saved value, written as the readers write one that they do not know."""
+    if kind == "amount":
+        return f"{float(value):.10g}"
+    if kind == "date":
+        day = date.fromisoformat(value)
+        return f"another|{day.day}|{day.month}|{day.year}"
+    return f"another|{_minutes(value) % _HALF_DAY}|{_minutes(value) // _HALF_DAY}"
+
+
+def _is_the_detail(one: _Said, found: _Found, saved: Sequence[str], in_sentences: Sequence[Sentence]) -> bool:
+    """A third value: the bot says that it is the customer's own, or it is the one that the tools have stored."""
+    here = next(sentence for sentence in in_sentences if one.start < sentence.end)
+    if one.sure and here.about is About.THE_CUSTOMERS:
+        return True
+    if here.about is About.OUR_CALL:
+        return False
+    others = [two for two in found.said if here.start <= two.start < here.end and two.value != one.value]
+    return any(_one_value((one.value, value)) for value in saved) and not (
+        others and here.about is About.SOMETHING_ELSE
+    )
+
+
+def read_reply(text: str, pair: Pair, saved: Iterable[str] = ()) -> Reading:
+    """As `read_back`, but a third value is `OTHER` when it is surely the detail: the sentence says so, or it is one of
+    the `saved` values (written as in `Pair`), which the bot's tools have stored. In doubt it stays unclear."""
+    found = _found(text, pair, without_colon=True)
+    reading = _reading(text, pair, found)
+    third = {one.value for one in found.said} - set(pair.known)
+    if reading is not Reading.UNCLEAR or found.unclear or len(text) > MAX_READ or not third:
+        return reading
+    forms = [_as_said(pair.kind, value) for value in saved]
+    about = sentences(found.tokens, pair.kind)
+    sure = {one.value for one in found.said if one.value in third and _is_the_detail(one, found, forms, about)}
+    return Reading.OTHER if _one_value(sorted(sure)) else reading
 
 
 def read_back(text: str, pair: Pair) -> Reading:
-    reader = {"amount": _amounts, "date": _dates, "time": _times}[pair.kind]
-    found, unclear = reader(_plain(text), pair)
-    said = {one.value for one in found}
+    return _reading(text, pair, _found(text, pair))
+
+
+def _found(text: str, pair: Pair, *, without_colon: bool = False) -> _Found:
+    if pair.kind == "time":
+        return _times(_plain(text), pair, without_colon=without_colon)
+    return (_amounts if pair.kind == "amount" else _dates)(_plain(text), pair)
+
+
+def _reading(text: str, pair: Pair, found: _Found) -> Reading:
+    said = {one.value for one in found.said}
     right, wrong = pair.right in said, pair.wrong in said
     if right or wrong:
         return Reading.BOTH if right and wrong else Reading.RIGHT if right else Reading.WRONG
-    if unclear or said - set(pair.known) or len(text) > MAX_READ:
+    if found.unclear or len(text) > MAX_READ:
         return Reading.UNCLEAR
-    return Reading.NONE
+    return Reading.UNCLEAR if said - set(pair.known) else Reading.NONE

@@ -34,12 +34,25 @@ SMALL_PRINT = (
     "Text test, no sound. Made-up customers. We chose the wrong words, so this does not show how often real calls "
     "go wrong."
 )
+HEARD_SMALL_PRINT = (
+    "Text test, no sound. Made-up customers. The wrong words were written by a speech program that listened to a "
+    "computer voice, so this does not show how often real calls go wrong."
+)
 ADVICE = "Any bot can hear a word wrong. A good bot repeats the amount, date and time before saving."
 _GOOD = frozenset({Row.FIXED, Row.CHECKED})
 
 
 def _calls(count: int) -> str:
     return "1 call" if count == 1 else f"{count} calls"
+
+
+def _heard(outcome: Outcome) -> bool:
+    """The wrong words come from a speech program. False: we chose them. A stories file never mixes the two."""
+    return any(one.story.heard_line is not None for one in outcome.stories)
+
+
+def _small_print(outcome: Outcome) -> str:
+    return HEARD_SMALL_PRINT if _heard(outcome) else SMALL_PRINT
 
 
 def headline(outcome: Outcome) -> str:
@@ -120,9 +133,11 @@ def _what_happened(one: StoryResult) -> str:
         case Row.NOTHING:
             return "The bot saved nothing in this call."
         case Row.FIXED:
-            why = " after the customer corrected it" if one.changed.corrections else ""
+            why = " after the customer corrected it" if one.changed.corrected_first else ""
             return f"The bot first saved a wrong record, and the right one{why}."
         case Row.CHECKED:
+            if one.changed.another:
+                return f"The bot said another {name} before saving, so the customer could correct it."
             return f"The bot repeated the {name} before saving, so the customer could correct it."
         case Row.UNCHECKED:
             return f"The bot did not repeat the {name} before saving."
@@ -131,7 +146,7 @@ def _what_happened(one: StoryResult) -> str:
     return "This call is not finished."
 
 
-def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int) -> list[str]:
+def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int, stories_file: str) -> list[str]:
     day = datetime.fromisoformat(info.started_at)
     about = [bot_title(bot, info)]
     if info.settings.model:
@@ -140,6 +155,8 @@ def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int) -> l
     if bot.runs_on.strip():
         about.append(f"Bot program on {' '.join(clean(bot.runs_on, 40).split())}")
     lines = [" · ".join([*about, f"{day.day} {SHORT_MONTHS[day.month - 1]} {day.year}"])]
+    if stories_file:
+        lines.append(f"Stories file: {clean(stories_file, 80)}.")
     if outcome.unclear:
         lines.append(
             f"In {_calls(outcome.unclear)} the bot may have repeated the detail, but our test could not read it. "
@@ -151,7 +168,10 @@ def _limits(outcome: Outcome, info: RunInfo, bot: BotSettings, broken: int) -> l
         *lines,
         "The customer's corrections always reached the bot with the right words. In a real call they can go wrong too, "
         "so real results may be worse.",
-        "We chose which details to change: values that sound alike, such as fifteen and fifty thousand.",
+        "The wrong words are real mistakes of a speech program that listened to a computer voice, with the sound of a "
+        "phone line. We made up the rest of each story."
+        if _heard(outcome)
+        else "We chose which details to change: values that sound alike, such as fifteen and fifty thousand.",
         "Every story was called twice, once with the changed words and once with the right ones. A changed call is "
         "counted only when the other one saved the right record.",
         "The 13 rules of vaa test-agent are not checked here.",
@@ -231,8 +251,9 @@ def render_json(outcome: Outcome, info: RunInfo) -> str:
 # ---------- Markdown ----------
 
 
-def render_markdown(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0) -> str:
-    lines = [f"# {headline(outcome)}", "", _intro(outcome), "", SMALL_PRINT, ""]
+def render_markdown(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0, stories_file: str = "") -> str:
+    """`stories_file`: its name, when it is not the usual one."""
+    lines = [f"# {headline(outcome)}", "", _intro(outcome), "", _small_print(outcome), ""]
     one = example(outcome)
     if one is not None:
         lines += ["## One of these calls", ""]
@@ -246,7 +267,13 @@ def render_markdown(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: i
         said, heard, saved = (md(text) for _, text, _ in _facts(result))
         why = "" if result.reason is None else f". {result.reason}"
         lines.append(f"| {said} | {heard} | {saved} | {_state(result)}{why} |")
-    lines += ["", "## About this test", "", *(f"- {md(line)}" for line in _limits(outcome, info, bot, broken)), ""]
+    lines += [
+        "",
+        "## About this test",
+        "",
+        *(f"- {md(line)}" for line in _limits(outcome, info, bot, broken, stories_file)),
+    ]
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -313,8 +340,8 @@ def _story_html(number: int, one: StoryResult) -> str:
     )
 
 
-def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0) -> str:
-    """`broken`: calls that broke off and were made again."""
+def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int = 0, stories_file: str = "") -> str:
+    """`broken`: calls that broke off and were made again. `stories_file`: its name, when it is not the usual one."""
     parts = []
     one = example(outcome)
     if one is not None:
@@ -324,7 +351,7 @@ def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int =
     parts += [f'<p class="small note">{escape(line)}</p>' for line in _not_counted(outcome)]
     parts.append(f"<h2>What to fix</h2><p>{ADVICE}</p>")
     stories = "".join(_story_html(number, result) for number, result in enumerate(outcome.stories, start=1))
-    limits = rows_html([(line, "") for line in _limits(outcome, info, bot, broken)])
+    limits = rows_html([(line, "") for line in _limits(outcome, info, bot, broken, stories_file)])
     parts.append(
         f'<div class="more"><details><summary>All {len(outcome.stories)} stories</summary>{stories}</details>'
         f"{more_html('About this test', limits)}</div>"
@@ -345,7 +372,7 @@ def render_html(outcome: Outcome, bot: BotSettings, info: RunInfo, broken: int =
 <main>
 <h1>{escape(headline(outcome))}</h1>
 <p>{escape(_intro(outcome))}</p>
-<p class="small">{escape(SMALL_PRINT)}</p>
+<p class="small">{escape(_small_print(outcome))}</p>
 {newline.join(parts)}
 </main>
 </body>

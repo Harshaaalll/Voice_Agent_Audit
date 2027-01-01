@@ -26,6 +26,7 @@ from test_interrupt_runs import FakeModel, StoryBot, _command, _without_the_netw
 
 from vaa import cli
 from vaa.adapter.schema import ToolCall
+from vaa.simulate.compare_runs import FinishedRun
 from vaa.simulate.interrupt_calls import (
     STORIES,
     InterruptStory,
@@ -185,8 +186,8 @@ def cells(text: str, start: str) -> list[str]:
     return [cell.strip() for cell in line.strip("|").split("|")][1:]
 
 
-def finished(outcome: Outcome, info: RunInfo = INFO) -> script.FinishedRun:
-    return script.FinishedRun(info, "stories-v2.jsonl", outcome)
+def finished(outcome: Outcome, info: RunInfo = INFO) -> FinishedRun[Outcome]:
+    return FinishedRun(info, "stories-v2.jsonl", outcome)
 
 
 UNHEARD = "Saved a promise for an amount the customer had not heard"

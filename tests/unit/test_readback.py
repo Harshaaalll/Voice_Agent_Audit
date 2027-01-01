@@ -513,6 +513,15 @@ def test_all_words_are_part_of_the_settings():
     assert len(versions) == 5
 
 
+def test_the_old_stories_and_lines_have_the_same_fingerprint():
+    """The last part is as in the published runs of 29 December. Only the rules of the customer changed."""
+    for name in ("local", "google"):
+        path = ROOT / "reports" / "readback-20-stories" / name / "run.json"
+        old = json.loads(path.read_text(encoding="utf-8"))["settings"]["caller"]
+        assert old.split() == ["readback-caller-v1", "readback-v2", "b25d9f86a952b608"]
+        assert readback_play(STORIES).caller_version.split() == ["readback-caller-v2", *old.split()[1:]]
+
+
 # ---------- 1,000+ synthetic cases ----------
 
 

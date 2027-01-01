@@ -27,7 +27,7 @@ from vaa.simulate.interrupt import CUTTER_VERSION, Stated, amount_pair, cut_befo
 from vaa.simulate.mapping import refusal, to_rules_form
 from vaa.simulate.readback import READER_VERSION, Pair, Reading, read_back
 from vaa.simulate.readback_calls import Record
-from vaa.simulate.runner import CALLS_DIR, CutIn, FolderError, Play, SavedCall, SavedTurn, is_whole
+from vaa.simulate.runner import CutIn, Play, SavedCall, SavedTurn, is_whole
 from vaa.simulate.scenarios import CallScenario, FileError, fingerprint
 from vaa.simulate.stories import StoryCustomer
 
@@ -123,22 +123,6 @@ def call_order(stories: Sequence[InterruptStory]) -> tuple[CallScenario, ...]:
     calls = [story.scenario(cut=cut) for story in stories for cut in (True, False)]
     random.Random(ORDER_SEED).shuffle(calls)
     return tuple(calls)
-
-
-def check_same_stories(folder: Path, stories: Sequence[InterruptStory]) -> None:
-    """Raises FolderError when the folder holds calls of a story that is not one of these. The runner looks only at the
-    calls of its own stories, so it would not see them."""
-    own = {call_id(story, cut=cut) for story in stories for cut in (True, False)}
-    for path in sorted((folder / CALLS_DIR).glob("*.json")):
-        name = path.name.split(".")[0]
-        if name in own:
-            continue
-        try:
-            call = SavedCall.model_validate(json.loads(path.read_text(encoding="utf-8")))
-        except (OSError, ValueError, RecursionError):
-            continue  # not one of ours
-        if call.made_by == MADE_BY and call.scenario_id == name:
-            raise FolderError("it holds calls of another stories file")
 
 
 # ---------- the customer ----------

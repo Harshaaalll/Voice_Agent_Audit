@@ -142,6 +142,9 @@ aloud, so that the customer can correct it? The idea comes from Unio's public li
 - A call that ended before the customer said the detail is not counted either: nothing wrong ever reached the bot.
 - The result is what stayed saved, not what the bot said. The last successful save counts, as a lender's system would have it.
 - A read-back in the same turn as the save is "after save": the tool has run before the customer hears anything.
+- Since 2026-12-31 the customer also corrects a third value (heard 29,000, says 23,000), as a real person would. In the runs of 29 December they stayed
+  silent then, so those calls cannot be mixed with new ones. Only with proof that the value is the detail (2027-01-01): the bot saved it, or its sentence speaks of the
+  customer's own promise or callback. A list of exceptions (pending amounts, fees, office hours) always missed some. Missing an objection is better than a wrong one.
 - What our reader cannot read is "unclear", never "did not repeat". The customer then goes on without correcting. It is counted and shown.
 - A right record without a clear read-back before it has its own rows, shown only when there are any. It is never called "checked".
 - When a sentence like "did not repeat the amount" would not be true for a call, the page says what did happen, for example that only another
@@ -194,4 +197,21 @@ Debated by three seats; chosen by the user. Starts after the D-029 runs.
 - A computer voice is not a person on a phone line: the numbers say nothing about real calls, and the report says so.
 - Then: push to talk on the practice bot's own page, on the user's machine only. What was heard is shown and can be corrected before it is sent.
 - The public site keeps the microphone blocked: browser speech recognition may send the voice to the browser's maker, which breaks our privacy text.
+- Both voice groups, three voices of the laptop and two online Indian English voices, were approved by the user on 2026-12-31.
+- Result (2026-12-31, `reports/hearing-1008-sentences/`): 1,008 made-up sentences. Clear sound: 895 right, 17 wrong values, 96 lost. Phone-like sound: 817 right, 51
+  wrong values, 140 lost.
+- A value that was only half read counts as lost, not as wrong. Decided before any result was looked at, so that half-read values do
+  not raise the number of wrong ones.
+- 20 of the 51 wrong values with phone-like sound are stories for `vaa test-readback`, picked by a rule that was fixed before the results were seen. Two sentences are left
+  out by id, because reading by hand showed that nothing whole was heard. No bot had been called with any of them then.
 - Not now: cutting in by voice, WebRTC, speech recognition on the public site, any "voice tested" claim.
+
+## D-031 Real mishearings played to the bot, with and without the check-first rule (2027-01-01)
+The user approved the design on 2026-12-31, and one Gemini run. Written down before any call is made:
+- `evals/readback/stories-v2.jsonl`: 20 mistakes that a speech program really made (D-030). Both versions of the practice bot get the same stories with
+  `vaa test-readback`: `--no-check-first` is "before", the default is "after". Per model 80 calls: 40 before, 40 after. qwen3:1.7b, and gemini-3.5-flash-lite once.
+- Main number: in how many of the 20 changed calls the wrong detail stayed saved, before and after, on all 20 and on the stories that count in both runs.
+- What could get worse, shown next to it: calls with nothing saved, and calls with the right words that end without the right record.
+- 5 of the 8 amounts come from phrases like "eighty hundred", which hardly anybody says. They are also shown on their own.
+- One run per version: a difference of a few calls can be chance. A worse or equal result is published too. Rule, stories and measures are not changed after a result.
+- The scripted customer always notices a wrong value that is said clearly. Real people do not.

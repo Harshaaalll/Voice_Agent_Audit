@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### What a speech program mishears, and the read-back test with its mistakes
+- A computer voice said 1,008 made-up sentences with an amount, a date or a time, and a small free speech program wrote down what it heard
+  (`reports/hearing-1008-sentences/`, scripts `*_hearing*.py`). With clear sound 895 of 1,008 were right and 17 had a wrong value; with phone-like sound 817
+  were right and 51 had a wrong value. The rest were lost. This says nothing about how often real calls go wrong.
+- `scripts/pick_heard_mistakes.py` turned 20 of these wrong values into stories by a fixed rule: `evals/readback/stories-v2.jsonl`. The bot gets the sentence as
+  the speech program wrote it. `vaa test-readback --stories FILE` plays them, and the report says where the wrong words come from. No bot was called with them yet.
+- In that test the customer now also corrects a third value (the bot heard 29,000 and says 23,000) when the bot has saved it or clearly says it as the customer's
+  own promise or callback. Before, they stayed silent. Calls saved before this change are not mixed with new ones; the published reports are unchanged.
+- "And the right one after the customer corrected it" is now said only when the correction came first.
+- `scripts/compare_readback.py BEFORE_DIR AFTER_DIR` puts two finished runs side by side.
+- Tested on 1,680 distinct synthetic pairs of calls in which the bot says a third value, 1,008 made-up mistakes, 60 made-up result files and
+  1,100 pairs of runs. No language model was asked.
+
 ### The practice bot checks first by default, and saves a promise only once
 - With a language model the check-first rule (D-029) is now on when nothing is set. `--no-check-first` or `AGENT_CHECK_FIRST=0` starts the old version, which
   most published results describe. The command line wins over the variable.

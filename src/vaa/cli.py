@@ -231,11 +231,11 @@ def _story_command(
     name: str,
     about: str,
     folder: Path,
-    load: Callable[[argparse.Namespace], _StoryTest],
-    stories: Path | None = None,
+    load: Callable[[Path], _StoryTest],
+    stories: Path,
 ) -> int:
-    """The options, the calls and the files of `vaa test-readback` and `vaa test-interrupt`. `load` may raise
-    FileError and FolderError. `stories`: the default of `--stories`; without it there is no such option."""
+    """The options, the calls and the files of `vaa test-readback` and `vaa test-interrupt`. `load` gets the stories
+    file and may raise FileError. `stories`: the default of `--stories`."""
     import uuid
 
     from vaa.adapter.client import AddressError, parse_address
@@ -257,6 +257,7 @@ def _story_command(
         SettingsChangedError,
         check_folder,
         is_whole,
+        refuse_other_calls,
         run_calls,
     )
     from vaa.simulate.scenarios import BotSettings, FileError, load_settings
@@ -286,14 +287,13 @@ def _story_command(
     parser.add_argument(
         "--bot", type=Path, metavar="FILE", help="settings of the bot, as for test-agent; here only for its name"
     )
-    if stories is not None:
-        parser.add_argument(
-            "--stories",
-            type=Path,
-            default=stories,
-            metavar="FILE",
-            help=f"the stories to play, each called twice (default evals/interrupt/{stories.name})",
-        )
+    parser.add_argument(
+        "--stories",
+        type=Path,
+        default=stories,
+        metavar="FILE",
+        help=f"the stories to play, each called twice (default evals/{stories.parent.name}/{stories.name})",
+    )
 
     made = 0
 
@@ -330,8 +330,9 @@ def _story_command(
         try:
             address = parse_address(args.url)
             bot = BotSettings() if args.bot is None else load_settings(args.bot)
-            test = load(args)
+            test = load(args.stories.resolve())
             scenarios = test.scenarios
+            refuse_other_calls(out, scenarios, test.play.made_by)
             check_folder(out, scenarios, test.play.made_by, (*reports, REMADE_FILE))
             for report in reports:
                 _prepare_output(out / report)
@@ -387,17 +388,20 @@ def test_readback_command(argv: Sequence[str]) -> int:
     """`vaa test-readback URL`: exit code 0 no wrong detail stayed saved, 1 one did, too few calls to judge or not
     finished, 2 usage error."""
 
-    def load(args: argparse.Namespace) -> _StoryTest:
+    from vaa.simulate.readback_calls import STORIES
+
+    def load(path: Path) -> _StoryTest:
         from vaa.simulate.readback_calls import call_order, compare, load_readback_stories, readback_play
         from vaa.simulate.readback_report import render_html, render_json, render_markdown, render_text
 
-        stories = load_readback_stories()
+        stories = load_readback_stories(path)
+        other = "" if path == STORIES else path.name
 
         def results(run: Run, bot: BotSettings, broken: int) -> _Results:
             outcome = compare(stories, run.calls)
             files = (
-                render_html(outcome, bot, run.info, broken),
-                render_markdown(outcome, bot, run.info, broken),
+                render_html(outcome, bot, run.info, broken, other),
+                render_markdown(outcome, bot, run.info, broken, other),
                 render_json(outcome, run.info),
             )
             return _Results(files, render_text(outcome), outcome.finished, outcome.exit_code)
@@ -408,7 +412,7 @@ def test_readback_command(argv: Sequence[str]) -> int:
         "Does your bot repeat an amount, a date or a time before saving it? Makes 40 scripted calls: 20 in which one "
         "detail reaches the bot wrong, and the same 20 with the right words."
     )
-    return _story_command(argv, "test-readback", about, DEFAULT_READBACK_DIR, load)
+    return _story_command(argv, "test-readback", about, DEFAULT_READBACK_DIR, load, STORIES)
 
 
 def test_interrupt_command(argv: Sequence[str]) -> int:
@@ -417,19 +421,16 @@ def test_interrupt_command(argv: Sequence[str]) -> int:
 
     from vaa.simulate.interrupt_calls import STORIES
 
-    def load(args: argparse.Namespace) -> _StoryTest:
+    def load(path: Path) -> _StoryTest:
         from vaa.simulate.interrupt_calls import (
             call_order,
-            check_same_stories,
             compare,
             interrupt_play,
             load_interrupt_stories,
         )
         from vaa.simulate.interrupt_report import render_html, render_json, render_markdown, render_text
 
-        path = args.stories.resolve()
         stories = load_interrupt_stories(path)
-        check_same_stories(args.out, stories)
         other = "" if path == STORIES else path.name
 
         def results(run: Run, bot: BotSettings, broken: int) -> _Results:

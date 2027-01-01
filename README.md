@@ -43,6 +43,10 @@ could be judged: 6 went wrong this way, and in 2 nothing was saved.
 saved the same promise twice more often. For qwen3:1.7b there were too few calls to judge. Made-up customers, one run per version.
 The rule is now on by default, and the bot no longer saves the same promise twice; that second fix is not yet measured with a real model.
 
+**How often is a detail misheard in the first place?** A computer voice said 1,008 made-up sentences with an amount, a date or a time, and a small free speech
+program wrote down what it heard. With clear sound [895 of 1,008 were right and 17 came out as another, real-looking value](reports/hearing-1008-sentences/README.md);
+with phone-like sound 817 and 51. The rest could not be read. The weak word is "lakh": 16 of 80. Computer voices only, so this says nothing about real calls.
+
 ## How it works
 
 ```mermaid
@@ -144,7 +148,7 @@ These are software tests, not scores for a bot. All data is synthetic.
   line, and both must give the same answer on every one of them.
 - **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
   how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
-- **1,057 web tests** (counted on 29 December 2026) and **1,114 Python unit tests** (31 December 2026) pass.
+- **1,057 web tests** (counted on 29 December 2026) and **1,331 Python unit tests** (1 January 2027) pass.
 - **The live site is checked once a day** by [one script](scripts/check_live_site.py); [how to go back](docs/ROLLBACK.md) if it breaks.
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 

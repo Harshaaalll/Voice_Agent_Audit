@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, runtime_checkable
 
 from pydantic import (
     BaseModel,
@@ -171,6 +171,13 @@ class Talker(Protocol):
         ...
 
 
+@runtime_checkable
+class SeesSaves(Protocol):
+    """A caller that must know what the bot's tools stored. Called before every `answer`. No other caller is told."""
+
+    def sees(self, tool_calls: Sequence[ToolCall]) -> None: ...
+
+
 @dataclass(frozen=True)
 class Play:
     """How a run is played. Without any changes: as `vaa test-agent` does it."""
@@ -304,6 +311,22 @@ def check_folder(
     return info
 
 
+def refuse_other_calls(folder: Path, scenarios: Sequence[CallScenario], made_by: MadeBy) -> None:
+    """Raises FolderError when the folder holds a call of this command that is not one of these. `run_calls` looks only
+    at its own calls, so it would not see them."""
+    own = {scenario.id for scenario in scenarios}
+    for path in sorted((folder / CALLS_DIR).glob("*.json")):
+        name = path.name.split(".")[0]
+        if name in own:
+            continue
+        try:
+            call = SavedCall.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, RecursionError):
+            continue  # not one of ours
+        if call.made_by == made_by and call.scenario_id == name:
+            raise FolderError("it holds calls of another stories file")
+
+
 # ---------- one call ----------
 
 
@@ -385,6 +408,8 @@ def make_call(
         if line:
             history.append(HistoryTurn(role="user", text=line))
         history.append(HistoryTurn(role="agent", text=text))
+        if isinstance(caller, SeesSaves):
+            caller.sees(answer.tool_calls)
         said = caller.answer(text)
         if said is None:
             return done(CallState.OK, "hangup")

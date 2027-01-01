@@ -1,0 +1,2 @@
+# compared byte for byte with scripts/make_hearing_cases.py, so keep LF on every system
+*.jsonl text eol=lf

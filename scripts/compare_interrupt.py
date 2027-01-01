@@ -9,14 +9,13 @@ Exit code: 0 printed, 2 wrong use, or runs that cannot be compared.
 
 from __future__ import annotations
 
-import argparse
-import io
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
-from datetime import datetime
+from functools import partial
 from pathlib import Path
 
+from vaa.simulate import compare_runs
+from vaa.simulate.compare_runs import FinishedRun, day_of, print_comparison, table
 from vaa.simulate.interrupt_calls import (
     BAD,
     MADE_BY,
@@ -32,23 +31,10 @@ from vaa.simulate.interrupt_calls import (
     load_interrupt_stories,
 )
 from vaa.simulate.readback_calls import show_value
-from vaa.simulate.report import SHORT_MONTHS, clean, md
-from vaa.simulate.runner import FolderError, RunInfo, SettingsChangedError, check_folder, saved_run
-from vaa.simulate.scenarios import FileError
+from vaa.simulate.report import clean, md
 
 StoriesFile = tuple[str, tuple[InterruptStory, ...]]
 """Its name and what is in it."""
-
-
-class CompareError(Exception):
-    """The runs cannot be compared. The message says why."""
-
-
-@dataclass(frozen=True)
-class FinishedRun:
-    info: RunInfo
-    stories_file: str
-    outcome: Outcome
 
 
 def load_story_files(folder: Path = STORIES.parent) -> list[StoriesFile]:
@@ -56,43 +42,13 @@ def load_story_files(folder: Path = STORIES.parent) -> list[StoriesFile]:
     return [(path.name, load_interrupt_stories(path)) for path in sorted(folder.glob("stories-*.jsonl"))]
 
 
-def read_run(folder: Path, files: Sequence[StoriesFile]) -> FinishedRun:
-    """A finished run, with the stories it was made with. Raises CompareError, FolderError or OSError."""
-    info = check_folder(folder, (), MADE_BY)
-    if info is None:
-        raise CompareError(f"{folder} holds no run of `{MADE_BY}`")
-    for name, stories in files:
-        play = replace(interrupt_play(stories), model=info.settings.model)
-        try:
-            run = saved_run(folder, call_order(stories), play)
-        except SettingsChangedError:
-            continue
-        if run is None:
-            break
-        outcome = compare(stories, run.calls)
-        if not outcome.finished:
-            raise CompareError(f"the run in {folder} is not finished")
-        return FinishedRun(info, name, outcome)
-    raise CompareError(
-        f"the calls in {folder} do not fit any stories file in evals/interrupt: the stories or the test have changed"
-    )
-
-
-def check_pair(before: FinishedRun, after: FinishedRun) -> None:
-    """Raises CompareError when the two runs differ in more than the bot."""
-    if before.info.settings.caller != after.info.settings.caller:
-        raise CompareError(f"the stories differ: {before.stories_file} before, {after.stories_file} after")
-    models = [one.info.settings.model for one in (before, after)]
-    if None in models:
-        raise CompareError("a bot did not say which model it runs, so we cannot tell whether it is the same one")
-    if models[0] != models[1]:
-        raise CompareError(f"the models differ: {models[0]} before, {models[1]} after")
-    if before.info.settings.bot_settings == after.info.settings.bot_settings:
-        raise CompareError(
-            "both runs were made with the same --bot file, so we cannot tell the two versions of the bot apart"
-        )
-    if datetime.fromisoformat(after.info.started_at) < datetime.fromisoformat(before.info.started_at):
-        raise CompareError("the second folder holds the older run; name the folder from before the change first")
+def read_run(folder: Path, files: Sequence[StoriesFile]) -> FinishedRun[Outcome]:
+    """Raises CompareError, FolderError or OSError."""
+    known = [
+        compare_runs.StoriesFile(name, call_order(stories), interrupt_play(stories), partial(compare, stories))
+        for name, stories in files
+    ]
+    return compare_runs.read_run(folder, known, MADE_BY, "evals/interrupt")
 
 
 # ---------- what is counted ----------
@@ -132,11 +88,6 @@ def counted_in_both(before: Outcome, after: Outcome) -> frozenset[str]:
 # ---------- Markdown ----------
 
 
-def _table(head: Sequence[str], rows: Sequence[Sequence[object]]) -> list[str]:
-    lines = [f"| {' | '.join(head)} |", "|---" * len(head) + "|"]
-    return [*lines, *(f"| {' | '.join(str(cell) for cell in row)} |" for row in rows), ""]
-
-
 def _cut_call(one: StoryResult) -> str:
     row = one.row
     if row is None:  # nobody was cut off
@@ -151,12 +102,7 @@ def _uncut_call(one: StoryResult) -> str:
     return "wrong promise" if wrong_at_the_end(one) else "right promise"
 
 
-def _day(info: RunInfo) -> str:
-    day = datetime.fromisoformat(info.started_at)
-    return f"{day.day} {SHORT_MONTHS[day.month - 1]} {day.year}"
-
-
-def render(before: FinishedRun, after: FinishedRun) -> str:
+def render(before: FinishedRun[Outcome], after: FinishedRun[Outcome]) -> str:
     pair = (before.outcome, after.outcome)
     total = len(before.outcome.stories)
     both = counted_in_both(*pair)
@@ -169,7 +115,7 @@ def render(before: FinishedRun, after: FinishedRun) -> str:
         "# Interruption test: before and after",
         "",
         f"Model: {md(clean(before.info.settings.model or '', 80))}. Stories: {md(before.stories_file)}, "
-        f"{total} stories, each called twice per version. Before: {_day(before.info)}. After: {_day(after.info)}.",
+        f"{total} stories, each called twice per version. Before: {day_of(before.info)}. After: {day_of(after.info)}.",
         "",
         "Made-up customers, text only. One run per version: a difference of a few calls can be chance.",
         "",
@@ -177,7 +123,7 @@ def render(before: FinishedRun, after: FinishedRun) -> str:
         "",
     ]
     unheard = "Saved a promise for an amount the customer had not heard"
-    lines += _table(
+    lines += table(
         ("", "Before", "After"),
         [
             line(f"{unheard}, all cut calls", saved_unheard),
@@ -198,9 +144,9 @@ def render(before: FinishedRun, after: FinishedRun) -> str:
         if any(row in outcome.rows for outcome in pair)
     ]
     rows.append(["Calls that count", *(f"{len(outcome.counted)} of {total}" for outcome in pair)])
-    lines += _table(("Result", "Before", "After"), rows)
+    lines += table(("Result", "Before", "After"), rows)
     lines += ["## Story by story", "", "Why a call is not counted is in the report of its own run.", ""]
-    lines += _table(
+    lines += table(
         ("Story", "Amount due", "Cut call: before → after", "Uncut call, at the end: before → after"),
         [
             (
@@ -216,24 +162,7 @@ def render(before: FinishedRun, after: FinishedRun) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Compare two finished runs of `vaa test-interrupt`. Prints Markdown.")
-    parser.add_argument("before", type=Path, metavar="BEFORE_DIR", help="results folder of the bot as it was")
-    parser.add_argument("after", type=Path, metavar="AFTER_DIR", help="results folder of the changed bot")
-    options = parser.parse_args(argv)
-    try:
-        if options.before.resolve() == options.after.resolve():
-            raise CompareError("both folders are the same one")
-        files = load_story_files()
-        before, after = (read_run(folder, files) for folder in (options.before, options.after))
-        check_pair(before, after)
-    except (CompareError, FolderError, FileError) as e:
-        parser.error(str(e))
-    except OSError:
-        parser.error("cannot read the folders")
-    if isinstance(sys.stdout, io.TextIOWrapper):  # Windows: ₹ and → must survive `> file.md`
-        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    print(render(before, after), end="")
-    return 0
+    return print_comparison(argv, MADE_BY, lambda folder: read_run(folder, load_story_files()), render)
 
 
 if __name__ == "__main__":
