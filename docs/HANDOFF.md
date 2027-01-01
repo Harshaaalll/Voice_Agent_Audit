@@ -46,7 +46,7 @@ Read this first when starting a new coding-agent session on this repo.
 - Use the PM / Builder / Tester loop (`.claude/skills/pm-builder-tester/SKILL.md`, rules in `CLAUDE.md`); log each round in
   `docs/loop-log.md`. Parallel agents are welcome when their files do not overlap.
 - The main session commits, pushes and updates `main` when local checks and CI are green. Short commit messages, no
-  co-author lines. At most 15 commits a day in total across all of the user's projects (rule in `CLAUDE.md`).
+  co-author lines.
 - Test each feature on 1,000+ distinct synthetic cases. Show a screen for every iteration. Keep replies short.
 - Report only measured numbers; label mock or unreviewed results.
 - The repo is public: no employer names, prompts, numbers or code; only fictional lenders ("Sunrise Finance").
