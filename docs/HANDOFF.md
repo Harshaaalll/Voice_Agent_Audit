@@ -35,9 +35,9 @@ Read this first when starting a new coding-agent session on this repo.
    `reports/check-first-20-stories/`; the approved Gemini run is used up. Since 2026-12-31 the rule is on by default (`--no-check-first` for the old
    bot) and the bot does not save the same promise twice; the second is not measured with a real model. Voice (D-030):
    the 1,008 sentences were heard on 2026-12-31, results in `reports/hearing-1008-sentences/`. 20 of the real mistakes are picked (`evals/readback/stories-v2.jsonl`).
-   No bot has been called with them yet (2027-01-01). The user approved one Gemini run of 80 calls for them
-   (`vaa test-readback --stories evals/readback/stories-v2.jsonl`; `scripts/compare_readback.py` puts two runs side by side). After that a talking page on
-   the laptop only. In the read-back test the customer now also corrects a third value, when it is surely the detail.
+   The user approved one Gemini run of 80 calls for them: 45 are done (2027-01-01), the rest waits for the free limit; then the laptop model
+   (`vaa test-readback --stories evals/readback/stories-v2.jsonl`; `scripts/compare_readback.py` puts two runs side by side). The talking page
+   (laptop only, `--speech-python` and `--speech-model`) is built; not tried yet with a real person's voice or together with a real model, and a short video is open. In the read-back test the customer now also corrects a third value, when it is surely the detail.
 4. A results page on the live site that uses only numbers from `reports/`.
 5. User action: delete the old Vercel project `voice-agent-audit` (not the `-y1g9` one).
 

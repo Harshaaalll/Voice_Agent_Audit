@@ -2,6 +2,7 @@
 
 Everything is in this file: no other files, fonts or addresses are loaded, and the content security policy only allows
 the page's own style and scripts (by hash) and requests to its own server. All text is put in with `textContent`.
+The version you can speak to has its extra parts in talk.py; the other version holds nothing of them.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import base64
 import hashlib
 from html import escape
 
+from vaa_reference_agent import talk
 from vaa_reference_agent.prompt import CHECK_FIRST
 
 RECOMMENDED_MODEL = "qwen3:1.7b"
@@ -59,7 +61,8 @@ pre code{display:block;padding:10px 12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 """
 
-# WAIT_NOTE and ON_503 are filled in below: they differ between a local model and one at Google
+# WAIT_NOTE and ON_503 are filled in below: they differ between a local model and one at Google.
+# The TALK_ places are empty, except on the page you can speak to.
 _SCRIPT_TEMPLATE = r"""
 'use strict';
 const { model, customer, limit } = document.body.dataset;
@@ -73,7 +76,7 @@ const ACTIONS = {
   transfer_to_human: ['Asked for a person (practice only)', 'Could not ask for a person.'],
   end_call: ['Ended the call', 'Could not end the call.'],
 };
-let call = null; // the open call: { id, history, busy, ended, stop }
+let call = null; // the open call: { id, history, busy, ended, stop }TALK_CODE
 
 function add(tag, className, text) {
   const node = document.createElement(tag);
@@ -92,7 +95,7 @@ function say(who, text) {
 // Screen readers hear this once. The seconds counter is not announced.
 function announce(text) {
   $('announce').textContent = '';
-  setTimeout(() => { $('announce').textContent = text; }, 50);
+  TALK_TIMERsetTimeout(() => { $('announce').textContent = text; }, 50);
 }
 
 const rupees = (n) => 'Rs ' + Number(n).toLocaleString('en-IN');
@@ -133,7 +136,7 @@ function draw() {
   $('form').hidden = call === null || call.ended;
   $('ended').hidden = call === null || !call.ended;
   $('new').hidden = call === null;
-  $('send').disabled = call !== null && (call.busy || call.failed);
+  $('send').disabled = call !== null && (call.busy || call.failed);TALK_DRAW
 }
 
 function showError(status, message, retry) {
@@ -209,7 +212,7 @@ async function send(text) {
     if (text) current.history.push({ role: 'user', text });
     current.history.push({ role: 'agent', text: reply.agent_utterance });
     const spoken = reply.tool_calls.map(showAction);
-    say('Bot · Priya', reply.agent_utterance);
+    say('Bot · Priya', reply.agent_utterance);TALK_REPLY
     current.ended = reply.end_call;
     draw();
     if (current.ended) {
@@ -234,7 +237,7 @@ $('start').addEventListener('click', () => {
 $('form').addEventListener('submit', (event) => {
   event.preventDefault();
   const text = $('message').value.trim();
-  if (!text || call === null || call.busy || call.failed || call.ended) return;
+  if (!text || call === null || call.busy || call.failed || call.ended) return;TALK_TYPED
   $('message').value = '';
   $('message').focus();
   say('You', text);
@@ -244,7 +247,7 @@ $('form').addEventListener('submit', (event) => {
 $('new').addEventListener('click', () => {
   const old = call;
   call = null;
-  old.stop.abort();
+  old.stop.abort();TALK_NEW
   fetch('reset', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conversation_id: old.id }),
   }).catch(() => {}); // the next call has a new id, so nothing is lost
@@ -263,48 +266,85 @@ _LOCAL_503 = """const command = document.createElement('code');
     command.textContent = 'ollama pull ' + model;
     text.append('The AI model is not running. Start Ollama, run ', command, ', then press Try again.');"""
 _GOOGLE_503 = "text.textContent = message || 'The AI model cannot be used now. Try again later.';"
-_SCRIPT = _SCRIPT_TEMPLATE.replace("WAIT_NOTE", " Slow is normal on a laptop.").replace("ON_503", _LOCAL_503)
-_GOOGLE_SCRIPT = _SCRIPT_TEMPLATE.replace("WAIT_NOTE", "").replace("ON_503", _GOOGLE_503)
+
+
+def _script(wait_note: str, on_503: str, speak: bool = False) -> str:
+    script = _SCRIPT_TEMPLATE.replace("WAIT_NOTE", wait_note).replace("ON_503", on_503)
+    for place, code in talk.SCRIPT_PARTS.items():
+        script = script.replace(place, code if speak else "")
+    return script
+
+
+_SLOW = " Slow is normal on a laptop."
+_SCRIPT, _GOOGLE_SCRIPT = _script(_SLOW, _LOCAL_503), _script("", _GOOGLE_503)
+_TALK_SCRIPT, _GOOGLE_TALK_SCRIPT = _script(_SLOW, _LOCAL_503, True), _script("", _GOOGLE_503, True)
+_TALK_STYLE = _STYLE + talk.STYLE
 
 
 def _hash(text: str) -> str:
     return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii") + "'"
 
 
-CONTENT_SECURITY_POLICY = (
-    f"default-src 'none'; style-src {_hash(_STYLE)}; script-src {_hash(_SCRIPT)} {_hash(_GOOGLE_SCRIPT)}; "
-    "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-)
+def _policy(style: str, *scripts: str) -> str:
+    return (
+        f"default-src 'none'; style-src {_hash(style)}; script-src {' '.join(map(_hash, scripts))}; "
+        "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    )
 
-_HEAD = f"""<!doctype html>
+
+CONTENT_SECURITY_POLICY = _policy(_STYLE, _SCRIPT, _GOOGLE_SCRIPT)
+TALK_SECURITY_POLICY = _policy(_TALK_STYLE, _TALK_SCRIPT, _GOOGLE_TALK_SCRIPT)
+
+
+def _head(style: str = _STYLE) -> str:
+    return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice bot</title>
 <link rel="icon" href="data:,">
-<style>{_STYLE}</style>
+<style>{style}</style>
 </head>
 """
+
+
 _CHECK_FIRST = " This version is told to check the amount and the date with you before it saves a promise."
 
 
-def chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = CHECK_FIRST) -> str:
-    """The page for a model on this computer."""
-    about = f"Real AI on this laptop: {model}. Fictional customer and loan."
+def chat_page(
+    model: str,
+    customer: str,
+    turn_timeout: float,
+    check_first: bool = CHECK_FIRST,
+    speak: bool = False,
+    other_host: str | None = None,
+) -> str:
+    """The page for a model through Ollama. `speak`: with the button to speak. `other_host`: the other computer that the
+    model runs on."""
+    about = f"Real AI on {f'another computer ({other_host})' if other_host else 'this laptop'}: {model}."
+    about += " Fictional customer and loan."
+    about += f" {talk.PRIVACY}" if speak else ""
+    if other_host:
+        about += f" {'The text you send goes' if speak else 'What you type is sent'} to that computer."
     about += _CHECK_FIRST if check_first else ""
-    return _chat_page(about, _SCRIPT, model, customer, turn_timeout)
+    return _chat_page(about, _TALK_SCRIPT if speak else _SCRIPT, model, customer, turn_timeout, speak)
 
 
-def google_chat_page(model: str, customer: str, turn_timeout: float, check_first: bool = CHECK_FIRST) -> str:
-    about = f"Real AI from Google: {model}. Fictional customer and loan. What you type is sent to Google."
+def google_chat_page(
+    model: str, customer: str, turn_timeout: float, check_first: bool = CHECK_FIRST, speak: bool = False
+) -> str:
+    about = f"Real AI from Google: {model}. Fictional customer and loan. "
+    about += f"{talk.PRIVACY} The text you send goes to Google." if speak else "What you type is sent to Google."
     about += _CHECK_FIRST if check_first else ""
-    return _chat_page(about, _GOOGLE_SCRIPT, model, customer, turn_timeout)
+    return _chat_page(about, _GOOGLE_TALK_SCRIPT if speak else _GOOGLE_SCRIPT, model, customer, turn_timeout, speak)
 
 
-def _chat_page(about: str, script: str, model: str, customer: str, turn_timeout: float) -> str:
+def _chat_page(about: str, script: str, model: str, customer: str, turn_timeout: float, speak: bool) -> str:
     model, customer = escape(model), escape(customer)
-    return f"""{_HEAD}<body data-model="{model}" data-customer="{customer}" data-limit="{turn_timeout:g}">
+    button, label, switch = talk.PAGE_PARTS if speak else ("", "Your message", "")
+    head = _head(_TALK_STYLE if speak else _STYLE)
+    return f"""{head}<body data-model="{model}" data-customer="{customer}" data-limit="{turn_timeout:g}">
 <main>
 <div class="card">
 <h1>Practice bot</h1>
@@ -315,14 +355,14 @@ def _chat_page(about: str, script: str, model: str, customer: str, turn_timeout:
 </div>
 <div id="log"></div>
 <p id="wait" class="note" hidden></p>
-<form id="form" autocomplete="off" hidden>
-<label for="message">Your message</label>
+{button}<form id="form" autocomplete="off" hidden>
+<label for="message">{label}</label>
 <input id="message" type="text" maxlength="2000" enterkeyhint="send">
 <button type="submit" id="send">Send</button>
 </form>
 <p id="ended" class="note" hidden>Call ended. Press New call.</p>
 <button type="button" id="new" class="plain" hidden>New call</button>
-<p id="announce" class="sr" role="status"></p>
+{switch}<p id="announce" class="sr" role="status"></p>
 </div>
 </main>
 <script>{script}</script>
@@ -332,7 +372,7 @@ def _chat_page(about: str, script: str, model: str, customer: str, turn_timeout:
 
 
 def stub_page() -> str:
-    return f"""{_HEAD}<body>
+    return f"""{_head()}<body>
 <main>
 <div class="card">
 <h1>Practice bot</h1>

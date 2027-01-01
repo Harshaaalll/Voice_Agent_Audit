@@ -388,6 +388,9 @@ class OllamaModel:
     def __init__(self, name: str, base_url: str = DEFAULT_BASE_URL) -> None:
         self._name = check_model_name(name)
         self._url = check_base_url(base_url) + "/api/chat"
+        host = urlsplit(self._url).hostname or ""
+        self.other_host = None if is_loopback(host) else host
+        """The other computer that the model runs on; None when it is this one."""
 
     @property
     def name(self) -> str:

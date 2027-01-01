@@ -204,6 +204,11 @@ Debated by three seats; chosen by the user. Starts after the D-029 runs.
   not raise the number of wrong ones.
 - 20 of the 51 wrong values with phone-like sound are stories for `vaa test-readback`, picked by a rule that was fixed before the results were seen. Two sentences are left
   out by id, because reading by hand showed that nothing whole was heard. No bot had been called with any of them then.
+- Built (2027-01-01), the talking page: tap to start and tap to stop (the user chose this over holding the button). Off by default, only with a language model and
+  only on a loopback address. faster-whisper runs in a helper process under its own Python, so the bot needs no new package; `/hear` takes one kind of WAV only and
+  requires the page's own `Origin`. Sound is never saved. Answers are read only by voices installed on the computer, because online voices would send the text away.
+- Loading the speech model has its own limit of 60 s, apart from the 30 s for one recording: with one limit a slow laptop could never get past the start.
+- Silence is answered without the speech model, which writes "you" for it (found in the real try). Sounds under 1 second need to be ten times louder than that.
 - Not now: cutting in by voice, WebRTC, speech recognition on the public site, any "voice tested" claim.
 
 ## D-031 Real mishearings played to the bot, with and without the check-first rule (2027-01-01)

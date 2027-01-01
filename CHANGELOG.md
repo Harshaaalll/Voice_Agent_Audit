@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### The practice bot's page says when the model runs on another computer
+- With `AGENT_LLM_BASE_URL` on another computer the page said "Real AI on this laptop". It now names that computer and says that what you type is sent there.
+  For a model on this computer the page is the same as before, to the byte.
+
+### Speak to the practice bot on your own computer
+- With `--speech-python` and `--speech-model` the practice bot's page gets a button: tap, speak, tap again, correct what was heard, send. The answer is read
+  aloud, which can be switched off. Typing works as before. Off by default: then the page has none of this.
+- The voice stays on the computer: a helper process with faster-whisper writes it down, sound is never saved or logged, and only voices installed on the
+  computer read aloud. It works only at a loopback address; the public website still has no microphone.
+- Tested with 1,441 distinct synthetic WAV files and broken files, 1,200 distinct synthetic corrections, and the page's script with made-up browser objects.
+  12 sentences of the hearing test, spoken by computer voices, were written down by the real helper exactly as in `reports/hearing-1008-sentences/`. No person's voice was
+  measured.
+
 ### What a speech program mishears, and the read-back test with its mistakes
 - A computer voice said 1,008 made-up sentences with an amount, a date or a time, and a small free speech program wrote down what it heard
   (`reports/hearing-1008-sentences/`, scripts `*_hearing*.py`). With clear sound 895 of 1,008 were right and 17 had a wrong value; with phone-like sound 817

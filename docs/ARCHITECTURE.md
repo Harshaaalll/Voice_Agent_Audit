@@ -104,7 +104,7 @@ flowchart LR
     over the variable. The default is one constant, `CHECK_FIRST` in `prompt.py`.
 - Modules: `contract.py` (request checks), `stub.py`, `llm.py` (Ollama client behind the small `ChatModel` protocol, and the HTTP
   code with its time and size limits), `gemini.py` (client for Google, same HTTP code), `tools.py`,
-  `state.py`, `prompt.py`, `loop.py` (one turn), `page.py` (`GET /`), `server.py`.
+  `state.py`, `prompt.py`, `loop.py` (one turn), `page.py` (`GET /`), `server.py`; for speaking `talk.py` (page), `hearing.py`, `listen_worker.py`.
 - A turn: the model asks for tools, our code runs them, the model writes the reply. At most 3 rounds of tools with 4 calls
   each, then one last answer without tools. `tool_calls` lists every attempt in order with `name`, `args` and `result`
   (`{"ok": true, ...}` from saved state, or `{"ok": false, "error": reason}`). A tool call written as text is just text.
@@ -142,7 +142,25 @@ flowchart LR
     does not know the name, `model_unreachable` that Google is too busy or cannot be reached. Blocked or cut-off answers are 502.
 - Browser safety, both modes: a POST with an `Origin` that is not this server gets 403; so does a `Host` that is not
   loopback when the server is bound to loopback (DNS rebinding). The page allows only its own style and script (CSP).
-- Audio wrapper (faster-whisper → core → Piper/Kokoro) is designed but **not built** on this 8 GB laptop (V8 skipped).
+- Speaking to the bot (D-030; off by default, `--speech-python PATH --speech-model FOLDER` or `AGENT_SPEECH_PYTHON` and `AGENT_SPEECH_MODEL`): only
+  with a language model and only on a loopback address, else the start fails with exit code 2. Off, the
+    page holds nothing of it and there is no route for it.
+  - `POST /hear`: a WAV file in (16 kHz, mono, 16 bit, 0.2 to 30 s, `audio/wav`), `{"text": "..."}` out, `""` when nothing was understood. The server
+    checks the whole structure of the file before the helper sees it. An `Origin` header that is this server is required. 413 too large, 415 other type,
+    422 no such WAV, 503 `speech_not_running`, 504 `speech_timeout`.
+  - `listen_worker.py` runs in a helper process under the other Python, with the settings of the hearing test (`scripts/hear_hearing_cases.py`). In: 4 bytes
+    number of the recording, 4 bytes length, the WAV; out: one JSON line with the same number. Another number counts as a failure, so
+    an old text is never shown for a new recording. It starts at the first recording (at most 60 s to load the model) and stays. It hears one recording at a time
+    (30 s limit; the others wait, also behind recordings whose page has gone). After a failure it is stopped, and the next recording starts a new one. It ends when its input ends, so also when the
+    server is killed. Nothing is downloaded: a folder without `tokenizer.json`, which the library would fetch, is refused.
+  - A sound in which no sample is louder than 0.1% of the maximum is answered with `""` without asking the model, which writes "you" for
+    silence; under 1 second the bar is 1%, because short quiet noise became words too.
+  - Sound is held in memory only: no file, no log. The helper does not get `GEMINI_API_KEY`.
+  - Page: `getUserMedia` and `MediaRecorder`, then decoded, changed to 16 kHz and made into a WAV in the browser. The microphone is released after each
+    recording. What was heard can be corrected before it is sent. "You corrected N words": the smallest number of words to change, add or take out, without
+    capitals, punctuation at the ends of a word, the kind of apostrophe and dashes on their own. Answers are read by a voice with `localService` only; without an English one the page says so once.
+    `Permissions-Policy: microphone=(self)`; the CSP has the same rules as before, with other hashes.
+- A voice pipeline for calls (WebRTC, cutting in, Piper/Kokoro) is designed but **not built** on this 8 GB laptop (V8 skipped).
 
 ## 4a. `vaa test-agent` (`src/vaa/simulate/`)
 `vaa test-agent URL [--timeout 120] [--out DIR] [--fresh] [--bot FILE]` makes 12 calls, one after another, through the same client as

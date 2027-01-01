@@ -118,7 +118,27 @@ Or use a model at Google: set `GEMINI_API_KEY` and use `--model gemini:gemini-3.
 This starts today's bot, which is told to check the amount and the date with you before it saves a promise (a small model does not always do it).
 The results at the top of this page, except the "after" run, were measured without that rule: add `--no-check-first` to start the bot with the old instructions.
 
-To check this one, give it more time than the usual 30 s per reply:
+**Talk to it.** On your own computer you can also speak to this bot: tap, speak, tap again, correct what was heard, send. The answer is read
+aloud. A small free speech program ([faster-whisper](https://github.com/SYSTRAN/faster-whisper)) needs its own Python environment (two commands), and its
+model comes from [Hugging Face](https://huggingface.co/Systran/faster-whisper-base) (the third). Together they take about 430 MB:
+
+```bash
+uv venv --python 3.12 ../speech-env
+uv pip install --python ../speech-env faster-whisper
+../speech-env/bin/python -c "from huggingface_hub import snapshot_download as get; get('Systran/faster-whisper-base', local_dir='../speech-model')"
+uv run python -m vaa_reference_agent --model qwen3:1.7b --speech-python ../speech-env/bin/python --speech-model ../speech-model
+```
+
+On Windows write `../speech-env/Scripts/python.exe` for `../speech-env/bin/python`. Open `http://localhost:8080` in a current Chrome, Edge or Firefox.
+Your voice stays on your computer: the sound is not saved and not sent anywhere else, and only voices installed on the computer read aloud. With a model
+at Google, the text you send goes to Google. English only, and words like "lakh" are
+[often misheard](reports/hearing-1008-sentences/README.md), so read the text before you send it. The public website never uses the microphone.
+
+<img src="docs/talking-page.png" width="640" alt="Three steps: listening; the page shows 800 rupees although 8,000 was said; the corrected sentence is sent with the note You corrected 1 word">
+
+The page and the speech program in this picture are real, the words were spoken by a computer voice, and the bot's last answer is scripted.
+
+To check the bot, give it more time than the usual 30 s per reply:
 
 ```bash
 uv run vaa check-agent http://localhost:8080 --timeout 120
@@ -148,7 +168,7 @@ These are software tests, not scores for a bot. All data is synthetic.
   line, and both must give the same answer on every one of them.
 - **1,563 synthetic fake-bot calls** for `test-agent`, most with one or two planted mistakes: each names the rules that must break and
   how the call must end. The [script that makes them](scripts/make_test_agent_cases.py) uses a fixed seed.
-- **1,057 web tests** (counted on 29 December 2026) and **1,331 Python unit tests** (1 January 2027) pass.
+- **1,057 web tests** (counted on 29 December 2026) and **1,490 Python unit tests** (1 January 2027) pass.
 - **The live site is checked once a day** by [one script](scripts/check_live_site.py); [how to go back](docs/ROLLBACK.md) if it breaks.
 - Every push runs linting, strict type checks, both test suites, a Docker build and a dependency audit.
 
