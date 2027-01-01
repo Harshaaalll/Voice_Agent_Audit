@@ -576,7 +576,8 @@ def test_the_page_says_when_the_model_runs_on_another_computer(talk: bool, tmp_p
         ears = helper(tmp_path) if talk else None
         server = srv.make_server("127.0.0.1", 0, LLMAgent(OllamaModel("fake:1b", url)), ears)
         with _running(server):
-            return call(int(server.server_address[1]), "GET", "/")[2].decode()
+            shown_page: bytes = call(int(server.server_address[1]), "GET", "/")[2]
+            return shown_page.decode()
 
     here = page.chat_page("fake:1b", ME, 90, speak=talk)
     for url in (
