@@ -138,8 +138,8 @@ class Cell(NamedTuple):
     kind: str
     form: str
     size: str
-    count: int
-    """In each voice group."""
+    times: int
+    """How many sentences in each voice group."""
     values: Sequence[tuple[str, str]]
     """(value, how it is said)"""
 
@@ -222,7 +222,7 @@ def fill(rng: random.Random, cell: Cell) -> list[Json]:
     used: set[str] = set()
     rows: list[Json] = []
     frames = FRAMES[cell.kind]
-    for slot in range(cell.count):
+    for slot in range(cell.times):
         frame = slot % len(frames)
         for group in VOICES:
             if all(frames[frame].format(words) in used for _, words in deck):

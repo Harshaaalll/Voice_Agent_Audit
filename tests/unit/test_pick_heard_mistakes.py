@@ -69,8 +69,9 @@ def write(path: Path, rows: list[Json]) -> Path:
 
 
 def test_the_sentences_are_those_that_were_spoken():
-    for kind, frames in maker.FRAMES.items():
-        ours = {re.sub(r"\{\}", "{} rupees", f) if f not in frames else f for f in script.FRAMES[kind]}
+    for kind, own in script.FRAMES.items():
+        frames = maker.FRAMES[kind]
+        ours = {re.sub(r"\{\}", "{} rupees", f) if f not in frames else f for f in own}
         assert ours == set(frames)
     for case in CASES:
         found = script.read_frame(case["text"])

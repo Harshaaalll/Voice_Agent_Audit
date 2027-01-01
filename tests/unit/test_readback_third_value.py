@@ -341,7 +341,8 @@ ELSEWHERE = {
 
 
 def _say(b: _Bot, wordings: Sequence[str], value: str) -> str:
-    return b.rng.choice(wordings).format(v=b.rng.choice(VALUES[b.kind][value][0]))
+    said: str = b.rng.choice(wordings).format(v=b.rng.choice(VALUES[b.kind][value][0]))
+    return said
 
 
 def _end(b: _Bot, count: int) -> list[Step]:

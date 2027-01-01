@@ -301,7 +301,7 @@ def _hour_and_minutes(tokens: _Tokens, i: int) -> tuple[int, int, int] | None:
     if after == ":" and re.fullmatch(r"\d\d?", word, re.ASCII):
         minutes = _at(tokens, i + 2)
         end = i + 3 + 2 * (_at(tokens, i + 3) == ":" and _at(tokens, i + 4) == "00")
-        good = int(word) < 24 and re.fullmatch(r"[0-5]\d", minutes, re.ASCII)
+        good = int(word) < 24 and re.fullmatch(r"[0-5]\d", minutes, re.ASCII) is not None
         return (int(word), int(minutes), end) if good else None
     no_colon = _NO_COLON.fullmatch(word)
     if no_colon is not None:

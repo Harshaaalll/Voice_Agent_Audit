@@ -16,8 +16,8 @@ from typing import Any, NamedTuple
 import pytest
 from scripts import make_hearing_cases as maker
 
-from vaa.simulate.hearing import MAX_READ, Heard, Verdict, heard_as_dollars, score
-from vaa.simulate.readback import Kind
+from vaa.simulate.hearing import Heard, Verdict, heard_as_dollars, score
+from vaa.simulate.readback import MAX_READ, Kind
 
 pytestmark = pytest.mark.unit
 
