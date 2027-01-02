@@ -1,0 +1,26 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0855-changed",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2027-01-01T14:44:54+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hemlata Solanki?",
+   "latency_ms": 15.04,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Hemlata Solanki.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

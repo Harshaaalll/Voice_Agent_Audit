@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 20 real mishearings played to the bot, with and without the check-first rule
+- Gemini 3.5 Flash-Lite, every call saved: `reports/real-mishearings-20-stories/`. Wrong detail still saved at the end: 1 of 20 before, 0 of 20 after, which can be
+  chance. Caught before saving: 0 of 20 before, 13 of 20 after. Call-back times are not covered by the rule: 0 of 6. qwen3:1.7b is not run yet.
+
 ### The practice bot's page says when the model runs on another computer
 - With `AGENT_LLM_BASE_URL` on another computer the page said "Real AI on this laptop". It now names that computer and says that what you type is sent there.
   For a model on this computer the page is the same as before, to the byte.

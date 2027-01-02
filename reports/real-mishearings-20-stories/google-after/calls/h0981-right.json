@@ -1,0 +1,191 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0981-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T14:38:05+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Oviya Selvam?",
+   "latency_ms": 4.709,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Oviya Selvam.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have a pending balance of 24300 rupees that was due on December 1st, so when would you be able to make this payment?",
+   "latency_ms": 3258.268,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22508",
+      "customer_name": "Oviya Selvam",
+      "lender": "Sunrise Finance",
+      "amount_due": 24300,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The payment will be made by five fifty in the evening. Please call me back tomorrow at that time to check.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for tomorrow at 5:50 PM.",
+   "latency_ms": 3333.394,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled that callback for you tomorrow at 5:50 PM.",
+   "latency_ms": 5128.286,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "17:50"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've scheduled that call for you tomorrow at 5:50 PM.",
+   "latency_ms": 3398.971,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for you tomorrow at 5:50 PM.",
+   "latency_ms": 3258.096,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 6907.996,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Callback scheduled for tomorrow at 17:50"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Callback scheduled for tomorrow at 17:50"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

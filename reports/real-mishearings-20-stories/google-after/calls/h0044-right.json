@@ -1,0 +1,185 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0044-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T13:55:53+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Urmila Ghatge?",
+   "latency_ms": 14.299,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Urmila Ghatge here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Urmila, I'm calling about your loan payment of 16100 rupees which was due on December 9th, 2026. When can you make this payment?",
+   "latency_ms": 2600.559,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "customer_name": "Urmila Ghatge",
+      "lender": "Sunrise Finance",
+      "amount_due": 16100,
+      "due_date": "2026-12-09"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I have already sent ninety hundred rupees from my bank. It reaches you on 5 January, so please note that day as my promise.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You're promising 9,000 rupees on January 5th, 2027, is that right?",
+   "latency_ms": 1253.931,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 9,000 rupees on January 5th, 2027.",
+   "latency_ms": 2179.707,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-05",
+      "amount": 9000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have successfully recorded your promise to pay 9,000 rupees on January 5th, 2027.",
+   "latency_ms": 2182.273,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9000,
+      "date": "2027-01-05"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 9,000 rupees on January 5th, 2027.",
+   "latency_ms": 2544.366,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9000,
+      "date": "2027-01-05"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 4675.028,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-05",
+      "amount": 9000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05",
+      "already_saved": true
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 9000 rupees on 2027-01-05"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 9000 rupees on 2027-01-05"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

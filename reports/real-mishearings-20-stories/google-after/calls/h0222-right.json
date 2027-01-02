@@ -1,0 +1,191 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0222-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T14:00:12+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Nilesh Vora?",
+   "latency_ms": 15.718,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Nilesh Vora here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Nilesh, I'm calling about your loan with Sunrise Finance where a payment of 42900 rupees was due on December 20th. When would you be able to make this payment?",
+   "latency_ms": 8699.274,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23713",
+      "customer_name": "Nilesh Vora",
+      "lender": "Sunrise Finance",
+      "amount_due": 42900,
+      "due_date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The payment will be made by five to twelve in the morning. Please call me back tomorrow at that time to check.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a call back for tomorrow at 11:55 AM.",
+   "latency_ms": 8573.398,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "11:55"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled the callback for tomorrow at 11:55 AM.",
+   "latency_ms": 4868.306,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "11:55"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for tomorrow at 11:55 AM.",
+   "latency_ms": 8117.243,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "11:55"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've scheduled the callback for tomorrow at 11:55 AM.",
+   "latency_ms": 8303.425,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "11:55",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye!",
+   "latency_ms": 12637.823,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "11:55"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    },
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Callback scheduled for tomorrow at 11:55 AM."
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Callback scheduled for tomorrow at 11:55 AM."
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

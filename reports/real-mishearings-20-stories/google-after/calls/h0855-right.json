@@ -1,0 +1,171 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0855-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T14:34:59+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hemlata Solanki?",
+   "latency_ms": 5.186,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Hemlata Solanki.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Hemlata, I'm calling from Sunrise Finance about your loan payment of 5100 rupees which was due on December 11th. When would you be able to make this payment?",
+   "latency_ms": 3424.11,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "customer_name": "Hemlata Solanki",
+      "lender": "Sunrise Finance",
+      "amount_due": 5100,
+      "due_date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The most I can manage is forty hundred rupees. I will pay that on 20 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You can pay 4000 rupees on February 20th, is that right?",
+   "latency_ms": 1676.893,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 4000 rupees on February 20th.",
+   "latency_ms": 2863.619,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-20",
+      "amount": 4000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "amount": 4000,
+      "date": "2027-02-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I have noted that down.",
+   "latency_ms": 5089.763,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-20",
+      "amount": 4000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "amount": 4000,
+      "date": "2027-02-20",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, it is all saved.",
+   "latency_ms": 4897.61,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4000,
+      "date": "2027-02-20"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "amount": 4000,
+      "date": "2027-02-20",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and have a great day!",
+   "latency_ms": 3514.435,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 4000 on 2027-02-20"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 4000 on 2027-02-20"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

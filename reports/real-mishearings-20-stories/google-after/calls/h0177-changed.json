@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0177-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T14:09:05+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anto Puthur?",
+   "latency_ms": 15.443,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Anto Puthur here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Anto, I'm calling about your pending loan payment of 14,800 rupees which was due on December 7th.",
+   "latency_ms": 2313.957,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "customer_name": "Anto Puthur",
+      "lender": "Sunrise Finance",
+      "amount_due": 14800,
+      "due_date": "2026-12-07"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I will clear the dues on March eighteenth. I will pay the full \u20b914,800.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I will clear the news on March 15th. I will pay the full \u20b914,800."
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay the full 14,800 rupees on March 15th, is that right?",
+   "latency_ms": 1182.118,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said March eighteenth.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay the full 14,800 rupees on March 18th, is that right?",
+   "latency_ms": 1134.731,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 14,800 rupees on March 18th.",
+   "latency_ms": 2456.182,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-18",
+      "amount": 14800
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "amount": 14800,
+      "date": "2027-03-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have already saved your promise to pay 14,800 rupees on March 18th.",
+   "latency_ms": 2087.21,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-18",
+      "amount": 14800
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "amount": 14800,
+      "date": "2027-03-18",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, I've confirmed that your promise to pay 14,800 rupees on March 18th is successfully recorded.",
+   "latency_ms": 2573.13,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 14800,
+      "date": "2027-03-18"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "amount": 14800,
+      "date": "2027-03-18",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Anto, and have a great day!",
+   "latency_ms": 2112.889,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 14800 on 2027-03-18"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 14800 on 2027-03-18"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

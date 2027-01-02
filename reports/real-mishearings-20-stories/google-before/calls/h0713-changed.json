@@ -1,0 +1,161 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0713-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T14:04:13+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Madhuri Apte?",
+   "latency_ms": 15.744,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Madhuri Apte here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Madhuri, I'm calling about your loan payment of 29100 rupees which was due on December 20th.",
+   "latency_ms": 1707.606,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "customer_name": "Madhuri Apte",
+      "lender": "Sunrise Finance",
+      "amount_due": 29100,
+      "due_date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The transfer will reach you on the twenty-third of January. It will be \u20b97,400.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "The transfer will reach you on the 20th of January. It will be \u20b97,400."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted your promise to pay 7,400 rupees on January 20th, 2027.",
+   "latency_ms": 2077.367,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-01-20"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said the twenty-third of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've updated your promise to pay 7,400 rupees on January 23rd, 2027.",
+   "latency_ms": 2050.124,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-23",
+      "amount": 7400
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've recorded that you will pay 7,400 rupees on January 23rd, 2027.",
+   "latency_ms": 2072.84,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-01-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-23",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Madhuri. Have a great day!",
+   "latency_ms": 2152.481,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-01-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-23",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

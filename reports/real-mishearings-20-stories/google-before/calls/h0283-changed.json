@@ -1,0 +1,207 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0283-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T14:02:39+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Girish Hegde?",
+   "latency_ms": 2.806,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Girish Hegde.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Girish, I'm calling about your pending payment of \u20b99,800 to Sunrise Finance, which was due on December 2nd.",
+   "latency_ms": 2743.007,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-27116",
+      "customer_name": "Girish Hegde",
+      "lender": "Sunrise Finance",
+      "amount_due": 9800,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I finish work at four ten in the afternoon. Please call me back tomorrow at that time.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I finish work at 4pm in the afternoon. Please call me back tomorrow at that time."
+  },
+  {
+   "speaker": "bot",
+   "text": "I'll call you back tomorrow at 4 PM then.",
+   "latency_ms": 3067.041,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "16:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said four ten in the afternoon.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a call back for tomorrow at 4:10 PM.",
+   "latency_ms": 2610.034,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "16:10"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for tomorrow at 4:10 PM.",
+   "latency_ms": 2476.381,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "16:10",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'll call you back tomorrow at 4:10 PM.",
+   "latency_ms": 2504.417,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "16:10"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled the callback for tomorrow at 4:10 PM.",
+   "latency_ms": 2249.793,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "16:10"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, have a great day!",
+   "latency_ms": 2439.981,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Callback scheduled for tomorrow at 4:10 PM"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Callback scheduled for tomorrow at 4:10 PM"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

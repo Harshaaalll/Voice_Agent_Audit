@@ -1,0 +1,88 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0706-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T14:02:15+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Jasleen Sodhi?",
+   "latency_ms": 16.165,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Jasleen Sodhi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your loan of 6,100 rupees was due on December 1st, so when can you make the payment?",
+   "latency_ms": 2457.277,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "customer_name": "Jasleen Sodhi",
+      "lender": "Sunrise Finance",
+      "amount_due": 6100,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I agree to pay forty hundred as the instalment. I will pay on 13 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay four thousand rupees on February 13th.",
+   "latency_ms": 2221.904,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-13",
+      "amount": 4000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4000,
+      "date": "2027-02-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, have a great day!",
+   "latency_ms": 1405.006,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

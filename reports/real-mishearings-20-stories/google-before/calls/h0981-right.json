@@ -1,0 +1,206 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0981-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T14:28:47+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Oviya Selvam?",
+   "latency_ms": 15.643,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Oviya Selvam.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have a payment of 24,300 rupees that was due on December 1st, so when can you make that payment?",
+   "latency_ms": 3003.222,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22508",
+      "customer_name": "Oviya Selvam",
+      "lender": "Sunrise Finance",
+      "amount_due": 24300,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The payment will be made by five fifty in the evening. Please call me back tomorrow at that time to check.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled a callback for tomorrow at 5:50 PM.",
+   "latency_ms": 2271.16,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "17:50"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that promise for 24,300 rupees tomorrow and scheduled our call for 5:50 PM.",
+   "latency_ms": 4017.55,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 24300,
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22508",
+      "amount": 24300,
+      "date": "2026-12-29"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled the callback for tomorrow at 5:50 PM.",
+   "latency_ms": 3205.044,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have saved your promise to pay and scheduled our callback for tomorrow at 5:50 PM.",
+   "latency_ms": 2661.294,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-29",
+      "amount": 24300
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22508",
+      "amount": 24300,
+      "date": "2026-12-29",
+      "already_saved": true
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "17:50",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "17:50"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, have a great day.",
+   "latency_ms": 4835.936,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded and callback scheduled"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded and callback scheduled"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

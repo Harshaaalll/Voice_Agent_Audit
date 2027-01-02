@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0340-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T13:44:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Farzana Momin?",
+   "latency_ms": 3.388,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Farzana Momin.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of 19,600 Rupees was due on December 11th, Farzana.",
+   "latency_ms": 2202.197,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23511",
+      "customer_name": "Farzana Momin",
+      "lender": "Sunrise Finance",
+      "amount_due": 19600,
+      "due_date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "You will have the money on March twenty-sixth. It will be \u20b92,800.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "You will have the money on March 25 It will be \u20b92,800."
+  },
+  {
+   "speaker": "bot",
+   "text": "So that is 2,800 Rupees on March 25th, 2027\u2014is that right?",
+   "latency_ms": 1114.375,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said March twenty-sixth.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that is 2,800 Rupees on March 26th, 2027\u2014is that right?",
+   "latency_ms": 1191.493,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your promise to pay 2,800 Rupees on March 26th, 2027.",
+   "latency_ms": 2335.986,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-26",
+      "amount": 2800
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23511",
+      "amount": 2800,
+      "date": "2027-03-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 2,800 Rupees on March 26th, 2027.",
+   "latency_ms": 2423.12,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-26",
+      "amount": 2800
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23511",
+      "amount": 2800,
+      "date": "2027-03-26",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "It has been saved.",
+   "latency_ms": 2297.879,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-26",
+      "amount": 2800
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23511",
+      "amount": 2800,
+      "date": "2027-03-26",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Farzana, and thank you for your time.",
+   "latency_ms": 2337.366,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 2800 on 2027-03-26"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 2800 on 2027-03-26"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

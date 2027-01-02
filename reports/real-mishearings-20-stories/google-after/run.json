@@ -1,0 +1,13 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "started_at": "2027-01-01T14:34:02+05:30",
+ "settings": {
+  "address": "http://127.0.0.1:8092",
+  "timeout": 120.0,
+  "model": "gemini:gemini-3.5-flash-lite",
+  "bot_settings": "8e9bd617cf95241b",
+  "scenarios": "8c2b756c4294f959",
+  "caller": "readback-caller-v2 readback-v2 f2261e448ae3eb5f"
+ }
+}

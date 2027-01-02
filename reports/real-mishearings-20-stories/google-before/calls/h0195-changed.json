@@ -1,0 +1,215 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0195-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T13:58:43+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Ishita Sarkar?",
+   "latency_ms": 16.292,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Ishita Sarkar.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Ishita, I'm calling about your overdue payment of 11300 Rupees to Sunrise Finance, which was due on December 6th. When can you make this payment?",
+   "latency_ms": 2551.663,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28105",
+      "customer_name": "Ishita Sarkar",
+      "lender": "Sunrise Finance",
+      "amount_due": 11300,
+      "due_date": "2026-12-06"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I agree to pay sixty hundred as the instalment. I will pay on 21 January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I agree to pay $6,600 as the installment. I will pay on 21 January."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted down your promise to pay 6600 Rupees on January 21st.",
+   "latency_ms": 2534.485,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-21",
+      "amount": 6600
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28105",
+      "amount": 6600,
+      "date": "2027-01-21"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said sixty hundred.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've updated your promise to pay 6000 Rupees on January 21st.",
+   "latency_ms": 2519.04,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-21",
+      "amount": 6000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28105",
+      "amount": 6000,
+      "date": "2027-01-21"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 6000 Rupees on January 21st, 2027.",
+   "latency_ms": 2407.17,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-21",
+      "amount": 6000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28105",
+      "amount": 6000,
+      "date": "2027-01-21",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have successfully saved your promise to pay 6000 Rupees on January 21st.",
+   "latency_ms": 2514.753,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 6000,
+      "date": "2027-01-21"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28105",
+      "amount": 6000,
+      "date": "2027-01-21",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, I've confirmed that your promise to pay 6000 Rupees on January 21st, 2027 is saved in our system.",
+   "latency_ms": 3536.301,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 6000,
+      "date": "2027-01-21"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28105",
+      "amount": 6000,
+      "date": "2027-01-21",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 2819.721,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 6000 on 2027-01-21"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 6000 on 2027-01-21"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

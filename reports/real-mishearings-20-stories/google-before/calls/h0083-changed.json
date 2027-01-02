@@ -1,0 +1,132 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0083-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T14:15:54+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Raghav Bhosle?",
+   "latency_ms": 16.196,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Raghav Bhosle here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Raghav, I'm calling from Sunrise Finance regarding your pending payment of 21,800 rupees which was due on December 13th. When would you be able to clear this?",
+   "latency_ms": 1987.288,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "customer_name": "Raghav Bhosle",
+      "lender": "Sunrise Finance",
+      "amount_due": 21800,
+      "due_date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Please write down that I will pay fifteen thousand rupees. The day is 14 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Please write down that I will pay the $10,000 rupees. The day is 14 February."
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted down your promise to pay 10,000 rupees on February 14th.",
+   "latency_ms": 2181.359,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 10000,
+      "date": "2027-02-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 10000,
+      "date": "2027-02-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said fifteen thousand rupees.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've updated your promise to pay 15,000 rupees on February 14th.",
+   "latency_ms": 2009.475,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-14",
+      "amount": 15000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Raghav, your promise to pay 15,000 rupees on February 14th is recorded. Have a great day!",
+   "latency_ms": 2136.707,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 15000,
+      "date": "2027-02-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

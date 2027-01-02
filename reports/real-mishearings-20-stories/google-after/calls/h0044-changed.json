@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0044-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T13:48:45+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Urmila Ghatge?",
+   "latency_ms": 15.855,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Urmila Ghatge here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Urmila, I'm calling about your loan from Sunrise Finance, which has a payment of 16,100 rupees due on December 9th.",
+   "latency_ms": 8263.259,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "customer_name": "Urmila Ghatge",
+      "lender": "Sunrise Finance",
+      "amount_due": 16100,
+      "due_date": "2026-12-09"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I have already sent ninety hundred rupees from my bank. It reaches you on 5 January, so please note that day as my promise.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I have already sent 900 rupees from my bank. It reaches you on 5 January, so please note that day as my promise."
+  },
+  {
+   "speaker": "bot",
+   "text": "Just to confirm, you'll be paying 900 rupees on January 5th, is that right?",
+   "latency_ms": 1204.499,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said ninety hundred rupees.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's 9,000 rupees on January 5th, is that right?",
+   "latency_ms": 1429.707,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Great, I have noted your promise to pay 9,000 rupees on January 5th.",
+   "latency_ms": 2383.677,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 9000,
+      "date": "2027-01-05"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 9,000 rupees on January 5th.",
+   "latency_ms": 2314.838,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-05",
+      "amount": 9000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, I have recorded your promise.",
+   "latency_ms": 2361.066,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-05",
+      "amount": 9000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21143",
+      "amount": 9000,
+      "date": "2027-01-05",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, goodbye!",
+   "latency_ms": 2161.151,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay 9000 on 2027-01-05 recorded"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay 9000 on 2027-01-05 recorded"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

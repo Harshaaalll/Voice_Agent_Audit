@@ -1,0 +1,171 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0782-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T14:10:01+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Darius Contractor?",
+   "latency_ms": 14.447,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Darius speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Darius, your payment of 9000 Rupees for your Sunrise Finance loan was due on December 3rd, so could you let me know when you'll be able to clear that?",
+   "latency_ms": 2473.826,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "customer_name": "Darius Contractor",
+      "lender": "Sunrise Finance",
+      "amount_due": 9000,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Please put me down for March thirteenth. I will pay \u20b93,600 that day.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You'll pay 3600 Rupees on 2027-03-13\u2014is that right?",
+   "latency_ms": 1154.194,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 3,600 Rupees on March 13th, 2027.",
+   "latency_ms": 2361.937,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-13",
+      "amount": 3600
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "amount": 3600,
+      "date": "2027-03-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that down for you.",
+   "latency_ms": 2320.838,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3600,
+      "date": "2027-03-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "amount": 3600,
+      "date": "2027-03-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "It is saved.",
+   "latency_ms": 2643.018,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3600,
+      "date": "2027-03-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "amount": 3600,
+      "date": "2027-03-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for your time, goodbye!",
+   "latency_ms": 2503.018,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 3600 on 2027-03-13"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 3600 on 2027-03-13"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0177-right",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2027-01-01T15:17:18+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anto Puthur?",
+   "latency_ms": 24.903,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Anto Puthur here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  }
+ ]
+}

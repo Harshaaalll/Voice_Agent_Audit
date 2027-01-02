@@ -1,0 +1,88 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0233-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-02T13:57:38+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Nargis Lakdawala?",
+   "latency_ms": 16.723,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Nargis Lakdawala.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your loan payment of 130,400 rupees which was due on December 18th. When can you make this payment?",
+   "latency_ms": 3878.068,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28383",
+      "customer_name": "Nargis Lakdawala",
+      "lender": "Sunrise Finance",
+      "amount_due": 130400,
+      "due_date": "2026-12-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My payment will be eighty thousand four hundred and fifty rupees. I will make it on 30 January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "That is 80,450 rupees on January 30th, is that right?",
+   "latency_ms": 1125.006,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 80,450 rupees on January 30, 2027. Thank you, Nargis, and have a good day!",
+   "latency_ms": 2673.864,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-30",
+      "amount": 80450
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28383",
+      "amount": 80450,
+      "date": "2027-01-30"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

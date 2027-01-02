@@ -1,0 +1,132 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0265-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T14:03:39+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Sheetal Nambiar?",
+   "latency_ms": 14.733,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Sheetal Nambiar here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Sheetal, I'm calling about your overdue payment of 11,700 rupees for your Sunrise Finance loan, which was due on December 14th.",
+   "latency_ms": 2538.318,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22080",
+      "customer_name": "Sheetal Nambiar",
+      "lender": "Sunrise Finance",
+      "amount_due": 11700,
+      "due_date": "2026-12-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I have already sent seventy hundred rupees from my bank. It reaches you on 3 February, so please note that day as my promise.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 7,000 rupees on February 3rd.",
+   "latency_ms": 2412.755,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-03",
+      "amount": 7000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22080",
+      "amount": 7000,
+      "date": "2027-02-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have successfully recorded your promise of 7,000 rupees for February 3rd.",
+   "latency_ms": 3191.891,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-03",
+      "amount": 7000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22080",
+      "amount": 7000,
+      "date": "2027-02-03",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Sheetal, have a great day!",
+   "latency_ms": 1773.715,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7000,
+      "date": "2027-02-03"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22080",
+      "amount": 7000,
+      "date": "2027-02-03",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

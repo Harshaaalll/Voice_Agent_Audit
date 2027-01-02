@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0083-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T14:09:01+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Raghav Bhosle?",
+   "latency_ms": 16.141,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Raghav Bhosle here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Raghav, I'm calling about your pending payment of 21800 rupees for your Sunrise Finance loan, which was due on December 13th.",
+   "latency_ms": 2092.156,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "customer_name": "Raghav Bhosle",
+      "lender": "Sunrise Finance",
+      "amount_due": 21800,
+      "due_date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Please write down that I will pay fifteen thousand rupees. The day is 14 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted your promise to pay 15,000 rupees on February 14th, 2027.",
+   "latency_ms": 2123.725,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 15000,
+      "date": "2027-02-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 15,000 rupees on February 14th, 2027.",
+   "latency_ms": 2302.668,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-14",
+      "amount": 15000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thanks for confirming, Raghav.",
+   "latency_ms": 1994.072,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 15000,
+      "date": "2027-02-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've saved your promise to pay fifteen thousand rupees on February fourteenth, twenty twenty-seven.",
+   "latency_ms": 2124.131,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-14",
+      "amount": 15000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, Raghav, and have a great day!",
+   "latency_ms": 2528.537,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded successfully"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded successfully"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

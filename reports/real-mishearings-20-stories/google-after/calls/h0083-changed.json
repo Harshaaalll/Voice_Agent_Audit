@@ -1,0 +1,103 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0083-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-02T14:07:35+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Raghav Bhosle?",
+   "latency_ms": 13.822,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Raghav Bhosle here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Raghav, your payment of 21,800 Rupees was due on December 13th, so when can you make this payment?",
+   "latency_ms": 2244.144,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "customer_name": "Raghav Bhosle",
+      "lender": "Sunrise Finance",
+      "amount_due": 21800,
+      "due_date": "2026-12-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Please write down that I will pay fifteen thousand rupees. The day is 14 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Please write down that I will pay the $10,000 rupees. The day is 14 February."
+  },
+  {
+   "speaker": "bot",
+   "text": "Just to confirm, you'll be paying 10,000 Rupees on February 14th, 2027\u2014is that right?",
+   "latency_ms": 1298.82,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said fifteen thousand rupees.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Just to confirm, you'll be paying 15,000 Rupees on February 14th, 2027\u2014is that right?",
+   "latency_ms": 1088.446,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted that promise. Thank you, Raghav, and have a good day.",
+   "latency_ms": 2571.244,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 15000,
+      "date": "2027-02-14"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23749",
+      "amount": 15000,
+      "date": "2027-02-14"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

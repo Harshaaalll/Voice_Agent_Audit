@@ -1,0 +1,117 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0177-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-02T14:14:53+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anto Puthur?",
+   "latency_ms": 15.007,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Anto Puthur here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Puthur, you have a payment of 14,800 rupees overdue since December 7th, and I'm calling to check when you'll be able to clear it.",
+   "latency_ms": 9578.147,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "customer_name": "Anto Puthur",
+      "lender": "Sunrise Finance",
+      "amount_due": 14800,
+      "due_date": "2026-12-07"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I will clear the dues on March eighteenth. I will pay the full \u20b914,800.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Just to confirm, you will pay the full amount of 14,800 rupees on March 18th, 2027\u2014is that right?",
+   "latency_ms": 4802.766,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 14,800 rupees on March 18th, 2027.",
+   "latency_ms": 8343.372,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 14800,
+      "date": "2027-03-18"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "amount": 14800,
+      "date": "2027-03-18"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for confirming, and have a great day.",
+   "latency_ms": 5741.724,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 14800,
+      "date": "2027-03-18"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "amount": 14800,
+      "date": "2027-03-18",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

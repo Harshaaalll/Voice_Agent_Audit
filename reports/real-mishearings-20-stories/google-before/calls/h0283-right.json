@@ -1,0 +1,100 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0283-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T14:13:08+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Girish Hegde?",
+   "latency_ms": 16.287,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Girish Hegde.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have a payment of 9,800 rupees that was due on December 2nd for your loan with Sunrise Finance, so when can you make this payment?",
+   "latency_ms": 2145.409,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-27116",
+      "customer_name": "Girish Hegde",
+      "lender": "Sunrise Finance",
+      "amount_due": 9800,
+      "due_date": "2026-12-02"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I finish work at four ten in the afternoon. Please call me back tomorrow at that time.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've scheduled a call for you tomorrow at 4:10 PM.",
+   "latency_ms": 2514.148,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "16:10",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:10"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled the callback for tomorrow at 4:10 PM. Have a great day!",
+   "latency_ms": 2129.851,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "16:10",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "16:10"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

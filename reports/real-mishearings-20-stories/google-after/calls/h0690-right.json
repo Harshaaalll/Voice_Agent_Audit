@@ -1,0 +1,88 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0690-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-02T14:11:50+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Yamini Vemula?",
+   "latency_ms": 17.92,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Yamini Vemula here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yamini, your payment of 43,200 Rupees was due on December 12th. When can we expect this payment?",
+   "latency_ms": 2219.415,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "customer_name": "Yamini Vemula",
+      "lender": "Sunrise Finance",
+      "amount_due": 43200,
+      "due_date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My salary comes on February twenty-sixth, so I will pay then. I will pay \u20b97,400.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's 7,400 Rupees on February 26th, 2027\u2014is that right?",
+   "latency_ms": 1146.507,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 7,400 Rupees on February 26th, 2027. Thank you, Yamini, and have a good day!",
+   "latency_ms": 2352.525,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "amount": 7400,
+      "date": "2027-02-26"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

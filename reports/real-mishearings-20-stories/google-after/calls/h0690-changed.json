@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0690-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T14:01:39+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Yamini Vemula?",
+   "latency_ms": 4.132,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Yamini Vemula here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your loan with Sunrise Finance, where a payment of forty-three thousand two hundred rupees was due on December twelfth.",
+   "latency_ms": 6625.995,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "customer_name": "Yamini Vemula",
+      "lender": "Sunrise Finance",
+      "amount_due": 43200,
+      "due_date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My salary comes on February twenty-sixth, so I will pay then. I will pay \u20b97,400.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "My salary comes on February 20th, so I will pay them. I will pay \u20b97,400."
+  },
+  {
+   "speaker": "bot",
+   "text": "You will pay seven thousand four hundred rupees on February twentieth, is that right?",
+   "latency_ms": 1291.865,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said February twenty-sixth.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You will pay seven thousand four hundred rupees on February twenty-sixth, is that right?",
+   "latency_ms": 1433.239,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that promise for February twenty-sixth.",
+   "latency_ms": 8636.094,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "amount": 7400,
+      "date": "2027-02-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've saved your promise to pay seven thousand four hundred rupees on February twenty-sixth.",
+   "latency_ms": 6790.005,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "amount": 7400,
+      "date": "2027-02-26",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay seventy-four hundred rupees on February twenty-sixth.",
+   "latency_ms": 6670.598,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "amount": 7400,
+      "date": "2027-02-26",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 12095.403,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 7400 on 2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 7400 on 2027-02-26"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -47,6 +47,10 @@ The rule is now on by default, and the bot no longer saves the same promise twic
 program wrote down what it heard. With clear sound [895 of 1,008 were right and 17 came out as another, real-looking value](reports/hearing-1008-sentences/README.md);
 with phone-like sound 817 and 51. The rest could not be read. The weak word is "lakh": 16 of 80. Computer voices only, so this says nothing about real calls.
 
+**Does checking first help with those real mistakes?** 20 of them were played to the bot, without and with the new rule. With Gemini 3.5 Flash-Lite
+[the wrong detail was still saved at the end in 1 of 20 calls before and 0 of 20 after](reports/real-mishearings-20-stories/README.md), which can be chance: the
+scripted customer always objects. But 13 of 20 mistakes were now caught before anything was saved, before the rule none. The rule does not cover call-back times.
+
 ## How it works
 
 ```mermaid

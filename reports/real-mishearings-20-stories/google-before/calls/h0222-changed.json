@@ -1,0 +1,138 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0222-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T14:00:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Nilesh Vora?",
+   "latency_ms": 14.706,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Nilesh Vora here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have a payment of 42900 rupees due on December 20th for your Sunrise Finance loan, so when can we expect payment?",
+   "latency_ms": 2590.923,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23713",
+      "customer_name": "Nilesh Vora",
+      "lender": "Sunrise Finance",
+      "amount_due": 42900,
+      "due_date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The payment will be made by five to twelve in the morning. Please call me back tomorrow at that time to check.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "The payments will be made by 5-12 in the morning. Please call me back tomorrow at that time to check."
+  },
+  {
+   "speaker": "bot",
+   "text": "Could you please give me a valid payment date since December 5th has already passed?",
+   "latency_ms": 2535.737,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2026-12-05",
+      "amount": 42900
+     },
+     "result": {
+      "ok": false,
+      "error": "date is in the past"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "date": "2026-12-29",
+      "time": "05:00"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "05:00"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 42,900 rupees tomorrow.",
+   "latency_ms": 2637.383,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 42900,
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23713",
+      "amount": 42900,
+      "date": "2026-12-29"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and thank you for speaking with Sunrise Finance.",
+   "latency_ms": 2334.437,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for tomorrow"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for tomorrow"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

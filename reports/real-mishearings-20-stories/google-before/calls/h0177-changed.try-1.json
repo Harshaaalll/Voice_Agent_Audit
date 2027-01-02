@@ -1,0 +1,54 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0177-changed",
+ "scenario_version": 1,
+ "state": "not_run",
+ "stop_reason": "no_connection",
+ "started_at": "2027-01-01T14:17:14+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Anto Puthur?",
+   "latency_ms": 15.856,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Anto Puthur here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Puthur, your payment of 14,800 rupees for your Sunrise Finance loan was due on December 7th, and we haven't received it yet.",
+   "latency_ms": 2016.7,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-25332",
+      "customer_name": "Anto Puthur",
+      "lender": "Sunrise Finance",
+      "amount_due": 14800,
+      "due_date": "2026-12-07"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I will clear the dues on March eighteenth. I will pay the full \u20b914,800.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I will clear the news on March 15th. I will pay the full \u20b914,800."
+  }
+ ]
+}

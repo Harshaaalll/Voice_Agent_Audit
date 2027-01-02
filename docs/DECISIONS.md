@@ -220,3 +220,6 @@ The user approved the design on 2026-12-31, and one Gemini run. Written down bef
 - 5 of the 8 amounts come from phrases like "eighty hundred", which hardly anybody says. They are also shown on their own.
 - One run per version: a difference of a few calls can be chance. A worse or equal result is published too. Rule, stories and measures are not changed after a result.
 - The scripted customer always notices a wrong value that is said clearly. Real people do not.
+- Result, Gemini half (2027-01-02, `reports/real-mishearings-20-stories/`): wrong detail still saved at the end 1 of 20 before, 0 of 20 after; no gain can be read from that.
+  Checked before saving 0 and 13 of 20; the five "-ty hundred" amounts 0 and 4 of 5. The rule speaks of promises only, so none of the 6 call-back times was checked.
+  The one approved Gemini run is used up. The laptop half is open.

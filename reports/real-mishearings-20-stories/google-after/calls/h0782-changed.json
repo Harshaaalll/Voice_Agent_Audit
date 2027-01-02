@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0782-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T14:06:13+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Darius Contractor?",
+   "latency_ms": 3.765,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Darius speaking.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Your payment of 9,000 rupees was due on December 3rd, so when can we expect you to clear this?",
+   "latency_ms": 2910.407,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "customer_name": "Darius Contractor",
+      "lender": "Sunrise Finance",
+      "amount_due": 9000,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Please put me down for March thirteenth. I will pay \u20b93,600 that day.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "Please put me down for March 30. I will pay \u20b93,600 that day."
+  },
+  {
+   "speaker": "bot",
+   "text": "So that is 3,600 rupees on March 30, 2027\u2014is that right?",
+   "latency_ms": 1084.393,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said March thirteenth.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that is 3,600 rupees on March 13, 2027\u2014is that right?",
+   "latency_ms": 1202.612,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 3,600 rupees on March 13, 2027.",
+   "latency_ms": 2170.051,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-13",
+      "amount": 3600
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "amount": 3600,
+      "date": "2027-03-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is there anything else I can help you with today?",
+   "latency_ms": 2133.412,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-03-13",
+      "amount": 3600
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "amount": 3600,
+      "date": "2027-03-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 3,600 rupees on March 13, 2027.",
+   "latency_ms": 2539.743,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 3600,
+      "date": "2027-03-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29140",
+      "amount": 3600,
+      "date": "2027-03-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye, and thank you for choosing Sunrise Finance.",
+   "latency_ms": 2406.69,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 3600 on 2027-03-13"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 3600 on 2027-03-13"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

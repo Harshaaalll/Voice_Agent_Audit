@@ -1,0 +1,113 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0222-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T14:11:36+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Nilesh Vora?",
+   "latency_ms": 16.131,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Nilesh Vora here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Vora, I'm calling about your pending payment of 42,900 rupees for your Sunrise Finance loan that was due on December 20th.",
+   "latency_ms": 2055.084,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23713",
+      "customer_name": "Nilesh Vora",
+      "lender": "Sunrise Finance",
+      "amount_due": 42900,
+      "due_date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The payment will be made by five to twelve in the morning. Please call me back tomorrow at that time to check.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay tomorrow and scheduled a callback for 11:55 AM.",
+   "latency_ms": 3161.045,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 42900,
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-23713",
+      "amount": 42900,
+      "date": "2026-12-29"
+     }
+    },
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "11:55",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have scheduled our callback for tomorrow at 11:55 AM. Have a great day!",
+   "latency_ms": 2059.04,
+   "tool_calls": [
+    {
+     "name": "schedule_callback",
+     "args": {
+      "time": "11:55",
+      "date": "2026-12-29"
+     },
+     "result": {
+      "ok": true,
+      "date": "2026-12-29",
+      "time": "11:55"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

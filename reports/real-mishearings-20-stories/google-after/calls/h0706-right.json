@@ -1,0 +1,88 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0706-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-02T13:49:47+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Jasleen Sodhi?",
+   "latency_ms": 15.96,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Jasleen Sodhi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You have an overdue payment of 6,100 rupees for your Sunrise Finance loan that was due on December 1st. When will you be able to make this payment?",
+   "latency_ms": 2272.418,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "customer_name": "Jasleen Sodhi",
+      "lender": "Sunrise Finance",
+      "amount_due": 6100,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I agree to pay forty hundred as the instalment. I will pay on 13 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "You will pay 4,000 rupees on 13 February, is that right?",
+   "latency_ms": 1077.942,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 4,000 rupees on 13 February 2027. Thank you, and have a good day!",
+   "latency_ms": 2347.427,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4000,
+      "date": "2027-02-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4000,
+      "date": "2027-02-13"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

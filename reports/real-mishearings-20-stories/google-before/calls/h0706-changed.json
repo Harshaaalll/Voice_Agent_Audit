@@ -1,0 +1,215 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0706-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T13:59:44+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Jasleen Sodhi?",
+   "latency_ms": 15.956,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Jasleen Sodhi.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hi Jasleen, I'm calling regarding your payment of \u20b96,100 for your Sunrise Finance loan that was due on December 1st. When would you be able to make this payment?",
+   "latency_ms": 2571.795,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "customer_name": "Jasleen Sodhi",
+      "lender": "Sunrise Finance",
+      "amount_due": 6100,
+      "due_date": "2026-12-01"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "I agree to pay forty hundred as the instalment. I will pay on 13 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "I agree to be $4,100 at least. I will pay on 13 February."
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your promise to pay \u20b94,100 on February 13th, 2027.",
+   "latency_ms": 2459.226,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4100,
+      "date": "2027-02-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4100,
+      "date": "2027-02-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said forty hundred.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've updated that to \u20b94,000 by February 13th, 2027.",
+   "latency_ms": 2539.026,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4000,
+      "date": "2027-02-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4000,
+      "date": "2027-02-13"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Jasleen.",
+   "latency_ms": 2563.338,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-13",
+      "amount": 4000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4000,
+      "date": "2027-02-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, your promise to pay 4,000 rupees on February 13th, 2027, is saved.",
+   "latency_ms": 2494.6,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-13",
+      "amount": 4000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4000,
+      "date": "2027-02-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Is there anything else I can help you with today?",
+   "latency_ms": 2718.263,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4000,
+      "date": "2027-02-13"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-29914",
+      "amount": 4000,
+      "date": "2027-02-13",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 2730.123,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise to pay recorded for 4000 on 2027-02-13"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise to pay recorded for 4000 on 2027-02-13"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

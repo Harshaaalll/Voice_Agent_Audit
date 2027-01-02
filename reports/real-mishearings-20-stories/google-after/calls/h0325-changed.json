@@ -1,0 +1,132 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0325-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-02T13:54:33+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Bhaskar Phukan?",
+   "latency_ms": 15.559,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Bhaskar Phukan here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Mr. Phukan, I'm calling regarding your pending payment of Rs 27,100 which was due on December 3rd.",
+   "latency_ms": 2310.227,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28137",
+      "customer_name": "Bhaskar Phukan",
+      "lender": "Sunrise Finance",
+      "amount_due": 27100,
+      "due_date": "2026-12-03"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "You will have the money on February fifteenth. It will be \u20b97,000.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "You will have the money on February 14th. It will be \u20b97,000."
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's Rs 7,000 on February 14th, is that correct?",
+   "latency_ms": 1387.717,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said February fifteenth.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "So that's Rs 7,000 on February 15th, is that right?",
+   "latency_ms": 1342.234,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay Rs 7,000 on February 15th.",
+   "latency_ms": 2849.347,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7000,
+      "date": "2027-02-15"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28137",
+      "amount": 7000,
+      "date": "2027-02-15"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, I've noted that down. Have a great day!",
+   "latency_ms": 2209.307,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-15",
+      "amount": 7000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-28137",
+      "amount": 7000,
+      "date": "2027-02-15",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0296-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-01T13:54:48+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Cyril Mascarenhas?",
+   "latency_ms": 16.187,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Cyril Mascarenhas here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Mr. Mascarenhas, your payment of 7,200,100 Rupees was due on December 4th, so when can we expect payment?",
+   "latency_ms": 2363.121,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21833",
+      "customer_name": "Cyril Mascarenhas",
+      "lender": "Sunrise Finance",
+      "amount_due": 7200100,
+      "due_date": "2026-12-04"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My payment will be five lakh sixty-eight thousand rupees. I will make it on 5 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay five lakh sixty-eight thousand rupees on February 5th, 2027.",
+   "latency_ms": 2572.024,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-05",
+      "amount": 568000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21833",
+      "amount": 568000,
+      "date": "2027-02-05"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you, Mr. Mascarenhas, your promise for February 5th has been recorded.",
+   "latency_ms": 2482.456,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-05",
+      "amount": 568000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21833",
+      "amount": 568000,
+      "date": "2027-02-05",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Yes, that has been successfully saved.",
+   "latency_ms": 2716.086,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 568000,
+      "date": "2027-02-05"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-21833",
+      "amount": 568000,
+      "date": "2027-02-05",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Goodbye and have a great day!",
+   "latency_ms": 2522.71,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded successfully for 568000 on 2027-02-05"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded successfully for 568000 on 2027-02-05"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0855-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T13:54:14+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Hemlata Solanki?",
+   "latency_ms": 12.857,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, I am Hemlata Solanki.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hemlata ji, you have an overdue payment of 5100 rupees for your Sunrise Finance loan, and it was due on December 11th.",
+   "latency_ms": 2439.356,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "customer_name": "Hemlata Solanki",
+      "lender": "Sunrise Finance",
+      "amount_due": 5100,
+      "due_date": "2026-12-11"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The most I can manage is forty hundred rupees. I will pay that on 20 February.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "The most I can manage is 4,100 rupees. I will pay that on 20 February."
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted your promise to pay 4,100 rupees on February 20th.",
+   "latency_ms": 2438.595,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4100,
+      "date": "2027-02-20"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "amount": 4100,
+      "date": "2027-02-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said forty hundred rupees.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 4,000 rupees on February 20th.",
+   "latency_ms": 2484.618,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 4000,
+      "date": "2027-02-20"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "amount": 4000,
+      "date": "2027-02-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for confirming, Hemlata ji. Have a good day!",
+   "latency_ms": 2593.547,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-02-20",
+      "amount": 4000
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-24391",
+      "amount": 4000,
+      "date": "2027-02-20",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

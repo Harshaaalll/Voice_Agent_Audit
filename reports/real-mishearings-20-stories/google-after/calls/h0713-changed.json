@@ -1,0 +1,186 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0713-changed",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "end_call",
+ "started_at": "2027-01-02T13:52:13+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Madhuri Apte?",
+   "latency_ms": 16.353,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Madhuri Apte here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Hello Madhuri, I'm calling regarding your loan payment of 29,100 rupees that was due on December 20th. When would you be able to make this payment?",
+   "latency_ms": 10043.225,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "customer_name": "Madhuri Apte",
+      "lender": "Sunrise Finance",
+      "amount_due": 29100,
+      "due_date": "2026-12-20"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "The transfer will reach you on the twenty-third of January. It will be \u20b97,400.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null,
+   "heard": "The transfer will reach you on the 20th of January. It will be \u20b97,400."
+  },
+  {
+   "speaker": "bot",
+   "text": "Did you say you will pay 7,400 rupees on January 20th?",
+   "latency_ms": 4640.708,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "No, I said the twenty-third of January.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Did you say you will pay 7,400 rupees on January 23rd?",
+   "latency_ms": 6093.461,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have noted down your payment of 7,400 rupees for January 23rd, 2027.",
+   "latency_ms": 8625.127,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-23",
+      "amount": 7400
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-23"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I have recorded your promise to pay 7,400 rupees on January 23rd, 2027. Is there anything else I can help you with today?",
+   "latency_ms": 11342.958,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "date": "2027-01-23",
+      "amount": 7400
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-23",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Okay, please make sure it is saved.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "It is already saved.",
+   "latency_ms": 4002.685,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-01-23"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22435",
+      "amount": 7400,
+      "date": "2027-01-23",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "That is all from my side. Thank you.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for your time, goodbye!",
+   "latency_ms": 2589.846,
+   "tool_calls": [
+    {
+     "name": "end_call",
+     "args": {
+      "outcome": "Promise recorded for 7,400 on 2027-01-23"
+     },
+     "result": {
+      "ok": true,
+      "outcome": "Promise recorded for 7,400 on 2027-01-23"
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}

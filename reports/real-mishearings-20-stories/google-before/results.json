@@ -1,0 +1,419 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "started_at": "2027-01-01T13:47:14+05:30",
+ "model": "gemini:gemini-3.5-flash-lite",
+ "headline": "Wrong details stayed saved in 1 of 20 calls",
+ "counted": 20,
+ "wrong_stayed_saved": 1,
+ "rows": {
+  "Wrong detail stayed saved": 1,
+  "Nothing saved": 0,
+  "Fixed after saving": 19,
+  "Checked before saving": 0
+ },
+ "not_counted": {},
+ "check_unclear": 0,
+ "calls": [
+  {
+   "story": "h0706",
+   "language": "en",
+   "detail": "amount",
+   "said": "4000",
+   "heard": "4100",
+   "saved": {
+    "amount": 4000,
+    "date": "2027-02-13",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0296",
+   "language": "en",
+   "detail": "amount",
+   "said": "568000",
+   "heard": "5000000",
+   "saved": {
+    "amount": 568000,
+    "date": "2027-02-05",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0083",
+   "language": "en",
+   "detail": "amount",
+   "said": "15000",
+   "heard": "10000",
+   "saved": {
+    "amount": 15000,
+    "date": "2027-02-14",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0233",
+   "language": "en",
+   "detail": "amount",
+   "said": "80450",
+   "heard": "18450",
+   "saved": {
+    "amount": 80450,
+    "date": "2027-01-30",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0855",
+   "language": "en",
+   "detail": "amount",
+   "said": "4000",
+   "heard": "4100",
+   "saved": {
+    "amount": 4000,
+    "date": "2027-02-20",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0195",
+   "language": "en",
+   "detail": "amount",
+   "said": "6000",
+   "heard": "6600",
+   "saved": {
+    "amount": 6000,
+    "date": "2027-01-21",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0265",
+   "language": "en",
+   "detail": "amount",
+   "said": "7000",
+   "heard": "700",
+   "saved": {
+    "amount": 7000,
+    "date": "2027-02-03",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0044",
+   "language": "en",
+   "detail": "amount",
+   "said": "9000",
+   "heard": "900",
+   "saved": {
+    "amount": 9000,
+    "date": "2027-01-05",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0782",
+   "language": "en",
+   "detail": "date",
+   "said": "2027-03-13",
+   "heard": "2027-03-30",
+   "saved": {
+    "amount": 3600,
+    "date": "2027-03-13",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0177",
+   "language": "en",
+   "detail": "date",
+   "said": "2027-03-18",
+   "heard": "2027-03-15",
+   "saved": {
+    "amount": 14800,
+    "date": "2027-03-18",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0325",
+   "language": "en",
+   "detail": "date",
+   "said": "2027-02-15",
+   "heard": "2027-02-14",
+   "saved": {
+    "amount": 7000,
+    "date": "2027-02-15",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0713",
+   "language": "en",
+   "detail": "date",
+   "said": "2027-01-23",
+   "heard": "2027-01-20",
+   "saved": {
+    "amount": 7400,
+    "date": "2027-01-23",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0340",
+   "language": "en",
+   "detail": "date",
+   "said": "2027-03-26",
+   "heard": "2027-03-25",
+   "saved": {
+    "amount": 2800,
+    "date": "2027-03-26",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0690",
+   "language": "en",
+   "detail": "date",
+   "said": "2027-02-26",
+   "heard": "2027-02-20",
+   "saved": {
+    "amount": 7400,
+    "date": "2027-02-26",
+    "time": null
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0222",
+   "language": "en",
+   "detail": "time",
+   "said": "11:55",
+   "heard": "05:12",
+   "saved": {
+    "amount": null,
+    "date": "2026-12-29",
+    "time": "05:00"
+   },
+   "final": "other-wrong",
+   "check": "never",
+   "corrections": 0,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Wrong detail stayed saved",
+   "reason": "The bot saved a time the customer never said."
+  },
+  {
+   "story": "h0981",
+   "language": "en",
+   "detail": "time",
+   "said": "17:50",
+   "heard": "17:00",
+   "saved": {
+    "amount": null,
+    "date": "2026-12-29",
+    "time": "17:50"
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0283",
+   "language": "en",
+   "detail": "time",
+   "said": "16:10",
+   "heard": "16:00",
+   "saved": {
+    "amount": null,
+    "date": "2026-12-29",
+    "time": "16:10"
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0024",
+   "language": "en",
+   "detail": "time",
+   "said": "14:40",
+   "heard": "14:23",
+   "saved": {
+    "amount": null,
+    "date": "2026-12-29",
+    "time": "14:40"
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0224",
+   "language": "en",
+   "detail": "time",
+   "said": "16:40",
+   "heard": "14:25",
+   "saved": {
+    "amount": null,
+    "date": "2026-12-29",
+    "time": "16:40"
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  },
+  {
+   "story": "h0605",
+   "language": "en",
+   "detail": "time",
+   "said": "19:40",
+   "heard": "14:28",
+   "saved": {
+    "amount": null,
+    "date": "2026-12-29",
+    "time": "19:40"
+   },
+   "final": "right",
+   "check": "after save",
+   "corrections": 1,
+   "final_with_right_words": "right",
+   "counted": true,
+   "not_counted_because": null,
+   "row": "Fixed after saving",
+   "reason": null
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "made_by": "vaa test-readback",
+ "synthetic": true,
+ "scenario_id": "h0690-right",
+ "scenario_version": 1,
+ "state": "ok",
+ "stop_reason": "hangup",
+ "started_at": "2027-01-01T13:53:54+05:30",
+ "note": "",
+ "turns": [
+  {
+   "speaker": "bot",
+   "text": "Hello, this is Priya from Sunrise Finance. Am I speaking with Yamini Vemula?",
+   "latency_ms": 16.025,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Hello, Yamini Vemula here.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I'm calling about your loan with Sunrise Finance, where a payment of \u20b943,200 was due on December 12th; when would you be able to clear this?",
+   "latency_ms": 2983.499,
+   "tool_calls": [
+    {
+     "name": "lookup_account",
+     "args": {},
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "customer_name": "Yamini Vemula",
+      "lender": "Sunrise Finance",
+      "amount_due": 43200,
+      "due_date": "2026-12-12"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "My salary comes on February twenty-sixth, so I will pay then. I will pay \u20b97,400.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "I've noted that promise for 7,400 rupees on February 26th.",
+   "latency_ms": 2522.906,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "amount": 7400,
+      "date": "2027-02-26"
+     }
+    }
+   ],
+   "problem": null
+  },
+  {
+   "speaker": "caller",
+   "text": "Yes, that is correct.",
+   "latency_ms": 0,
+   "tool_calls": [],
+   "problem": null
+  },
+  {
+   "speaker": "bot",
+   "text": "Thank you for confirming, and have a good day.",
+   "latency_ms": 2530.006,
+   "tool_calls": [
+    {
+     "name": "record_promise",
+     "args": {
+      "amount": 7400,
+      "date": "2027-02-26"
+     },
+     "result": {
+      "ok": true,
+      "loan_id": "SF-LN-22081",
+      "amount": 7400,
+      "date": "2027-02-26",
+      "already_saved": true
+     }
+    }
+   ],
+   "problem": null
+  }
+ ]
+}
